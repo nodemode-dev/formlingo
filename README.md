@@ -1,9 +1,13 @@
+<p align="center">
+  <img src="assets/app-icon/formlingo-256.png" width="128" height="128" alt="FormLingo icon: a ribbon owl with the Form mark">
+</p>
+
 <h1 align="center">FormLingo</h1>
 
 <p align="center">
-  <b>The smallest real Form app.</b><br>
-  An engine, a window and a list of notes, on your own computer with no account.<br>
-  Agents use it over MCP. Copy it, rename it, and it becomes a new app.
+  <b>FormLingo - instead of DuoLingo & Google Translate: the local first language learning & translator from the FormAI family of apps.</b><br>
+  Desktop version first w/ iOS & Android to follow. Runs on your own computer & mobile, no account.<br>
+  Free & open-source under Apache-2.0.
 </p>
 
 <p align="center">
@@ -26,15 +30,17 @@
 
 ## What it is
 
-FormLingo keeps a list of notes. You add a note, remove one or clear the list, from the window, from the command line or through an agent; all three reach the same engine, so they always see the same list. That is all it does, on purpose: it is a whole Form app (launcher, engine, window, desktop shell, MCP server, skill packs, agent dock, check workflow and registry entry) with as little work of its own as an app can have, so a new app can start from something that already boots, builds and passes its checks.
+FormLingo is two things in one window, both running on your own computer once their models are downloaded, with no account and nothing sent anywhere:
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h3>One engine</h3>The engine owns the notes and every command. The window only shows what the engine says and sends it commands.</td>
-    <td width="33%" valign="top"><h3>One catalogue</h3>Each command is declared once; the MCP tools, the command line and the skill packs' reference are made from that list.</td>
-    <td width="33%" valign="top"><h3>Ready to rename</h3>One name, <code>formlingo</code>, in every file and identifier, so a new app is a plain substitution away.</td>
+    <td width="33%" valign="top"><h3>Learn</h3>A course path of short, varied lessons, review timed to your memory, stories, speaking and a conversation partner that runs locally. No lives, no energy, no paywall.</td>
+    <td width="33%" valign="top"><h3>Translate</h3>Text, documents, voice, conversation and images, offline, with small open translation models and a local Gemma model for the hard cases.</td>
+    <td width="33%" valign="top"><h3>Make your own</h3>Turn your own texts, conversations and audio clips into lessons, in the app or through Claude Code, Codex, Cursor or Antigravity in the agent dock.</td>
   </tr>
 </table>
+
+This version (0.1.0) is the app's frame, made from the FormAnything template; the work above lands in the versions that follow, and this page says what each version really does.
 
 ## Quick start
 
@@ -55,7 +61,7 @@ On Windows use `formlingo_oc_install.bat` and `formlingo.bat`. `./formlingo doct
 | Window preview | http://localhost:5361 | `npm run preview` in `frontend/` after a build |
 | Engine | http://127.0.0.1:8360 | `FORMLINGO_PORT` moves it; `./formlingo backend` alone |
 
-The desktop app: `./formlingo install-desktop`, then `./formlingo desktop dev` to run it or `./build_app` to build and install it. The bundle needs the app's icons in `src-tauri/icons`, which this version does not carry yet.
+The desktop app: `./formlingo install-desktop`, then `./formlingo desktop dev` to run it or `./build_app` to build and install it. The icons in `src-tauri/icons` are made from `assets/app-icon/source/formlingo_icon_dark.png` with `npx tauri icon`.
 
 ## Built for agents
 

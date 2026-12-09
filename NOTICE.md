@@ -19,6 +19,7 @@ FormLingo was made from FormAnything's app template, which is FormCAD's skeleton
 | FormCAD 0.31.0 (nodemode-dev/formCAD): the launcher, the setup scripts and their batch twins, the agents kit (`setup/agents.py`), the check workflow, the engine's entry, core layout and command registry, the root documents | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `formlingo`, `formlingo.bat`, `formlingo_oc_install`, `build_app`, `setup/`, `.github/workflows/ci.yml`, `backend/`, the root `.md` files |
 | FormVis (nodemode-dev/formvis): the design tokens, theme boot, shell, splash and window state | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/`, `src-tauri/` |
 | The family's shared agent dock module, copied unchanged and listed file by file in its `MANIFEST.json` | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/dock/` |
+| The FormLingo app icon (the owner's artwork) and the sizes made from it | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `assets/app-icon/`, `src-tauri/icons/`, `frontend/public/favicon.png`, `frontend/public/brand-mark.png` |
 
 ### Window (frontend)
 

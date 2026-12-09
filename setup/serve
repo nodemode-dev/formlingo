@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -e
+source "$(dirname "$0")/lib.sh"
+app_port_free "$FORMLINGO_PORT"
+[ -f "$FORMLINGO_ROOT/frontend/dist/index.html" ] || "$FORMLINGO_ROOT/setup/build_frontend"
+app_venv
+cd "$FORMLINGO_ROOT/backend"
+export FORMLINGO_DIST="$FORMLINGO_ROOT/frontend/dist"
+app_say "serving http://127.0.0.1:$FORMLINGO_PORT"
+exec python -m uvicorn app.main:app --host 127.0.0.1 --port "$FORMLINGO_PORT"

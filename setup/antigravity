@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -e
+export FORMLINGO_CALLER_DIR="${FORMLINGO_CALLER_DIR:-$PWD}"
+source "$(dirname "$0")/lib.sh"
+app_venv
+cd "$FORMLINGO_ROOT"
+exec python setup/agent_launch.py antigravity "$@"

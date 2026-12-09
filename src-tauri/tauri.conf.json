@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FormLingo",
+  "version": "0.1.0",
+  "identifier": "ai.nodemode.formlingo",
+  "build": {
+    "frontendDist": "../frontend/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "splash",
+        "title": "FormLingo",
+        "url": "splash.html",
+        "width": 360,
+        "height": 200,
+        "resizable": false,
+        "decorations": false,
+        "center": true,
+        "transparent": true,
+        "shadow": false,
+        "visible": false
+      }
+    ],
+    "macOSPrivateApi": true,
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Productivity",
+    "shortDescription": "Local first language learning and translator: lessons, review, speaking and an offline translator, no account.",
+    "longDescription": "Local first language learning and translator: lessons, review, speaking and an offline translator, no account.",
+    "copyright": "Copyright 2026 NodeAgentc, Inc.",
+    "licenseFile": "../LICENSE",
+    "linux": {
+      "deb": { "files": { "/usr/share/doc/formlingo/LICENSE": "../LICENSE", "/usr/share/doc/formlingo/NOTICE.md": "../NOTICE.md" } },
+      "rpm": { "files": { "/usr/share/licenses/formlingo/LICENSE": "../LICENSE", "/usr/share/doc/formlingo/NOTICE.md": "../NOTICE.md" } },
+      "appimage": { "files": { "/usr/share/doc/formlingo/LICENSE": "../LICENSE", "/usr/share/doc/formlingo/NOTICE.md": "../NOTICE.md" } }
+    },
+    "resources": { "engine": "engine" },
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "macOS": {
+      "minimumSystemVersion": "14.0",
+      "hardenedRuntime": true,
+      "entitlements": "entitlements.plist"
+    },
+    "createUpdaterArtifacts": false
+  }
+}

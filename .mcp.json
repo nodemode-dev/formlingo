@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "formlingo": {
+      "type": "stdio",
+      "command": "${CLAUDE_PROJECT_DIR:-.}/formlingo",
+      "args": ["mcp"]
+    }
+  }
+}

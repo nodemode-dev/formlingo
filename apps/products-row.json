@@ -1,0 +1,15 @@
+{
+  "id": "formlingo",
+  "name": "FormLingo",
+  "group": "other",
+  "status": "in-development",
+  "kind": "starter",
+  "summary": "Local first language learning and translator: lessons, review, speaking and an offline translator, no account.",
+  "identifier": "ai.nodemode.formlingo",
+  "repository": "https://github.com/nodemode-dev/formlingo",
+  "licence": "Apache-2.0",
+  "project_extensions": [],
+  "minimum_os": {
+    "macos": "macOS 14"
+  }
+}

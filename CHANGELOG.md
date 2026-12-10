@@ -2,6 +2,25 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.7.0
+
+Talk: a tutor on your own computer, and feedback on how you sound.
+
+For the person using it:
+
+- Talk: role play with a tutor that runs on this computer (Gemma 4 E2B) or in Ollama. Seven scenes, from just chatting to the pharmacy, or describe your own. The tutor stays in the scene, speaks at your level, answers as you watch, and shows a gentle fix under your line when you made a mistake. Every tutor line can be heard, explained, shown in your language and saved to your phrasebook. Type or speak.
+- Practise Due Words starts a chat that works in the words you are reviewing.
+- Speak exercises show each word clear, unclear or missed, and Why? on a wrong answer asks the tutor to explain. Translate gains Explain for the sentence you clicked.
+- Models offers the Gemma 4 E2B tutor (2.8 GB, Apache-2.0); Preferences, Speech chooses where the tutor runs and says whether this computer and Ollama are ready.
+
+For developers:
+
+- New commands: `talk.scenes`, `talk.start`, `talk.say`, `talk.explain`, `talk.practice`, `speech.pronounce`; the `tutor` setting; `POST /api/speech/pronounce`.
+- `backend/app/tutor/`: the local and Ollama providers, scenes, and the chat. Tutor tokens stream as `tutor` live events.
+- `llama-cpp-python` 0.3.38 joins the optional runtimes. `docs/talk.md` has measured speeds and honest limits.
+- The window's `api.run` takes a timeout for known slow commands.
+- The driving skill has a talk sub-skill.
+
 ## 0.6.0
 
 Learn: courses, lessons, review on time, and a streak that is kind.

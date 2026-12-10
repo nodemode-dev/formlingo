@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "formlingo": {
+      "command": "${workspaceFolder}/formlingo",
+      "args": ["mcp"]
+    }
+  }
+}

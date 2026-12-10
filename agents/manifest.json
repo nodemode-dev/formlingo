@@ -1,0 +1,73 @@
+{
+  "format": "form-agent-manifest",
+  "version": 1,
+  "app": "formlingo",
+  "mcp": {
+    "tools": [
+      "formlingo_execute",
+      "formlingo_get_doc",
+      "formlingo_list_commands",
+      "formlingo_redo",
+      "formlingo_status",
+      "formlingo_undo",
+      "cmd_note_add",
+      "cmd_note_clear",
+      "cmd_note_remove"
+    ],
+    "read_only": [
+      "formlingo_get_doc",
+      "formlingo_list_commands",
+      "formlingo_status"
+    ],
+    "approval_gated": [
+      "formlingo_execute",
+      "formlingo_redo",
+      "formlingo_undo",
+      "cmd_note_add",
+      "cmd_note_clear",
+      "cmd_note_remove"
+    ],
+    "transports": [
+      "stdio",
+      "http"
+    ]
+  },
+  "skills": [
+    {
+      "name": "formlingo-driving",
+      "sub_skills": [
+        "agent-dock",
+        "connect-and-status",
+        "notes-and-commands"
+      ]
+    },
+    {
+      "name": "formlingo-harness",
+      "sub_skills": [
+        "add-command",
+        "add-pane",
+        "add-router",
+        "install-and-boot",
+        "laws-and-logs",
+        "verify"
+      ]
+    }
+  ],
+  "dock": {
+    "present": true,
+    "positions": [
+      "bottom",
+      "right"
+    ],
+    "tabs": [
+      "terminal",
+      "chat",
+      "claude-code",
+      "codex",
+      "cursor",
+      "antigravity",
+      "outside-agents"
+    ]
+  },
+  "extensions": null
+}

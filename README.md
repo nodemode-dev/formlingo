@@ -1,11 +1,107 @@
-# FormLingo
+<p align="center">
+  <img src="assets/app-icon/formlingo-256.png" width="128" height="128" alt="FormLingo icon: a ribbon owl with the Form mark">
+</p>
 
-FormLingo - instead of DuoLingo & Google Translate: the local first language learning & translator from the FormAI family of apps. Desktop version first w/ iOS & Android to follow. Runs on your own computer & mobile, no account. Free & open-source under Apache-2.0.
+<h1 align="center">FormLingo</h1>
+
+<p align="center">
+  <b>FormLingo - instead of DuoLingo & Google Translate: the local first language learning & translator from the FormAI family of apps.</b><br>
+  Desktop version first w/ iOS & Android to follow. Runs on your own computer & mobile, no account.<br>
+  Free & open-source under Apache-2.0.
+</p>
+
+<p align="center">
+  <img alt="version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-eef0f4?style=flat-square">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
+  <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
+  <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
+  <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
+  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-d69e2e?style=flat-square">
+</p>
+
+<p align="center">
+  <a href="#what-it-is">What it is</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#built-for-agents">Agents</a> ·
+  <a href="#under-the-hood">Under the hood</a> ·
+  <a href="#development">Development</a> ·
+  <a href="#licensing">Licensing</a>
+</p>
+
+## What it is
+
+FormLingo is two things in one window, both running on your own computer once their models are downloaded, with no account and nothing sent anywhere:
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><h3>Learn</h3>A course path of short, varied lessons, review timed to your memory, stories, speaking and a conversation partner that runs locally. No lives, no energy, no paywall.</td>
+    <td width="33%" valign="top"><h3>Translate</h3>Text, documents, voice, conversation and images, offline, with small open translation models and a local Gemma model for the hard cases.</td>
+    <td width="33%" valign="top"><h3>Make your own</h3>Turn your own texts, conversations and audio clips into lessons, in the app or through Claude Code, Codex, Cursor or Antigravity in the agent dock.</td>
+  </tr>
+</table>
+
+This version (0.2.0) is the app's frame in the Form family's look: Home, the eight workspaces and their panels, thirty appearances, Preferences, menus, Help and the file picker. Translation, speech, lessons and the tutor land in the versions that follow, and this page says what each version really does.
+
+## Quick start
+
+**Requires:** Node 22.12 or newer and Python 3.12 or newer; Rust only for the desktop app.
+
+```sh
+git clone https://github.com/nodemode-dev/formlingo.git
+cd formlingo
+./formlingo_oc_install    # the engine's venv and the window's packages
+./formlingo               # the window at http://localhost:5360
+```
+
+On Windows use `formlingo_oc_install.bat` and `formlingo.bat`. `./formlingo doctor` checks the toolchain, the installs and the ports.
+
+| Service | Address | Notes |
+| --- | --- | --- |
+| Window | http://localhost:5360 | Vite, this computer only; `./formlingo frontend` alone |
+| Window preview | http://localhost:5361 | `npm run preview` in `frontend/` after a build |
+| Engine | http://127.0.0.1:8360 | `FORMLINGO_PORT` moves it; `./formlingo backend` alone |
+
+The desktop app: `./formlingo install-desktop`, then `./formlingo desktop dev` to run it or `./build_app` to build and install it. The icons in `src-tauri/icons` are made from `assets/app-icon/source/formlingo_icon_dark.png` with `npx tauri icon`.
+
+## Built for agents
+
+```sh
+./formlingo mcp                       # the MCP server on stdio
+./formlingo cli help                  # the command line over the same catalogue
+./formlingo agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor and Antigravity
+./formlingo agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
+```
+
+A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)) and Codex ([`.codex/config.toml`](.codex/config.toml)). Two skill packs live in [`skills/`](skills): `formlingo-harness`, for changing this code, and `formlingo-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal and the agent programs beside the notes, each tab connected to this engine.
+
+## What FormLingo sends over the network
+
+Nothing. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. When an agent program is missing, the dock shows the line that installs it and never runs it.
+
+## Under the hood
+
+- **Window:** vanilla TypeScript and Vite, no framework; colours, spacing and layers from one tokens file, dark by default.
+- **Engine:** Python and FastAPI, bound to 127.0.0.1; every route that changes something needs the window's key.
+- **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
+- **Commands:** a registry in `backend/app/cmd/`; a command is a module that registers itself.
+
+## Development
+
+| Command | What it does |
+| --- | --- |
+| `./formlingo build` | production build of the window into `frontend/dist` |
+| `./formlingo serve` | the built window served by the engine on 127.0.0.1:8360 |
+| `./formlingo freeze` | the engine frozen into `src-tauri/engine` |
+| `./formlingo desktop build --config <file>` | the desktop bundle, as formcompiler builds it |
+| `./formlingo clean [--all]` | remove build output (and the installs) |
+| `./formlingo version` | the version and commit |
+
+Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and agents alike. [CONTRIBUTING.md](CONTRIBUTING.md) says what CI runs, [docs/](docs) how a new app is made from this one and how it is released.
 
 ## Status
 
-Planning. The first build follows this commit.
+0.2.0, pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux; desktop builds come from formcompiler once the app is in its registry. Releases are made by the family's compiler from [`apps/formlingo.json`](apps/formlingo.json), never by this repository.
 
-## License
+## Licensing
 
-Apache-2.0. Copyright 2026 NodeAgentc, Inc. See `LICENSE` and `NOTICE.md`.
+Apache-2.0, see [LICENSE](LICENSE). Copyright 2026 NodeAgentc, Inc. Every dependency and every family source is listed in [NOTICE.md](NOTICE.md).

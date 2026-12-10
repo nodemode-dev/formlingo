@@ -95,9 +95,11 @@ class Document:
                 self._changed()
             return result
 
-    def record(self, collection: str, row: dict, keep: int = 0) -> dict:
+    def record(self, collection: str, row: dict, keep: int = 0, replaces=None) -> dict:
         with self.lock:
             rows = self.data[collection]
+            if replaces is not None:
+                rows[:] = [r for r in rows if not replaces(r)]
             rows.insert(0, row)
             if keep and len(rows) > keep:
                 del rows[keep:]

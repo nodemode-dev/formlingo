@@ -37,7 +37,7 @@ def translate_text(doc, text: str, to: str, alternatives: int = 0, model: str = 
         doc.record("history", {
             "id": doc.new_id("h"), "at": int(time.time()), "from": out["from"], "to": out["to"],
             "source": text, "target": out["text"], "models": out["models"],
-        }, HISTORY_KEEP)
+        }, HISTORY_KEEP, lambda r: r["source"] == text and r["from"] == out["from"] and r["to"] == out["to"])
     return out
 
 

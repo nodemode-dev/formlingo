@@ -121,4 +121,9 @@
 .fl-pref-free, .fl-pref-used, .fl-pref-rt-state { color: var(--text-secondary); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
 .fl-pref-rt-state.is-ready { color: var(--ok); }
 .fl-pref-open { justify-self: start; width: auto; }
+.fl-status-dl { height: 18px; padding: 0 var(--space-2); border: var(--line-w) solid var(--accent-line); border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-ink); font-size: var(--fs-11); font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap; }
+.fl-status-dl[hidden] { display: none; }
+.fl-status-dl { grid-column: 3; }
+.ui-status-rev { grid-column: 4; }
+.ui-status-version { grid-column: 5; }
 @media (max-width: 760px) { .fl-model { grid-template-columns: minmax(0, 1fr); } .fl-model-actions { justify-content: flex-start; } .fl-models-inner { padding: var(--space-6) var(--space-4); } }

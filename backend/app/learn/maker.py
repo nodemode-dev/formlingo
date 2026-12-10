@@ -178,6 +178,12 @@ def save(data: dict) -> dict:
         c = courses.parse(data, "yours")
     except courses.CourseError as err:
         raise MakeError(str(err)) from None
+    for other in courses.courses().values():
+        if other.id == c.id:
+            continue
+        clash = set(other.lessons) & set(c.lessons)
+        if clash:
+            raise MakeError(f"The lesson id {sorted(clash)[0]} is already used by {other.title}; lesson ids must be unique across courses (start them with the course id).")
     folder = config.data_dir() / "courses"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{c.id}.json"

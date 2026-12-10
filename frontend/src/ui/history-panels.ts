@@ -1,6 +1,7 @@
 import { api } from '../io/api';
 import { confirmAction } from './dialogs';
 import { makeEntryList } from './entry-list';
+import { pickFiles } from './file-dialog';
 import { noticeError } from './notice';
 import { toast } from './toast';
 import { openInTranslate } from './translate-panel';
@@ -29,6 +30,14 @@ registerPanel('phrasebook', 'Phrasebook', () => makeEntryList({
   empty: 'Save a translation or a word card here to keep it. From FormLingo 0.6.0 your phrasebook becomes a deck to study.',
   search: 'Search phrasebook',
   clearLabel: 'Clear',
+  action: {
+    label: 'Export',
+    run: () => void pickFiles({ title: 'Export Phrasebook', mode: 'save', extensions: ['csv'], defaultName: 'phrasebook.csv' }).then((p) => {
+      if (!p?.[0]) return;
+      const path = p[0].toLowerCase().endsWith('.csv') ? p[0] : `${p[0]}.csv`;
+      void api.run('phrase.export', { path }).then((r) => toast((r as { result: { said: string } }).result.said), noticeError);
+    }),
+  },
   open: (e) => openInTranslate(e.source, e.from, e.to),
   remove: (e) => { send('phrase.remove', { id: e.id }); toast('Removed from your phrasebook. Edit, Undo brings it back.'); },
   clear: () => void confirmAction('Clear Phrasebook', 'Remove every phrase? Edit, Undo brings them back.', 'Clear', true).then((ok) => { if (ok) send('phrase.clear'); }),

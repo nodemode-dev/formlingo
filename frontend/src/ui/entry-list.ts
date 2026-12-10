@@ -14,6 +14,7 @@ export interface EntryListSpec {
   empty: string;
   search: string;
   clearLabel: string;
+  action?: { label: string; run(): void };
   open(e: Entry): void;
   remove(e: Entry): void;
   clear(): void;
@@ -40,6 +41,12 @@ export function makeEntryList(spec: EntryListSpec): Panel {
   const clear = q<HTMLButtonElement>(node, '.fl-list-clear');
   search.placeholder = spec.search;
   setText(clear, spec.clearLabel);
+  if (spec.action) {
+    const act = el<HTMLButtonElement>('<button class="cv-btn cv-btn-ghost fl-list-act" type="button"></button>');
+    setText(act, spec.action.label);
+    act.addEventListener('click', () => spec.action?.run());
+    clear.before(act);
+  }
   let items: Entry[] = [];
 
   const filter = (): void => {

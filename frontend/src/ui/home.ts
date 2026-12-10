@@ -1,5 +1,7 @@
 import { models } from '../io/models';
+import { learn, onLearnChange, type Progress } from '../io/learn';
 import { docStore } from './doc-store';
+import { startCourse } from './learn-panels';
 import { el, patchList, q, setHidden, setText } from './dom';
 import { openInTranslate } from './translate-panel';
 import { icon } from './icons';
@@ -27,7 +29,7 @@ function makeHome(): Panel {
           <div class="fl-courses" role="list"></div>
         </div>
         <div class="fl-hero-actions">
-          <button class="fl-cta" type="button" data-cmd="workspace.learn">${icon('learn', 16)}<span>Start Learning</span></button>
+          <button class="fl-cta" type="button" data-cmd="learn.continue">${icon('learn', 16)}<span>Continue Learning</span></button>
           <button class="fl-cta-2" type="button" data-cmd="workspace.translate">${icon('translate', 16)}<span>Translate</span></button>
           <button class="fl-cta-2" type="button" data-cmd="workspace.conversation">${icon('conversation', 16)}<span>Conversation</span></button>
           <button class="fl-link" type="button" data-cmd="workspace.models"><span class="fl-link-text">Models for offline use</span>${icon('chevronRight', 14)}</button>
@@ -36,9 +38,9 @@ function makeHome(): Panel {
       <section class="fl-home-sec">
         <div class="fl-home-sec-head"><h2>Today</h2></div>
         <div class="fl-stats">
-          <div class="fl-stat"><span class="fl-stat-label">Daily goal</span><span class="fl-stat-value">0 / 20 XP</span><span class="fl-stat-note">Starts with your first lesson.</span></div>
-          <div class="fl-stat"><span class="fl-stat-label">Streak</span><span class="fl-stat-value">0 days</span><span class="fl-stat-note">A day counts when you reach your goal.</span></div>
-          <div class="fl-stat"><span class="fl-stat-label">Due for review</span><span class="fl-stat-value">0</span><span class="fl-stat-note">Words come back here just before you forget them.</span></div>
+          <div class="fl-stat"><span class="fl-stat-label">Daily goal</span><span class="fl-stat-value" data-k="goal">0 / 20 XP</span><span class="fl-stat-note" data-n="goal">Starts with your first lesson.</span></div>
+          <div class="fl-stat"><span class="fl-stat-label">Streak</span><span class="fl-stat-value" data-k="streak">0 days</span><span class="fl-stat-note" data-n="streak">A day counts when you reach your goal.</span></div>
+          <button class="fl-stat fl-stat-btn" type="button" data-cmd="learn.review"><span class="fl-stat-label">Due for review</span><span class="fl-stat-value" data-k="due">0</span><span class="fl-stat-note" data-n="due">Words come back here just before you forget them.</span></button>
         </div>
       </section>
       <section class="fl-home-sec">
@@ -50,13 +52,25 @@ function makeHome(): Panel {
   </div>`);
   const list = q(node, '.fl-courses');
   for (const [code, name] of COURSES) {
-    const b = el<HTMLButtonElement>(`<button class="fl-course" type="button" role="listitem" data-cmd="workspace.learn"><span class="fl-course-code"></span><span class="fl-course-name"></span></button>`);
+    const b = el<HTMLButtonElement>(`<button class="fl-course" type="button" role="listitem"><span class="fl-course-code"></span><span class="fl-course-name"></span></button>`);
+    b.addEventListener('click', () => void startCourse(code));
     setText(q(b, '.fl-course-code'), code.toUpperCase());
     setText(q(b, '.fl-course-name'), name);
     b.title = `${name} from English`;
     list.appendChild(b);
   }
   const hello = q(node, '.fl-home-hello');
+  const paintStats = (p: Progress): void => {
+    setText(q(node, '[data-k="goal"]'), `${p.today} / ${p.goal} XP`);
+    setText(q(node, '[data-n="goal"]'), p.goalToday ? 'Goal reached today. Anything more is a bonus.' : p.today ? `${p.goal - p.today} XP to go today.` : 'Starts with your first lesson.');
+    setText(q(node, '[data-k="streak"]'), `${p.streak} day${p.streak === 1 ? '' : 's'}`);
+    setText(q(node, '[data-n="streak"]'), p.pausedUntil ? `Paused until ${p.pausedUntil}.` : p.freezes ? `${p.freezes} freeze${p.freezes === 1 ? '' : 's'} saved. Best: ${p.best} days.` : p.best ? `Best: ${p.best} days.` : 'A day counts when you reach your goal.');
+    setText(q(node, '[data-k="due"]'), String(p.due));
+    setText(q(node, '[data-n="due"]'), p.due ? 'Press to review them now.' : p.words ? `${p.words} words learned; none due right now.` : 'Words come back here just before you forget them.');
+  };
+  const loadStats = (): void => { void learn.progress().then(paintStats, () => undefined); };
+  onLearnChange(loadStats);
+  docStore.onChange(({ changed }) => { if (changed.has('progress') || changed.has('words')) loadStats(); });
   const recent = q(node, '.fl-recent');
   const recentEmpty = q(node, '.fl-recent-empty');
   const paintRecent = (rows: Array<{ id: string; source: string; target: string; from: string; to: string }>): void => {

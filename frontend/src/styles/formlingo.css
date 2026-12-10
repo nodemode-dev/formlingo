@@ -58,6 +58,8 @@
 .fl-stat-label { color: var(--text-muted); font-size: var(--fs-11); text-transform: uppercase; letter-spacing: 0.06em; }
 .fl-stat-value { color: var(--text-primary); font-size: 22px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 .fl-stat-note { color: var(--text-muted); font-size: var(--fs-12); }
+.fl-stat-btn { color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fl-stat-btn:hover { border-color: var(--accent-line); }
 .fl-empty-box { display: grid; place-items: center; min-height: 140px; padding: var(--space-6); border: var(--line-w) dashed var(--line-2); border-radius: var(--radius-xl); color: var(--text-muted); font-size: var(--fs-13); text-align: center; }
 .fl-recent { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); min-height: 140px; }
 .fl-recent[hidden], .fl-recent-empty[hidden] { display: none; }

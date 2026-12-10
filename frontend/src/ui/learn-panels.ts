@@ -1,6 +1,7 @@
 import { learn, learnChanged, onLearnChange, onSessionStart, startSession, type CourseEntry, type CoursePath, type Progress } from '../io/learn';
 import { languageName, loadLanguages } from '../io/translate';
 import { el, patchList, q, setAttr, setHidden, setStyleVar, setText } from './dom';
+import { commands } from './commands';
 import { setting } from './language-prefs';
 import { makePlayer } from './lesson-player';
 import { noticeError } from './notice';
@@ -200,6 +201,23 @@ function makeMistakes(): Panel {
   onLearnChange(load);
   return { id: 'mistakes', title: 'Mistakes', el: node, shown: load };
 }
+
+export async function startCourse(id: string): Promise<void> {
+  try {
+    await learn.startCourse(id);
+    activeCourse = id;
+    learnChanged();
+    await continueLearning();
+  } catch (err) {
+    noticeError(err);
+  }
+}
+
+commands.add(
+  { id: 'learn.continue', title: 'Continue Learning', summary: 'Open the next lesson of the course you are learning.', icon: 'learn', group: 'Learn', keys: 'Mod+L', run: () => void continueLearning() },
+  { id: 'learn.review', title: 'Start Review', summary: 'Review the words that are due now.', icon: 'review', group: 'Learn', keys: 'Mod+Shift+V', run: () => void openReview() },
+  { id: 'learn.phrasebook', title: 'Study the Phrasebook', summary: 'Add your saved phrases to review, so they come back on time.', icon: 'pin', group: 'Learn', run: () => void learn.studyPhrasebook().then((r) => { toast(r.said); learnChanged(); }, noticeError) },
+);
 
 registerPanel('path', 'Path', makePath);
 registerPanel('lesson', 'Lesson', () => lessonPlayer);

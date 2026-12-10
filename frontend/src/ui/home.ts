@@ -22,7 +22,7 @@ function makeHome(): Panel {
   const node = el(`<div class="fl-home" data-automation-id="home">
     <div class="fl-home-inner">
       <h1 class="fl-home-hello"></h1>
-      <p class="fl-home-lead">Learn a language and translate on your own computer. Lessons, review, speaking and an offline translator, with no account and nothing sent anywhere.</p>
+      <p class="fl-home-lead">Learn a language and translate on your own computer. Lessons, review, speaking and an offline translator, with no account and nothing sent anywhere unless you join formai.quest.</p>
       <section class="fl-hero">
         <div class="fl-hero-text">
           <h2 class="fl-hero-title">Learn a language <span class="fl-hero-meta">6 courses · one owl</span></h2>

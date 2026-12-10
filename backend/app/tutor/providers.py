@@ -1,3 +1,4 @@
+import atexit
 import json
 import os
 import threading
@@ -90,7 +91,12 @@ class Local:
 
     def unload(self) -> None:
         with self._lock:
-            self._llm = None
+            llm, self._llm = self._llm, None
+        if llm is not None:
+            try:
+                llm.close()
+            except Exception:
+                pass
 
 
 class Ollama:
@@ -168,6 +174,7 @@ class Ollama:
 
 
 _local = Local()
+atexit.register(_local.unload)
 
 
 def reader():

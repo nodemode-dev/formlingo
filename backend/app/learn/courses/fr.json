@@ -1,0 +1,58 @@
+{
+  "format": "formlingo-course", "version": 1, "id": "fr", "language": "fr", "from": "en", "title": "French",
+  "summary": "Everyday French to start with: greetings and introductions, then the café.",
+  "units": [
+    { "id": "fr-1", "title": "Hello", "goal": "Greet someone and say who you are.", "lessons": [
+      { "id": "fr-1-1", "title": "Greetings", "items": [
+        { "id": "bonjour", "text": "bonjour", "meaning": "hello" },
+        { "id": "bonsoir", "text": "bonsoir", "meaning": "good evening" },
+        { "id": "au-revoir", "text": "au revoir", "meaning": "goodbye" },
+        { "id": "merci", "text": "merci", "meaning": "thank you" },
+        { "id": "sil-vous-plait", "text": "s'il vous plaît", "meaning": "please" },
+        { "id": "oui", "text": "oui", "meaning": "yes" }
+      ], "sentences": [
+        { "text": "Bonjour, merci.", "meaning": "Hello, thank you." },
+        { "text": "Un café, s'il vous plaît.", "meaning": "A coffee, please." },
+        { "text": "Oui, au revoir.", "meaning": "Yes, goodbye." }
+      ] },
+      { "id": "fr-1-2", "title": "Who are you?", "items": [
+        { "id": "je-mappelle", "text": "je m'appelle", "meaning": "my name is" },
+        { "id": "je-suis", "text": "je suis", "meaning": "I am" },
+        { "id": "et-toi", "text": "et toi ?", "meaning": "and you?" },
+        { "id": "ca-va", "text": "ça va ?", "meaning": "how are you?" },
+        { "id": "bien", "text": "bien", "meaning": "well" },
+        { "id": "enchante", "text": "enchanté", "meaning": "nice to meet you" }
+      ], "sentences": [
+        { "text": "Je m'appelle Claire, et toi ?", "meaning": "My name is Claire, and you?" },
+        { "text": "Ça va bien, merci.", "meaning": "I am well, thank you." },
+        { "text": "Je suis Marc, enchanté.", "meaning": "I am Marc, nice to meet you." }
+      ] }
+    ] },
+    { "id": "fr-2", "title": "At the café", "goal": "Order and pay.", "lessons": [
+      { "id": "fr-2-1", "title": "Ordering", "items": [
+        { "id": "le-cafe", "text": "le café", "meaning": "the coffee" },
+        { "id": "leau", "text": "l'eau", "meaning": "the water" },
+        { "id": "le-the", "text": "le thé", "meaning": "the tea" },
+        { "id": "le-croissant", "text": "le croissant", "meaning": "the croissant" },
+        { "id": "je-voudrais", "text": "je voudrais", "meaning": "I would like" },
+        { "id": "avec", "text": "avec", "meaning": "with" }
+      ], "sentences": [
+        { "text": "Je voudrais un café.", "meaning": "I would like a coffee." },
+        { "text": "Un thé avec du lait.", "meaning": "A tea with milk." },
+        { "text": "De l'eau, s'il vous plaît.", "meaning": "Some water, please." }
+      ] },
+      { "id": "fr-2-2", "title": "Paying", "items": [
+        { "id": "laddition", "text": "l'addition", "meaning": "the bill" },
+        { "id": "combien", "text": "combien ?", "meaning": "how much?" },
+        { "id": "la-carte", "text": "la carte", "meaning": "the card" },
+        { "id": "en-especes", "text": "en espèces", "meaning": "in cash" },
+        { "id": "ici", "text": "ici", "meaning": "here" },
+        { "id": "cest", "text": "c'est", "meaning": "it is" }
+      ], "sentences": [
+        { "text": "L'addition, s'il vous plaît.", "meaning": "The bill, please." },
+        { "text": "C'est combien ?", "meaning": "How much is it?" },
+        { "text": "Je paie par carte.", "meaning": "I pay by card." }
+      ] }
+    ] }
+  ]
+}

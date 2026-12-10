@@ -1,0 +1,58 @@
+{
+  "format": "formlingo-course", "version": 1, "id": "pt", "language": "pt", "from": "en", "title": "Portuguese",
+  "summary": "Everyday Portuguese to start with: greetings and introductions, then the café.",
+  "units": [
+    { "id": "pt-1", "title": "Hello", "goal": "Greet someone and say who you are.", "lessons": [
+      { "id": "pt-1-1", "title": "Greetings", "items": [
+        { "id": "ola", "text": "olá", "meaning": "hello" },
+        { "id": "bom-dia", "text": "bom dia", "meaning": "good morning" },
+        { "id": "tchau", "text": "tchau", "meaning": "bye" },
+        { "id": "obrigado", "text": "obrigado", "meaning": "thank you" },
+        { "id": "por-favor", "text": "por favor", "meaning": "please" },
+        { "id": "sim", "text": "sim", "meaning": "yes" }
+      ], "sentences": [
+        { "text": "Olá, bom dia.", "meaning": "Hello, good morning." },
+        { "text": "Um café, por favor.", "meaning": "A coffee, please." },
+        { "text": "Obrigado, tchau.", "meaning": "Thank you, bye." }
+      ] },
+      { "id": "pt-1-2", "title": "Who are you?", "items": [
+        { "id": "meu-nome-e", "text": "meu nome é", "meaning": "my name is" },
+        { "id": "eu-sou", "text": "eu sou", "meaning": "I am" },
+        { "id": "e-voce", "text": "e você?", "meaning": "and you?" },
+        { "id": "tudo-bem", "text": "tudo bem?", "meaning": "how are you?" },
+        { "id": "bem", "text": "bem", "meaning": "well" },
+        { "id": "prazer", "text": "prazer", "meaning": "nice to meet you" }
+      ], "sentences": [
+        { "text": "Meu nome é Ana, e você?", "meaning": "My name is Ana, and you?" },
+        { "text": "Estou bem, obrigado.", "meaning": "I am well, thank you." },
+        { "text": "Eu sou o João, prazer.", "meaning": "I am João, nice to meet you." }
+      ] }
+    ] },
+    { "id": "pt-2", "title": "At the café", "goal": "Order and pay.", "lessons": [
+      { "id": "pt-2-1", "title": "Ordering", "items": [
+        { "id": "o-cafe", "text": "o café", "meaning": "the coffee" },
+        { "id": "a-agua", "text": "a água", "meaning": "the water" },
+        { "id": "o-cha", "text": "o chá", "meaning": "the tea" },
+        { "id": "o-pao", "text": "o pão", "meaning": "the bread" },
+        { "id": "eu-quero", "text": "eu quero", "meaning": "I want" },
+        { "id": "com-leite", "text": "com leite", "meaning": "with milk" }
+      ], "sentences": [
+        { "text": "Eu quero um café com leite.", "meaning": "I want a coffee with milk." },
+        { "text": "Um chá, por favor.", "meaning": "A tea, please." },
+        { "text": "Água e pão, por favor.", "meaning": "Water and bread, please." }
+      ] },
+      { "id": "pt-2-2", "title": "Paying", "items": [
+        { "id": "a-conta", "text": "a conta", "meaning": "the bill" },
+        { "id": "quanto-e", "text": "quanto é?", "meaning": "how much is it?" },
+        { "id": "o-cartao", "text": "o cartão", "meaning": "the card" },
+        { "id": "em-dinheiro", "text": "em dinheiro", "meaning": "in cash" },
+        { "id": "aqui", "text": "aqui", "meaning": "here" },
+        { "id": "custa", "text": "custa", "meaning": "it costs" }
+      ], "sentences": [
+        { "text": "A conta, por favor.", "meaning": "The bill, please." },
+        { "text": "Quanto custa o café?", "meaning": "How much is the coffee?" },
+        { "text": "Pago com cartão.", "meaning": "I pay by card." }
+      ] }
+    ] }
+  ]
+}

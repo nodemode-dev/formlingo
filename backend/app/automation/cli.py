@@ -12,6 +12,7 @@ HELP = """usage: formlingo-engine <command> [options]
   run NAME [PARAMS]                  run a command; PARAMS is a JSON object, or key=value words
   translate TO [from=XX] TEXT|-      translate text (or standard input) into TO, offline
   hear FILE [TO]                     write down what a recording says, and translate it into TO
+  read IMAGE [TO]                    read the text in an image, and translate each line into TO
   doc                                print the collections and the revision
   undo [N]                           undo the last N changes (1 when omitted)
   redo [N]                           redo N changes undo took back
@@ -255,7 +256,16 @@ def cmd_hear(pos: list, opts: dict) -> dict:
     return cmd_run(["speech.transcribe", json.dumps({"path": path})], opts)
 
 
-COMMANDS = {"commands": cmd_commands, "run": cmd_run, "doc": cmd_doc, "undo": history("undo"), "redo": history("redo"), "translate": cmd_translate, "hear": cmd_hear}
+def cmd_read(pos: list, opts: dict) -> dict:
+    if not pos:
+        raise Usage("read needs an image: read /path/to/sign.jpg [TO]")
+    params = {"path": os.path.abspath(os.path.expanduser(pos[0]))}
+    if len(pos) > 1:
+        params["to"] = pos[1]
+    return cmd_run(["image.read", json.dumps(params)], opts)
+
+
+COMMANDS = {"commands": cmd_commands, "run": cmd_run, "doc": cmd_doc, "undo": history("undo"), "redo": history("redo"), "translate": cmd_translate, "hear": cmd_hear, "read": cmd_read}
 
 
 def main(argv: list) -> int:

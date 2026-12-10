@@ -2,6 +2,28 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.5.0
+
+Voice: speak instead of typing, hear translations aloud, and talk across two languages.
+
+For the person using it:
+
+- Conversation: two halves, one per person, each with its own language and microphone. Press the microphone, speak, press again: the other person reads your words in their language and hears them spoken. Transcript beside it keeps both sides, to copy or save as a text file. Ctrl or Cmd with Shift and 1 or 2 is each person's microphone.
+- Translate: speak instead of typing, and listen to either side.
+- Open or drop a recording (.wav, .mp3, .m4a, .ogg, .opus, .flac, .webm) to have it written down and translated.
+- Preferences, Speech: the speech model, a voice and a speed for each language, and a microphone test that shows what it heard.
+- History marks the translations you spoke.
+- Speech is heard on this computer with Whisper (base by default, small for harder accents) and spoken with your computer's own voices. Kokoro voices are not used yet; Models and Preferences say why.
+
+For developers:
+
+- New commands: `speech.transcribe`, `speech.turn`, `conversation.save` (window only); the `speech` setting.
+- `POST /api/speech/transcribe` and `/api/speech/turn` take WAV bytes from the window, behind the window key.
+- `backend/app/speech/`: FormLingo decodes audio itself (soundfile, then PyAV) because faster-whisper 1.2.1's decoder breaks on PyAV 19.
+- `./formlingo cli hear FILE [TO]`.
+- The Mac app declares its microphone use (`Info.plist`) and carries the audio-input entitlement.
+- `docs/speech.md` with measured speeds; the driving skill has a speech sub-skill.
+
 ## 0.4.0
 
 Translate: an offline translator for text and documents, with history and a phrasebook.

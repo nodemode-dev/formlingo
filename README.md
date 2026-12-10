@@ -40,7 +40,7 @@ FormLingo is two things in one window, both running on your own computer once th
   </tr>
 </table>
 
-This version translates offline: text with its paragraphs kept, word cards with several meanings, other wordings per sentence, whole .txt, .md, .docx and .pdf files, a searchable history and a phrasebook you can export. Models lists the open translation, speech, voice and meaning models FormLingo can run, shows each licence before downloading, and checks every file against a pinned fingerprint. Speech, lessons and the tutor land in the versions that follow, and this page says what each version really does. How the translator works, and how fast it is: [docs/translation.md](docs/translation.md).
+This version hears and speaks too: a two-person Conversation view, speaking instead of typing, listening to either side of a translation, and recordings written down and translated, all on this computer (how, and how fast: [docs/speech.md](docs/speech.md)). It translates offline: text with its paragraphs kept, word cards with several meanings, other wordings per sentence, whole .txt, .md, .docx and .pdf files, a searchable history and a phrasebook you can export. Models lists the open translation, speech, voice and meaning models FormLingo can run, shows each licence before downloading, and checks every file against a pinned fingerprint. Lessons, review and the tutor land in the versions that follow, and this page says what each version really does. How the translator works, and how fast it is: [docs/translation.md](docs/translation.md).
 
 ## Quick start
 
@@ -69,6 +69,7 @@ The desktop app: `./formlingo install-desktop`, then `./formlingo desktop dev` t
 ./formlingo mcp                       # the MCP server on stdio
 ./formlingo cli help                  # the command line over the same catalogue
 ./formlingo cli translate es Where is the station?   # translate offline from the shell
+./formlingo cli hear memo.m4a es       # write down a recording and translate it
 ./formlingo agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor and Antigravity
 ./formlingo agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
 ```

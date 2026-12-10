@@ -12,6 +12,8 @@ def run(name: str, params=None) -> dict:
     if entry.read_only:
         with doc.lock:
             result = entry.run(doc, **clean)
+    elif not entry.undoable:
+        result = entry.run(doc, **clean)
     else:
         result = doc.change(entry.title, lambda d: entry.run(d, **clean))
     return {"ok": True, "command": entry.name, "result": result, "revision": doc.revision}

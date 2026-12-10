@@ -64,6 +64,29 @@ def turn(doc, path: str, src: str, to: str, keep: bool = True) -> dict:
     return {"heard": heard, "translation": out}
 
 
+def pronounce(path: str, expected: str, language: str) -> dict:
+    from app.speech import pronounce as pr
+    try:
+        return pr.check(path, expected, (language or "").strip().lower())
+    except SpeechError as err:
+        raise CommandError(str(err)) from None
+
+
+@command(
+    "speech.pronounce",
+    "Check Pronunciation",
+    "Compare a recording with the sentence it should say: each word comes back clear, unclear, different or missed, with a score and what to try again.",
+    params=(
+        Param("path", "string", "The recording's full path.", True, 2000),
+        Param("expected", "string", "The sentence the speaker meant to say.", True, 500),
+        Param("language", "string", "Its language code.", True, 8),
+    ),
+    undoable=False,
+)
+def check_pronunciation(doc, path: str, expected: str, language: str) -> dict:
+    return pronounce(_check(path), expected, language)
+
+
 @command(
     "conversation.save",
     "Save Transcript",

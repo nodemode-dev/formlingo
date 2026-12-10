@@ -4,8 +4,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 
 ## Contents
 
-- MCP tools: the 51 tools an agent sees, each with whether it only reads.
-- Commands: the 45 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 52 tools an agent sees, each with whether it only reads.
+- Commands: the 46 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -47,6 +47,7 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `cmd_runtimes_list` | yes | List the model runtimes (translation, speech, voice, meaning) and which Python packages each still needs. Only reads. |
 | `cmd_settings_get` | yes | Show FormLingo's settings kept with your data: the language you speak and the one you translate into. Only reads. |
 | `cmd_settings_set` | no | Change one of FormLingo's settings: native (the language you speak), target (the default translation language) or speech (the speech model). Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_speech_pronounce` | no | Compare a recording with the sentence it should say: each word comes back clear, unclear, different or missed, with a score and what to try again. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_speech_transcribe` | no | Turn a recording on this computer into text with the installed speech model, with timings for each phrase. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_speech_turn` | no | Transcribe a recording, then translate what was said: one turn of a conversation. Kept in History. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_streak_pause` | no | Pause the streak for a holiday: days off until then do not break it. 0 days ends a pause. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
@@ -97,6 +98,7 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `runtimes.list` | List Runtimes | yes | none | List the model runtimes (translation, speech, voice, meaning) and which Python packages each still needs. |
 | `settings.get` | Show Settings | yes | none | Show FormLingo's settings kept with your data: the language you speak and the one you translate into. |
 | `settings.set` | Change Setting | no | `key` (string), `value` (string) | Change one of FormLingo's settings: native (the language you speak), target (the default translation language) or speech (the speech model). |
+| `speech.pronounce` | Check Pronunciation | no | `path` (string), `expected` (string), `language` (string) | Compare a recording with the sentence it should say: each word comes back clear, unclear, different or missed, with a score and what to try again. |
 | `speech.transcribe` | Transcribe Recording | no | `path` (string), `language` (string, optional) | Turn a recording on this computer into text with the installed speech model, with timings for each phrase. |
 | `speech.turn` | Hear and Translate | no | `path` (string), `to` (string), `from` (string, optional) | Transcribe a recording, then translate what was said: one turn of a conversation. Kept in History. |
 | `streak.pause` | Pause Streak | no | `days` (integer) | Pause the streak for a holiday: days off until then do not break it. 0 days ends a pause. |

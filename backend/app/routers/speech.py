@@ -44,6 +44,12 @@ async def transcribe(request: Request, language: str = Query("", max_length=8)) 
     return await run_in_threadpool(_run, lambda: speech.hear(path, language), path)
 
 
+@router.post("/pronounce")
+async def pronounce(request: Request, expected: str = Query(..., max_length=500), language: str = Query(..., max_length=8)) -> dict:
+    path = await _saved(request)
+    return await run_in_threadpool(_run, lambda: speech.pronounce(path, expected, language), path)
+
+
 @router.post("/turn")
 async def turn(request: Request, to: str = Query(..., max_length=8), source: str = Query("", alias="from", max_length=8)) -> dict:
     path = await _saved(request)

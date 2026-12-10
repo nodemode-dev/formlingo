@@ -36,6 +36,10 @@ export function showWorkspace(name: string): void {
   dock.switchTo(name);
 }
 
+export function showPanel(id: string): void {
+  dock.show(id);
+}
+
 WORKSPACE_ORDER.forEach((name, i) => {
   commands.add({
     id: `workspace.${name.toLowerCase()}`,

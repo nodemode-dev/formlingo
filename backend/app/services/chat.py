@@ -11,7 +11,7 @@ MODES = {"ask": "manual", "auto-edits": "acceptEdits", "plan": "plan"}
 PERMISSION_WAIT = 600
 LOG_KEEP = 3000
 NOTE = ("You are answering in the Chat tab of the agent dock inside FormLingo, the app open on this computer. "
-        "Read and change the notes with the formlingo_tab MCP server's tools: formlingo_get_doc to read them, the cmd_* tools to change them. "
+        "Read and change the phrasebook, decks, words and lessons with the formlingo_tab MCP server's tools: formlingo_get_doc to read them, the cmd_* tools to change them. "
         "The person sees every change in the window and each one can be undone.")
 
 

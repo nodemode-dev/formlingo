@@ -17,8 +17,9 @@ META_INFO = "io.modelcontextprotocol/serverInfo"
 MAX_TEXT = 60000
 SERVER_INFO = {"name": "formlingo", "title": "FormLingo", "version": __version__}
 INSTRUCTIONS = (
-    "FormLingo keeps one document: a list of notes, each with an id and a text, and a revision number that rises with every change. "
-    "Start with formlingo_status, then read the notes with formlingo_get_doc. formlingo_list_commands lists every command with its "
+    "FormLingo is a local language learner and translator. It keeps one document of collections (phrasebook, history, decks, words, "
+    "courses, progress, lessons, settings) and a revision number that rises with every change. Models and downloads sit outside the "
+    "document and cannot be undone. Start with formlingo_status, then read the collections with formlingo_get_doc. formlingo_list_commands lists every command with its "
     "parameters; each also has its own cmd_* tool, and formlingo_execute runs any of them by name. Every change is one undo step: "
     "formlingo_undo and formlingo_redo take them back and put them back. A change you make from outside the FormLingo window waits "
     "until the person allows it there; if they decline, say what you wanted to do instead of trying again."
@@ -65,7 +66,7 @@ def t_status(server, a):
         "app": config.APP_ID,
         "version": __version__,
         "revision": doc.revision,
-        "notes": len(doc.notes),
+        "collections": {name: len(rows) for name, rows in doc.data.items()},
         "commands": len(registry.commands()),
         "data_folder": str(config.data_dir()),
         "engine": "headless" if server.who == HEADLESS else "running",
@@ -104,7 +105,7 @@ def t_redo(server, a):
 FIXED = [
     ("formlingo_status", "Read what this FormLingo is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first.", _obj({}), forms.annotations(True), t_status),
     ("formlingo_list_commands", "List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the cmd_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word.", _obj({"filter": {"type": "string", "maxLength": 80}}), forms.annotations(True), t_list_commands),
-    ("formlingo_get_doc", "Read the document: {notes: [{id, text}], revision}. The revision rises by one with every change, undo and redo included.", _obj({}), forms.annotations(True), t_get_doc),
+    ("formlingo_get_doc", "Read the document: {data: {phrasebook, history, decks, words, courses, progress, lessons, settings}, revision}. The revision rises by one with every change, undo and redo included.", _obj({}), forms.annotations(True), t_get_doc),
     ("formlingo_execute",
      "Run any command by name with a JSON object of its parameters, for example {command: 'note.add', params: {text: 'Buy milk'}}. formlingo_list_commands gives the names and parameters. Returns {ok, command, result, revision}.",
      _obj({"command": {"type": "string", "maxLength": 120}, "params": {"type": "object"}}, ["command"]), forms.annotations(False, destructive=True), t_execute),

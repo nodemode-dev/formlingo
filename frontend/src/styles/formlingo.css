@@ -247,7 +247,8 @@
 .fl-play-foot[data-tone="almost"] .fl-play-title { color: var(--warn); }
 .fl-play-foot[data-tone="wrong"] .fl-play-title { color: var(--danger-text); }
 .fl-play-note { overflow-wrap: anywhere; color: var(--text-secondary); font-size: var(--fs-13); }
-.fl-play-skip[hidden] { display: none; }
+.fl-play-skip[hidden], .fl-play-why[hidden] { display: none; }
+.fl-play-foot { grid-template-columns: minmax(0, 1fr) auto auto auto; }
 .fl-play-go { min-width: 120px; height: 40px; font-size: var(--fs-14); }
 .fl-ex { display: grid; gap: var(--space-4); width: min(640px, 100%); }
 .fl-ex-ask { margin: 0; color: var(--text-muted); font-size: var(--fs-13); font-weight: var(--fw-bold); letter-spacing: 0.04em; text-transform: uppercase; }

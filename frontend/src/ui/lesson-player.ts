@@ -1,6 +1,6 @@
 import { learn, learnChanged, type Checked, type Exercise, type Finished, type Session } from '../io/learn';
 import { languageName, loadLanguages } from '../io/translate';
-import { pronounce } from '../io/tutor';
+import { pronounce, tutor } from '../io/tutor';
 import { canSpeak, Recorder, speak } from '../io/voice';
 import { el, q, setAttr, setDisabled, setHidden, setStyleVar, setText } from './dom';
 import { icon } from './icons';
@@ -27,13 +27,14 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
   const node = el(`<div class="fl-play" data-automation-id="${o.id}">
     <header class="fl-play-head"><span class="fl-play-label"></span><div class="fl-play-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span></span></div><span class="fl-play-xp"></span></header>
     <div class="fl-play-stage"></div>
-    <footer class="fl-play-foot" data-tone="idle"><div class="fl-play-verdict"><strong class="fl-play-title"></strong><span class="fl-play-note"></span></div><button class="cv-btn cv-btn-ghost fl-play-skip" type="button">Skip</button><button class="cv-btn cv-btn-primary fl-play-go" type="button">Check</button></footer>
+    <footer class="fl-play-foot" data-tone="idle"><div class="fl-play-verdict"><strong class="fl-play-title"></strong><span class="fl-play-note"></span></div><button class="cv-btn cv-btn-ghost fl-play-why" type="button" hidden>Why?</button><button class="cv-btn cv-btn-ghost fl-play-skip" type="button">Skip</button><button class="cv-btn cv-btn-primary fl-play-go" type="button">Check</button></footer>
   </div>`);
   const stage = q(node, '.fl-play-stage');
   const bar = q(node, '.fl-play-bar');
   const foot = q(node, '.fl-play-foot');
   const go = q<HTMLButtonElement>(node, '.fl-play-go');
   const skip = q<HTMLButtonElement>(node, '.fl-play-skip');
+  const why = q<HTMLButtonElement>(node, '.fl-play-why');
   let session: Session | null = null;
   let index = 0;
   let checked: Checked | null = null;
@@ -221,6 +222,7 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
     setDisabled(go, true);
     setDisabled(skip, false);
     setHidden(skip, ex.kind !== 'speak' && ex.kind !== 'listen');
+    setHidden(why, true);
     setStyleVar(bar, '--fl-progress', `${Math.round((index / (session?.exercises.length || 1)) * 100)}%`);
   };
 
@@ -271,6 +273,8 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
     const title = skipped ? 'Skipped' : checked.correct ? (checked.almost ? 'Almost!' : cheer) : 'Not quite';
     const note = checked.correct ? checked.note : `${checked.note ? checked.note + ' ' : ''}Answer: ${checked.expected}`;
     setFoot(tone, title, note, 'Continue');
+    setHidden(why, checked.correct || !checked.expected);
+    setDisabled(why, false);
     setText(q(node, '.fl-play-xp'), `${right} right`);
     stage.querySelector('.fl-ex')?.classList.add(`is-${tone}`);
     if (!checked.correct || ex.kind === 'listen' || ex.kind === 'build') speak(checked.expected, session.language ?? '');
@@ -287,6 +291,16 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
     else render(session.exercises[index]);
   });
   skip.addEventListener('click', () => void check(true));
+  why.addEventListener('click', () => {
+    if (!checked || !session) return;
+    setDisabled(why, true);
+    setText(q(foot, '.fl-play-note'), 'Asking the tutor...');
+    const expected = checked.expected;
+    void tutor.explain(expected, session.language ?? '').then(
+      (r) => setText(q(foot, '.fl-play-note'), `Answer: ${expected}. ${r.explanation}`),
+      (err) => setText(q(foot, '.fl-play-note'), `Answer: ${expected}. ${err instanceof Error ? err.message : String(err)}`),
+    );
+  });
   node.addEventListener('keydown', (e) => {
     if (!session || checked || !/^[1-4]$/.test(e.key) || (e.target as HTMLElement).tagName === 'INPUT') return;
     (stage.querySelectorAll<HTMLButtonElement>('.fl-ex-choice')[Number(e.key) - 1])?.click();

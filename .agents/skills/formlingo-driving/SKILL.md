@@ -45,8 +45,10 @@ FormLingo keeps one document of collections (phrasebook, history, decks, words, 
 | `formlingo_list_commands` | The command catalogue: name, title, summary, typed parameters, read-only flag and the `cmd_` tool. Read only. |
 | `formlingo_get_doc` | The collections and the revision. Read only. |
 | `formlingo_execute` | Runs any command by name: `{command: "phrase.save", params: {source, target, from, to}}`. |
-| `formlingo_undo`, `formlingo_redo` | Take back or put back changes, one step per command; optional `steps`. |
+| `formlingo_undo`, `formlingo_redo` | Take back or put back edits, one step per command; optional `steps`. Translations, lessons, models, made courses and quests are records that undo leaves alone. |
 | `cmd_*` | One tool per command, its parameters as the schema, for example `cmd_phrase_save`, `cmd_models_list`. |
+
+The server also lists resources and prompts. Each resource `formlingo://guide/[area]` is this skill's sub-skill for that area, served by the engine for clients that read resources rather than skills. The three prompts are practice-today, lesson-from-text (text, title) and translate-and-keep (text, to).
 
 ## Traps
 

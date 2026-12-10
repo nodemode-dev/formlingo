@@ -4,11 +4,11 @@ import unicodedata
 WORD = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)?", re.UNICODE)
 
 COMMON = {
-    "en": "the and is are was to of in that it you for on with this have not be at what i hello hi thanks please yes",
-    "es": "el la de que y en los las es un una por con no para se lo del al como pero estoy está hola gracias sí adiós",
-    "fr": "le la les de des et est un une que qui pas pour dans ce il je vous nous sur au avec bonjour merci oui salut",
-    "de": "der die das und ist nicht ein eine ich du sie es zu mit den dem auf für ist wir hallo danke ja bitte",
-    "it": "il lo la gli le di che e è un una per non con sono del della ho mi ti si ciao grazie buongiorno",
+    "en": "the and is are was to of in that it you for on with this have not be at what i hello hi thanks please yes good morning evening night",
+    "es": "el la de que y en los las es un una por con no para se lo del al como pero estoy está hola gracias sí adiós buenos buenas días tardes noches",
+    "fr": "le la les de des et est un une que qui pas pour dans ce il je vous nous sur au avec bonjour merci oui salut bonsoir bonne nuit",
+    "de": "der die das und ist nicht ein eine ich du sie es zu mit den dem auf für ist wir hallo danke ja bitte guten morgen tag abend nacht tschüss",
+    "it": "il lo la gli le di che e è un una per non con sono del della ho mi ti si ciao grazie buongiorno buonasera buona notte arrivederci",
     "pt": "o a os as de que e é um uma não para com do da em no na eu você está olá obrigado obrigada sim",
     "nl": "de het een en is van ik je niet dat op te met zijn voor wat we er",
     "sv": "och att det är en som på av för med jag inte till har de du vi",

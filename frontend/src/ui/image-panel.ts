@@ -1,5 +1,6 @@
 import { api, ApiError, keyHeaders } from '../io/api';
 import { languageName, loadLanguages, translator } from '../io/translate';
+import { speak } from '../io/voice';
 import { commands } from './commands';
 import { el, patchList, q, setAttr, setHidden, setText, stored, store } from './dom';
 import { addOpener } from './drop';
@@ -59,7 +60,10 @@ function makeImage(): Panel {
     patchList(rows, r.lines.map((l, i) => ({ ...l, i })), {
       key: (l) => `${l.i}:${l.text}`,
       create: (l) => {
-        const row = el(`<div class="fl-img-row" role="listitem"><p class="fl-img-src"></p><p class="fl-img-tgt"></p><button class="cv-icon-btn fl-img-keep" type="button" title="Save to phrasebook">${icon('pin', 14)}</button></div>`);
+        const row = el(`<div class="fl-img-row" role="listitem"><p class="fl-img-src"></p><p class="fl-img-tgt"></p><button class="cv-icon-btn fl-img-say" type="button" title="Listen to this line" aria-label="Listen to this line">${icon('listen', 14)}</button><button class="cv-icon-btn fl-img-keep" type="button" title="Save to phrasebook">${icon('pin', 14)}</button></div>`);
+        q(row, '.fl-img-say').addEventListener('click', () => {
+          if (!speak(l.text, lang)) toast('This computer has no voice for that language.', 'error');
+        });
         q(row, '.fl-img-keep').addEventListener('click', () => {
           if (!l.translation) return;
           void translator.savePhrase(l.text, l.translation, lang, to.value).then((x) => toast(x.existing ? 'Already in your phrasebook.' : 'Saved to your phrasebook.'), (err) => toast(err instanceof Error ? err.message : String(err), 'error'));

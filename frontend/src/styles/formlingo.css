@@ -379,7 +379,7 @@
 .fl-img-drop { display: grid; justify-items: center; gap: var(--space-2); max-width: 320px; padding: var(--space-6); border: 2px dashed var(--line-2); border-radius: var(--radius-xl); color: var(--text-muted); font-size: var(--fs-13); text-align: center; }
 .fl-img-lines { min-width: 0; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; border-left: var(--line-w) solid var(--line-0); }
 .fl-img-rows { display: grid; align-content: start; }
-.fl-img-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px; align-items: center; gap: var(--space-3); min-height: 44px; padding: var(--space-2) var(--space-4); border-bottom: var(--line-w) solid var(--line-0); }
+.fl-img-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px 28px; align-items: center; gap: var(--space-2); min-height: 44px; padding: var(--space-2) var(--space-4); border-bottom: var(--line-w) solid var(--line-0); }
 .fl-img-src, .fl-img-tgt { margin: 0; font-size: var(--fs-14); line-height: 1.4; overflow-wrap: anywhere; }
 .fl-img-src { color: var(--text-secondary); }
 .fl-img-tgt { color: var(--text-primary); }

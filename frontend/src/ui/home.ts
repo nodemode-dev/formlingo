@@ -73,8 +73,6 @@ export interface Planned {
 }
 
 const PLANNED: Planned[] = [
-  { id: 'history', title: 'History', icon: 'history', what: 'Every translation you made, newest first, searchable.', when: 'FormLingo 0.4.0' },
-  { id: 'phrasebook', title: 'Phrasebook', icon: 'pin', what: 'Translations you keep, grouped by language, ready to study as a deck.', when: 'FormLingo 0.4.0' },
   { id: 'conversation', title: 'Conversation', icon: 'conversation', what: 'Two halves for two people: each speaks in their language and hears the other in theirs.', when: 'FormLingo 0.5.0', needs: 'A speech model and a translation model, from Models.' },
   { id: 'transcript', title: 'Transcript', icon: 'captions', what: 'Both sides of the conversation as text, to save or copy.', when: 'FormLingo 0.5.0' },
   { id: 'path', title: 'Path', icon: 'layers', what: 'The units of your course, in order, with what each one teaches.', when: 'FormLingo 0.6.0' },

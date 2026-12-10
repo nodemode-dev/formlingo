@@ -157,5 +157,22 @@
 .fl-card-list[data-state="loading"]:empty::before { content: "Looking up..."; margin-left: calc(var(--space-5) * -1); color: var(--text-muted); }
 .fl-card-item.is-error { color: var(--danger-text); list-style: none; }
 .fl-card-foot { display: flex; justify-content: flex-end; }
+.fl-list { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+.fl-list-bar { display: flex; gap: var(--space-2); padding: var(--space-3); border-bottom: var(--line-w) solid var(--line-0); }
+.fl-list-search { flex: 1; min-width: 0; height: var(--ctl-sm); }
+.fl-list-clear[hidden] { display: none; }
+.fl-list-rows { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-2); overflow-y: auto; }
+.fl-list-empty { margin: 0; padding: 0 var(--space-4) var(--space-4); color: var(--text-muted); font-size: var(--fs-12); line-height: 1.5; }
+.fl-list-empty:empty { display: none; }
+.fl-entry { display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-3); border: var(--line-w) solid transparent; border-radius: var(--radius); cursor: pointer; }
+.fl-entry[hidden] { display: none; }
+.fl-entry:hover, .fl-entry:focus-visible { border-color: var(--line-1); background: var(--surface-2); outline: none; }
+.fl-entry-head { display: flex; align-items: center; gap: var(--space-2); color: var(--text-muted); font-size: var(--fs-11); }
+.fl-entry-when { flex: 1; text-align: right; }
+.fl-entry-x { width: 20px; height: 20px; opacity: 0; }
+.fl-entry:hover .fl-entry-x, .fl-entry:focus-within .fl-entry-x { opacity: 1; }
+.fl-entry-src, .fl-entry-tgt { display: -webkit-box; margin: 0; overflow: hidden; font-size: var(--fs-13); line-height: 1.4; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.fl-entry-src { color: var(--text-secondary); }
+.fl-entry-tgt { color: var(--text-primary); }
 @media (max-width: 760px) { .fl-tr-panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } .fl-tr-pane.is-out { border-left: 0; border-top: var(--line-w) solid var(--line-0); } }
 @media (max-width: 760px) { .fl-model { grid-template-columns: minmax(0, 1fr); } .fl-model-actions { justify-content: flex-start; } .fl-models-inner { padding: var(--space-6) var(--space-4); } }

@@ -48,14 +48,14 @@ export const WORKSPACES: Record<string, Layout> = {
   Home: { left: [], center: [g(['home'])], right: [], bottom: [], leftW: 0, rightW: 0, bottomH: 0 },
   Translate: { left: [], center: [g(['translate', 'image'])], right: [g(['history', 'phrasebook'])], bottom: [], leftW: 0, rightW: 320, bottomH: 0 },
   Conversation: { left: [], center: [g(['conversation'])], right: [g(['transcript'])], bottom: [], leftW: 0, rightW: 340, bottomH: 0 },
-  Learn: { left: [g(['path'])], center: [g(['lesson', 'make'])], right: [g(['progress', 'mine'])], bottom: [], leftW: 300, rightW: 300, bottomH: 0 },
+  Learn: { left: [g(['path'])], center: [g(['lesson', 'make', 'quest'])], right: [g(['progress', 'mine'])], bottom: [], leftW: 300, rightW: 300, bottomH: 0 },
   Review: { left: [], center: [g(['review'])], right: [g(['mistakes', 'progress'])], bottom: [], leftW: 0, rightW: 320, bottomH: 0 },
   Talk: { left: [g(['scenes'])], center: [g(['talk'])], right: [], bottom: [], leftW: 300, rightW: 0, bottomH: 0 },
   Words: { left: [g(['decks'])], center: [g(['words'])], right: [], bottom: [], leftW: 280, rightW: 0, bottomH: 0 },
   Models: { left: [], center: [g(['models'])], right: [], bottom: [], leftW: 0, rightW: 0, bottomH: 0 },
 };
 
-const CENTER_PANELS = new Set(['home', 'translate', 'image', 'conversation', 'lesson', 'make', 'review', 'talk', 'words', 'models']);
+const CENTER_PANELS = new Set(['home', 'translate', 'image', 'conversation', 'lesson', 'make', 'quest', 'review', 'talk', 'words', 'models']);
 
 export const WORKSPACE_ORDER =['Home', 'Translate', 'Conversation', 'Learn', 'Review', 'Talk', 'Words', 'Models'];
 

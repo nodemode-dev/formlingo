@@ -4,8 +4,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 
 ## Contents
 
-- MCP tools: the 29 tools an agent sees, each with whether it only reads.
-- Commands: the 23 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 31 tools an agent sees, each with whether it only reads.
+- Commands: the 25 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -34,6 +34,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `cmd_runtimes_list` | yes | List the model runtimes (translation, speech, voice, meaning) and which Python packages each still needs. Only reads. |
 | `cmd_settings_get` | yes | Show FormLingo's settings kept with your data: the language you speak and the one you translate into. Only reads. |
 | `cmd_settings_set` | no | Change one of FormLingo's settings: native (the language you speak) or target (the default translation language). Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_speech_transcribe` | no | Turn a recording on this computer into text with the installed speech model, with timings for each phrase. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_speech_turn` | no | Transcribe a recording, then translate what was said: one turn of a conversation. Kept in History. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_translate_detect` | yes | Say which language a text is written in, with how sure FormLingo is and the next likeliest. Only reads. |
 | `cmd_translate_file` | no | Translate a .txt, .md, .docx or .pdf file and save the translation beside it (a .pdf becomes a .docx). Runs in the background; progress comes as live events. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_translate_files` | yes | List the documents being translated or translated since FormLingo started. Only reads. |
@@ -62,6 +64,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `runtimes.list` | List Runtimes | yes | none | List the model runtimes (translation, speech, voice, meaning) and which Python packages each still needs. |
 | `settings.get` | Show Settings | yes | none | Show FormLingo's settings kept with your data: the language you speak and the one you translate into. |
 | `settings.set` | Change Setting | no | `key` (string), `value` (string) | Change one of FormLingo's settings: native (the language you speak) or target (the default translation language). |
+| `speech.transcribe` | Transcribe Recording | no | `path` (string), `language` (string, optional) | Turn a recording on this computer into text with the installed speech model, with timings for each phrase. |
+| `speech.turn` | Hear and Translate | no | `path` (string), `to` (string), `from` (string, optional) | Transcribe a recording, then translate what was said: one turn of a conversation. Kept in History. |
 | `translate.detect` | Detect Language | yes | `text` (string) | Say which language a text is written in, with how sure FormLingo is and the next likeliest. |
 | `translate.file` | Translate Document | no | `path` (string), `to` (string), `from` (string, optional) | Translate a .txt, .md, .docx or .pdf file and save the translation beside it (a .pdf becomes a .docx). Runs in the background; progress comes as live events. |
 | `translate.files` | Document Jobs | yes | none | List the documents being translated or translated since FormLingo started. |

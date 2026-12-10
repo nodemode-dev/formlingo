@@ -4,8 +4,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 
 ## Contents
 
-- MCP tools: the 52 tools an agent sees, each with whether it only reads.
-- Commands: the 46 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 53 tools an agent sees, each with whether it only reads.
+- Commands: the 47 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -27,6 +27,7 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `cmd_history_clear` | no | Remove every translation from History. This cannot be undone. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_history_list` | yes | List past translations, newest first, optionally only those containing some words. Only reads. |
 | `cmd_history_remove` | no | Remove one translation from History by its id. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_image_read` | no | Read the text in a photo or screenshot (.png, .jpg, .webp, .gif, .bmp) on this computer, line by line, and translate each line when to is given. Kept in History when translated. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_languages_list` | yes | List the languages FormLingo offers, and the first courses. Only reads. |
 | `cmd_lesson_answer` | yes | Check one answer of an open lesson or review. For match, send the pairs as left=right lines; for speak, the words FormLingo heard. Only reads. |
 | `cmd_lesson_finish` | no | Finish an open lesson or review: earn XP, add its words to review, move the course on, and update the streak. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
@@ -78,6 +79,7 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `history.clear` | Clear History | no | none | Remove every translation from History. This cannot be undone. |
 | `history.list` | List History | yes | `filter` (string, optional), `limit` (integer, optional) | List past translations, newest first, optionally only those containing some words. |
 | `history.remove` | Remove From History | no | `id` (string) | Remove one translation from History by its id. |
+| `image.read` | Read Image | no | `path` (string), `to` (string, optional), `from` (string, optional) | Read the text in a photo or screenshot (.png, .jpg, .webp, .gif, .bmp) on this computer, line by line, and translate each line when to is given. Kept in History when translated. |
 | `languages.list` | List Languages | yes | none | List the languages FormLingo offers, and the first courses. |
 | `lesson.answer` | Check Answer | yes | `session` (string), `index` (integer), `answer` (string), `ms` (integer, optional) | Check one answer of an open lesson or review. For match, send the pairs as left=right lines; for speak, the words FormLingo heard. |
 | `lesson.finish` | Finish Lesson | no | `session` (string) | Finish an open lesson or review: earn XP, add its words to review, move the course on, and update the streak. |

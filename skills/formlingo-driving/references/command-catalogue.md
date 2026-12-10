@@ -4,8 +4,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 
 ## Contents
 
-- MCP tools: the 31 tools an agent sees, each with whether it only reads.
-- Commands: the 25 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 32 tools an agent sees, each with whether it only reads.
+- Commands: the 26 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -17,6 +17,7 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `formlingo_redo` | no | Redo changes that formlingo_undo took back, one step each. A new change after an undo empties what can be redone. Returns {revision, labels, label}. |
 | `formlingo_status` | yes | Read what this FormLingo is: its version, the document's revision and the size of each collection, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first. |
 | `formlingo_undo` | no | Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list. |
+| `cmd_conversation_save` | no | Write a conversation's transcript to a .txt file the person chose in the window. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_history_clear` | no | Remove every translation from History. This cannot be undone. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_history_list` | yes | List past translations, newest first, optionally only those containing some words. Only reads. |
 | `cmd_history_remove` | no | Remove one translation from History by its id. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
@@ -47,6 +48,7 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 
 | Command | Title | Reads only | Parameters | What it does |
 | --- | --- | --- | --- | --- |
+| `conversation.save` | Save Transcript | no | `path` (string), `text` (string) | Write a conversation's transcript to a .txt file the person chose in the window. |
 | `history.clear` | Clear History | no | none | Remove every translation from History. This cannot be undone. |
 | `history.list` | List History | yes | `filter` (string, optional), `limit` (integer, optional) | List past translations, newest first, optionally only those containing some words. |
 | `history.remove` | Remove From History | no | `id` (string) | Remove one translation from History by its id. |

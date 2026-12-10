@@ -55,6 +55,27 @@ def turn(doc, path: str, src: str, to: str, keep: bool = True) -> dict:
 
 
 @command(
+    "conversation.save",
+    "Save Transcript",
+    "Write a conversation's transcript to a .txt file the person chose in the window.",
+    params=(
+        Param("path", "string", "Full path of the .txt file; an existing file is replaced.", True, 2000),
+        Param("text", "string", "The transcript.", True, 500000),
+    ),
+    undoable=False,
+    window_only=True,
+)
+def save_transcript(doc, path: str, text: str) -> dict:
+    p = Path(path).expanduser()
+    if not p.is_absolute() or p.suffix.lower() != ".txt":
+        raise CommandError("Give the full path of a .txt file to write.")
+    if not p.parent.is_dir():
+        raise CommandError(f"There is no folder {p.parent}.")
+    p.write_text(text + "\n", encoding="utf-8")
+    return {"path": str(p), "said": f"Saved the transcript to {p.name}."}
+
+
+@command(
     "speech.turn",
     "Hear and Translate",
     "Transcribe a recording, then translate what was said: one turn of a conversation. Kept in History.",

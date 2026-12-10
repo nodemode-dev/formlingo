@@ -101,7 +101,7 @@ class WordCard {
   }
 }
 
-let api: { load(source: string, from: string, to: string): void; file(path: string): void } | null = null;
+let api: { load(source: string, from: string, to: string): void; file(path: string): void; press(sel: string): void } | null = null;
 
 export function openInTranslate(source: string, from: string, to: string): void {
   showWorkspace('Translate');
@@ -264,6 +264,7 @@ function makeTranslate(): Panel {
       void go();
     },
     file: (path) => void runFile(path),
+    press: (sel) => q<HTMLButtonElement>(node, sel).click(),
   };
 
   void loadLanguages().then((list) => {
@@ -289,3 +290,15 @@ addOpener((paths) => {
 });
 
 registerPanel('translate', 'Translate', makeTranslate);
+
+const press = (sel: string) => (): void => {
+  showWorkspace('Translate');
+  requestAnimationFrame(() => api?.press(sel));
+};
+
+commands.add(
+  { id: 'translate.swap', title: 'Swap Languages', summary: 'Swap the two languages and carry the translation over as the new text.', icon: 'swap', group: 'Translate', keys: 'Mod+Shift+S', run: press('.fl-tr-swap') },
+  { id: 'translate.document', title: 'Translate a Document...', summary: 'Choose a .txt, .md, .docx or .pdf file; the translation is saved beside it.', icon: 'file', group: 'Translate', keys: 'Mod+Shift+O', run: press('.fl-tr-doc') },
+  { id: 'translate.copy', title: 'Copy Translation', summary: 'Copy the translation to the clipboard.', icon: 'copy', group: 'Translate', run: press('.fl-tr-copy') },
+  { id: 'translate.keep', title: 'Save to Phrasebook', summary: 'Keep this text and its translation in your phrasebook.', icon: 'pin', group: 'Translate', keys: 'Mod+Shift+P', run: press('.fl-tr-save') },
+);

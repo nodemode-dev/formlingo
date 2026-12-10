@@ -15,12 +15,16 @@ def bare(text: str) -> str:
 def distance(a: str, b: str) -> int:
     if a == b:
         return 0
+    older: list[int] = []
     prev = list(range(len(b) + 1))
     for i, ca in enumerate(a, 1):
         cur = [i]
         for j, cb in enumerate(b, 1):
-            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
-        prev = cur
+            best = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb))
+            if i > 1 and j > 1 and ca == b[j - 2] and a[i - 2] == cb:
+                best = min(best, older[j - 2] + 1)
+            cur.append(best)
+        older, prev = prev, cur
     return prev[-1]
 
 

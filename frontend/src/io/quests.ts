@@ -24,7 +24,7 @@ export const quests = {
   status: () => run<QuestStatus>('quest.status'),
   join: (name: string) => run<QuestStatus>('quest.join', { name }),
   leave: (forget: boolean) => run<QuestStatus>('quest.leave', { forget }),
-  refresh: () => run<{ packs: number; items: number; said: string }>('quest.refresh', {}, NET_MS),
+  refresh: (force = true) => run<{ packs: number; items: number; said: string }>('quest.refresh', { force }, NET_MS),
   start: () => run<QuestRound>('quest.start'),
   answer: (item: string, kind: QuestKind, value: { text?: string; choice?: number; rating?: number }) => run<{ waiting: number }>('quest.answer', { item, kind, ...value }),
   send: () => run<{ sent: number; skipped: number; finished: number; points: number; said: string }>('quest.send', {}, NET_MS),

@@ -68,15 +68,16 @@ def leave(doc, forget: bool = False) -> dict:
 @command(
     "quest.refresh",
     "Check for Quest Sentences",
-    "Download the relay's signed index and the packs for your languages, checked against formai.quest's key and their fingerprints. Needs Quests on and the internet.",
+    "Download the relay's signed index and the packs for your languages, checked against formai.quest's key and their fingerprints. Needs Quests on and the internet. Without force, the index is fetched only when the copy here is an hour old.",
+    params=(Param("force", "boolean", "Fetch the index even if it was fetched in the last hour; true when left out.", False),),
     undoable=False,
 )
-def refresh(doc) -> dict:
+def refresh(doc, force: bool = True) -> dict:
     if not state.is_on():
         raise CommandError("Quests is off. quest.status has the consent text; quest.join switches it on.")
     src, dst = _pair(doc)
     try:
-        idx = relay.refresh(force=True)
+        idx = relay.refresh(force=force)
         entries = relay.packs_for(idx, src, dst)
         for e in entries:
             relay.pack(e)

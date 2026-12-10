@@ -167,7 +167,12 @@ function makeQuest(): Panel {
     });
   });
 
-  return { id: 'quest', title: 'Quests', el: node, shown: () => void load() };
+  const opened = (): void => {
+    void load().then(() => {
+      if (st?.on && !items.length) void quests.refresh(false).then(() => load(), () => undefined);
+    });
+  };
+  return { id: 'quest', title: 'Quests', el: node, shown: opened };
 }
 
 registerPanel('quest', 'Quests', makeQuest);

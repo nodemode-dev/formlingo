@@ -1,0 +1,58 @@
+{
+  "format": "formlingo-course", "version": 1, "id": "ja", "language": "ja", "from": "en", "title": "Japanese",
+  "summary": "Everyday Japanese to start with, with romaji beside every word: greetings and introductions, then the café.",
+  "units": [
+    { "id": "ja-1", "title": "Hello", "goal": "Greet someone and say who you are.", "lessons": [
+      { "id": "ja-1-1", "title": "Greetings", "items": [
+        { "id": "konnichiwa", "text": "こんにちは", "reading": "konnichiwa", "meaning": "hello" },
+        { "id": "ohayou", "text": "おはようございます", "reading": "ohayou gozaimasu", "meaning": "good morning" },
+        { "id": "sayounara", "text": "さようなら", "reading": "sayounara", "meaning": "goodbye" },
+        { "id": "arigatou", "text": "ありがとう", "reading": "arigatou", "meaning": "thank you" },
+        { "id": "onegaishimasu", "text": "おねがいします", "reading": "onegaishimasu", "meaning": "please" },
+        { "id": "hai", "text": "はい", "reading": "hai", "meaning": "yes" }
+      ], "sentences": [
+        { "text": "こんにちは、ありがとう。", "reading": "konnichiwa, arigatou.", "meaning": "Hello, thank you." },
+        { "text": "コーヒーをおねがいします。", "reading": "koohii o onegaishimasu.", "meaning": "A coffee, please." },
+        { "text": "はい、さようなら。", "reading": "hai, sayounara.", "meaning": "Yes, goodbye." }
+      ] },
+      { "id": "ja-1-2", "title": "Who are you?", "items": [
+        { "id": "watashi", "text": "わたし", "reading": "watashi", "meaning": "I" },
+        { "id": "desu", "text": "です", "reading": "desu", "meaning": "am, is" },
+        { "id": "namae", "text": "なまえ", "reading": "namae", "meaning": "name" },
+        { "id": "genki", "text": "げんき", "reading": "genki", "meaning": "well, healthy" },
+        { "id": "hajimemashite", "text": "はじめまして", "reading": "hajimemashite", "meaning": "nice to meet you" },
+        { "id": "anata", "text": "あなた", "reading": "anata", "meaning": "you" }
+      ], "sentences": [
+        { "text": "わたしはケンです。", "reading": "watashi wa ken desu.", "meaning": "I am Ken." },
+        { "text": "はじめまして。", "reading": "hajimemashite.", "meaning": "Nice to meet you." },
+        { "text": "げんきです。", "reading": "genki desu.", "meaning": "I am well." }
+      ] }
+    ] },
+    { "id": "ja-2", "title": "At the café", "goal": "Order and pay.", "lessons": [
+      { "id": "ja-2-1", "title": "Ordering", "items": [
+        { "id": "koohii", "text": "コーヒー", "reading": "koohii", "meaning": "coffee" },
+        { "id": "mizu", "text": "みず", "reading": "mizu", "meaning": "water" },
+        { "id": "ocha", "text": "おちゃ", "reading": "ocha", "meaning": "tea" },
+        { "id": "pan", "text": "パン", "reading": "pan", "meaning": "bread" },
+        { "id": "kudasai", "text": "ください", "reading": "kudasai", "meaning": "please give me" },
+        { "id": "hitotsu", "text": "ひとつ", "reading": "hitotsu", "meaning": "one (thing)" }
+      ], "sentences": [
+        { "text": "コーヒーをください。", "reading": "koohii o kudasai.", "meaning": "Coffee, please." },
+        { "text": "みずをひとつください。", "reading": "mizu o hitotsu kudasai.", "meaning": "One water, please." },
+        { "text": "おちゃとパン。", "reading": "ocha to pan.", "meaning": "Tea and bread." }
+      ] },
+      { "id": "ja-2-2", "title": "Paying", "items": [
+        { "id": "ikura", "text": "いくら", "reading": "ikura", "meaning": "how much" },
+        { "id": "en", "text": "えん", "reading": "en", "meaning": "yen" },
+        { "id": "kaado", "text": "カード", "reading": "kaado", "meaning": "card" },
+        { "id": "genkin", "text": "げんきん", "reading": "genkin", "meaning": "cash" },
+        { "id": "koko", "text": "ここ", "reading": "koko", "meaning": "here" },
+        { "id": "okaikei", "text": "おかいけい", "reading": "okaikei", "meaning": "the bill" }
+      ], "sentences": [
+        { "text": "いくらですか。", "reading": "ikura desu ka.", "meaning": "How much is it?" },
+        { "text": "カードでおねがいします。", "reading": "kaado de onegaishimasu.", "meaning": "By card, please." },
+        { "text": "おかいけいをおねがいします。", "reading": "okaikei o onegaishimasu.", "meaning": "The bill, please." }
+      ] }
+    ] }
+  ]
+}

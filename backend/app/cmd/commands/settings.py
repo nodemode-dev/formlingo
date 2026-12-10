@@ -5,8 +5,9 @@ KEYS = {
     "native": "The language you speak best; word cards and lessons explain things in it.",
     "target": "The language Translate translates into when you have not chosen one.",
     "speech": "The speech model to hear you with: a model id such as whisper-base or whisper-small, or auto for the smallest installed.",
+    "tutor": "Where the Talk tutor runs: local (Gemma 4 E2B on this computer), ollama or ollama:MODEL, or auto (this computer first, then Ollama).",
 }
-DEFAULTS = {"native": "en", "target": "es", "speech": "auto"}
+DEFAULTS = {"native": "en", "target": "es", "speech": "auto", "tutor": "auto"}
 
 
 def _speech(value: str) -> str:
@@ -31,8 +32,8 @@ def get_settings(doc) -> dict:
     "Change Setting",
     "Change one of FormLingo's settings: native (the language you speak), target (the default translation language) or speech (the speech model).",
     params=(
-        Param("key", "string", "native, target or speech.", True, 20),
-        Param("value", "string", "A language code such as en or es; for speech, a model id or auto.", True, 40),
+        Param("key", "string", "native, target, speech or tutor.", True, 20),
+        Param("value", "string", "A language code such as en or es; for speech, a model id or auto; for tutor, auto, local, ollama or ollama:MODEL.", True, 80),
     ),
 )
 def set_setting(doc, key: str, value: str) -> dict:
@@ -41,6 +42,10 @@ def set_setting(doc, key: str, value: str) -> dict:
     code = value.strip().lower()
     if key == "speech":
         code = _speech(code)
+    elif key == "tutor":
+        code = value.strip()
+        if not (code in ("auto", "local", "ollama") or code.startswith("ollama:")):
+            raise CommandError("The tutor setting takes auto, local, ollama or ollama:MODEL.")
     elif code not in LANGUAGES:
         raise CommandError("FormLingo does not know the language code %s." % value)
     doc.data["settings"] = {**doc.data["settings"], key: code}

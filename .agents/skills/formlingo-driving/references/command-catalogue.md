@@ -4,8 +4,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 
 ## Contents
 
-- MCP tools: the 46 tools an agent sees, each with whether it only reads.
-- Commands: the 40 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 51 tools an agent sees, each with whether it only reads.
+- Commands: the 45 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -50,6 +50,11 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `cmd_speech_transcribe` | no | Turn a recording on this computer into text with the installed speech model, with timings for each phrase. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_speech_turn` | no | Transcribe a recording, then translate what was said: one turn of a conversation. Kept in History. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_streak_pause` | no | Pause the streak for a holiday: days off until then do not break it. 0 days ends a pause. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_talk_explain` | no | Ask the tutor to explain a sentence or a word: its meaning, its grammar, and one more example, in your own language. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_talk_practice` | no | Start a free chat in which the tutor works in words that are due for review in that language. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_talk_say` | no | Say something to the tutor in an open chat and get its reply, the meaning in your language, and a gentle correction when there is one. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_talk_scenes` | yes | List the role-play scenes the tutor can play, and whether a tutor is ready on this computer or in Ollama. Only reads. |
+| `cmd_talk_start` | no | Start a role play with the local tutor in a language, and get its first line. The tutor stays in the scene, speaks at your level and corrects you gently. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_translate_detect` | yes | Say which language a text is written in, with how sure FormLingo is and the next likeliest. Only reads. |
 | `cmd_translate_file` | no | Translate a .txt, .md, .docx or .pdf file and save the translation beside it (a .pdf becomes a .docx). Runs in the background; progress comes as live events. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_translate_files` | yes | List the documents being translated or translated since FormLingo started. Only reads. |
@@ -95,6 +100,11 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `speech.transcribe` | Transcribe Recording | no | `path` (string), `language` (string, optional) | Turn a recording on this computer into text with the installed speech model, with timings for each phrase. |
 | `speech.turn` | Hear and Translate | no | `path` (string), `to` (string), `from` (string, optional) | Transcribe a recording, then translate what was said: one turn of a conversation. Kept in History. |
 | `streak.pause` | Pause Streak | no | `days` (integer) | Pause the streak for a holiday: days off until then do not break it. 0 days ends a pause. |
+| `talk.explain` | Explain | no | `text` (string), `language` (string) | Ask the tutor to explain a sentence or a word: its meaning, its grammar, and one more example, in your own language. |
+| `talk.practice` | Practise Due Words | no | `language` (string) | Start a free chat in which the tutor works in words that are due for review in that language. |
+| `talk.say` | Say to Tutor | no | `chat` (string), `text` (string) | Say something to the tutor in an open chat and get its reply, the meaning in your language, and a gentle correction when there is one. |
+| `talk.scenes` | List Scenes | yes | none | List the role-play scenes the tutor can play, and whether a tutor is ready on this computer or in Ollama. |
+| `talk.start` | Start Talking | no | `language` (string), `scene` (string, optional), `describe` (string, optional) | Start a role play with the local tutor in a language, and get its first line. The tutor stays in the scene, speaks at your level and corrects you gently. |
 | `translate.detect` | Detect Language | yes | `text` (string) | Say which language a text is written in, with how sure FormLingo is and the next likeliest. |
 | `translate.file` | Translate Document | no | `path` (string), `to` (string), `from` (string, optional) | Translate a .txt, .md, .docx or .pdf file and save the translation beside it (a .pdf becomes a .docx). Runs in the background; progress comes as live events. |
 | `translate.files` | Document Jobs | yes | none | List the documents being translated or translated since FormLingo started. |

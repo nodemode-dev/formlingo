@@ -3,6 +3,7 @@ import tempfile
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse
 
 from app.cmd.commands import images
 from app.cmd.registry import CommandError
@@ -23,6 +24,20 @@ def _run(path: str, to: str, src: str) -> dict:
             os.unlink(path)
         except OSError:
             pass
+
+
+@router.get("/file")
+def file(path: str = Query(..., max_length=4096)) -> FileResponse:
+    full = os.path.abspath(os.path.expanduser(path))
+    ext = os.path.splitext(full)[1].lower()
+    kind = next((k for k, v in SUFFIX.items() if v == ext or (ext == ".jpeg" and v == ".jpg")), "")
+    if not kind:
+        raise HTTPException(415, "That is not a picture FormLingo can show.")
+    if not os.path.isfile(full):
+        raise HTTPException(404, "That picture is no longer there.")
+    if os.path.getsize(full) > MAX_BYTES:
+        raise HTTPException(413, "That image is larger than 20 MB.")
+    return FileResponse(full, media_type=kind)
 
 
 @router.post("/read")

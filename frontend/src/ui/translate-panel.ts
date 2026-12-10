@@ -1,6 +1,7 @@
 import { live } from '../io/live';
 import { models } from '../io/models';
 import { languageName, loadLanguages, translator, type FileJob, type Translation } from '../io/translate';
+import { Recorder, speak, speech } from '../io/voice';
 import { commands } from './commands';
 import { el, escapeHtml, patchList, q, setAttr, setDisabled, setHidden, setHtml, setStyleVar, setText, stored, store } from './dom';
 import { addOpener } from './drop';
@@ -121,12 +122,12 @@ function makeTranslate(): Panel {
     <div class="fl-tr-panes">
       <div class="fl-tr-pane">
         <textarea class="fl-tr-in" spellcheck="true" placeholder="Type or paste text. Ctrl or Cmd with Enter translates at once." aria-label="Text to translate"></textarea>
-        <div class="fl-tr-foot"><span class="fl-tr-count"></span><button class="cv-btn cv-btn-ghost fl-tr-clear" type="button">Clear</button></div>
+        <div class="fl-tr-foot"><button class="cv-icon-btn fl-tr-mic" type="button" title="Speak: say it instead of typing" aria-label="Speak" aria-pressed="false">${icon('speak', 16)}<span class="fl-tr-meter"></span></button><button class="cv-icon-btn fl-tr-listen-in" type="button" title="Listen to the text" aria-label="Listen to the text">${icon('listen', 16)}</button><span class="fl-tr-count"></span><button class="cv-btn cv-btn-ghost fl-tr-clear" type="button">Clear</button></div>
       </div>
       <div class="fl-tr-pane is-out">
         <div class="fl-tr-out" aria-live="polite" data-empty="The translation appears here. Click a word for its meanings; click a sentence for other wordings."></div>
         <div class="fl-tr-alts" aria-live="polite"></div>
-        <div class="fl-tr-foot"><span class="fl-tr-status" data-tone="info"></span><button class="cv-btn cv-btn-ghost fl-tr-models" type="button" hidden>Open Models</button><button class="cv-btn cv-btn-ghost fl-tr-copy" type="button">Copy</button><button class="cv-btn fl-tr-save" type="button">Save to Phrasebook</button></div>
+        <div class="fl-tr-foot"><button class="cv-icon-btn fl-tr-listen-out" type="button" title="Listen to the translation" aria-label="Listen to the translation">${icon('listen', 16)}</button><span class="fl-tr-status" data-tone="info"></span><button class="cv-btn cv-btn-ghost fl-tr-models" type="button" hidden>Open Models</button><button class="cv-btn cv-btn-ghost fl-tr-copy" type="button">Copy</button><button class="cv-btn fl-tr-save" type="button">Save to Phrasebook</button></div>
       </div>
     </div>
   </div>`);
@@ -235,6 +236,38 @@ function makeTranslate(): Panel {
     const sent = last.sentences[i];
     setText(alts, sent?.alternatives.length ? `Also: ${sent.alternatives.join('  ·  ')}` : 'No other wording for this sentence.');
   });
+
+  const mic = q<HTMLButtonElement>(node, '.fl-tr-mic');
+  const recorder = new Recorder();
+  recorder.onLevel = (lv) => setStyleVar(mic, '--fl-level', lv.toFixed(2));
+  const stopMic = async (): Promise<void> => {
+    setAttr(mic, 'aria-pressed', 'false');
+    const blob = await recorder.stop();
+    if (!blob) return;
+    say('Listening to what you said...');
+    try {
+      const heard = await speech.transcribe(blob, langs.from === 'auto' ? '' : langs.from);
+      if (!heard.text) { say('Nothing was heard. Try again a little closer to the microphone.'); return; }
+      input.value = input.value.trim() ? `${input.value.trimEnd()} ${heard.text}` : heard.text;
+      setText(count, `${input.value.length} characters`);
+      void go();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      say(msg, 'error', /Models/.test(msg));
+    }
+  };
+  recorder.onLimit = () => void stopMic();
+  mic.addEventListener('click', () => {
+    if (recorder.recording) { void stopMic(); return; }
+    void recorder.start().then(() => { setAttr(mic, 'aria-pressed', 'true'); say('Speak now; press the microphone again when you are done.'); }, (err) => say(err instanceof Error ? err.message : String(err), 'error'));
+  });
+  const listen = (text: string, lang: string): void => {
+    if (!text.trim()) return;
+    if (!lang || lang === 'auto') { say('Choose the language first, so FormLingo picks the right voice.'); return; }
+    if (!speak(text, lang)) say(`This computer has no ${languageName(lang)} voice. Add one in your system's speech settings.`, 'error');
+  };
+  q(node, '.fl-tr-listen-in').addEventListener('click', () => listen(input.value, langs.from === 'auto' ? last?.from ?? '' : langs.from));
+  q(node, '.fl-tr-listen-out').addEventListener('click', () => listen(last?.text ?? '', last?.to ?? langs.to));
 
   const runFile = async (path: string): Promise<void> => {
     try {

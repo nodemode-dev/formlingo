@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-eef0f4?style=flat-square">
+  <img alt="version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
@@ -40,7 +40,7 @@ FormLingo is two things in one window, both running on your own computer once th
   </tr>
 </table>
 
-This version (0.1.0) is the app's frame, made from the FormAnything template; the work above lands in the versions that follow, and this page says what each version really does.
+This version (0.2.0) is the app's frame in the Form family's look: Home, the eight workspaces and their panels, thirty appearances, Preferences, menus, Help and the file picker. Translation, speech, lessons and the tutor land in the versions that follow, and this page says what each version really does.
 
 ## Quick start
 
@@ -100,7 +100,7 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.1.0, pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formlingo.json`](apps/formlingo.json), never by this repository.
+0.2.0, pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux; desktop builds come from formcompiler once the app is in its registry. Releases are made by the family's compiler from [`apps/formlingo.json`](apps/formlingo.json), never by this repository.
 
 ## Licensing
 

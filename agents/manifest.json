@@ -85,6 +85,7 @@
         "agent-dock",
         "connect-and-status",
         "phrasebook-and-commands",
+        "speech",
         "translate-and-history"
       ]
     },

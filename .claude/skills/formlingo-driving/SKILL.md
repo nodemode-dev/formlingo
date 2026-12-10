@@ -19,6 +19,7 @@ FormLingo keeps one document of collections (phrasebook, history, decks, words, 
 | Registering the server, the first call, the person's approval, results and refusals | `sub-skills/connect-and-status/SUB-SKILL.md` |
 | Saving, listing and removing phrases, running a command by name, undo and redo | `sub-skills/phrasebook-and-commands/SUB-SKILL.md` |
 | Translating text, words and documents, detecting a language, reading or clearing History | `sub-skills/translate-and-history/SUB-SKILL.md` |
+| Writing down recordings, spoken turns, the speech model, voices and Kokoro | `sub-skills/speech/SUB-SKILL.md` |
 | Working from a tab of the agent dock, beside a person in the open window | `sub-skills/agent-dock/SUB-SKILL.md` |
 
 ## Core loop

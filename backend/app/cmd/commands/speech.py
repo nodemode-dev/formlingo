@@ -16,9 +16,19 @@ def _check(path: str) -> str:
     return str(p)
 
 
+def _preferred() -> str:
+    from app.cmd.commands.settings import current
+    from app.doc.document import document
+    from app.models import store
+    from app.models.catalog import get
+    chosen = current(document()).get("speech", "auto")
+    m = get(chosen) if chosen != "auto" else None
+    return chosen if m is not None and store.installed(m) else ""
+
+
 def hear(path: str, language: str = "") -> dict:
     try:
-        return transcribe(path, (language or "").strip().lower())
+        return transcribe(path, (language or "").strip().lower(), _preferred())
     except SpeechError as err:
         raise CommandError(str(err)) from None
 

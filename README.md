@@ -30,7 +30,7 @@
 
 ## What it is
 
-FormLingo is two things in one window, both running on your own computer once their models are downloaded, with no account and nothing sent anywhere:
+FormLingo is two things in one window, both running on your own computer once their models are downloaded, with no account and nothing sent anywhere unless you join formai.quest:
 
 <table>
   <tr>
@@ -40,7 +40,20 @@ FormLingo is two things in one window, both running on your own computer once th
   </tr>
 </table>
 
-This version adds quests: three small goals a day from what you are learning, and, only if you choose to join, formai.quest, where your practice helps translate real texts people asked for into an open, credited corpus ([docs/quests.md](docs/quests.md)). It learns from you: paste a text, or give it a document, subtitles, a saved web page, a voice memo, a photo or a conversation you just had, and FormLingo makes a lesson pack of its useful sentences and words, with meanings you can correct before it goes on your path; share packs as .flpack files ([docs/own-lessons.md](docs/own-lessons.md)). It reads: photograph or paste a menu, sign, page or screenshot and FormLingo reads its text on this computer with the tutor's own Gemma model, line by line as it goes, and translates each line beside the original, to hear, copy or keep ([docs/images.md](docs/images.md)). It talks back: a role-play tutor that runs on your own computer (Gemma 4 E2B) or in Ollama, stays in the scene, speaks at your level and fixes your mistakes gently, plus word-by-word feedback on how you sound ([docs/talk.md](docs/talk.md)). It teaches: six courses written for FormLingo (Spanish in six units, and starters in French, German, Italian, Portuguese and Japanese), lessons that mix choosing, typing, building sentences, matching, listening and speaking, review timed to your memory with FSRS-6, and a daily goal and streak with freezes you earn. Write your own course in the same format: [docs/courses.md](docs/courses.md). It hears and speaks too: a two-person Conversation view, speaking instead of typing, listening to either side of a translation, and recordings written down and translated, all on this computer (how, and how fast: [docs/speech.md](docs/speech.md)). It translates offline: text with its paragraphs kept, word cards with several meanings, other wordings per sentence, whole .txt, .md, .docx and .pdf files, a searchable history and a phrasebook you can export. Models lists the open translation, speech, voice and meaning models FormLingo can run, shows each licence before downloading, and checks every file against a pinned fingerprint. Desktop builds, and the agents and skills pass, land in the version that follows, and this page says what each version really does. How the translator works, and how fast it is: [docs/translation.md](docs/translation.md).
+## What it does
+
+| | |
+| --- | --- |
+| **Learn** | Six courses written for FormLingo: Spanish in six units, and starters in French, German, Italian, Portuguese and Japanese. Lessons mix choosing, typing, building sentences, matching, listening and speaking. Review is timed to your memory with FSRS-6. A daily goal, a streak with freezes you earn, and three daily quests. No lives, no energy, no paywall. [docs/courses.md](docs/courses.md) |
+| **Translate** | Offline text with its paragraphs kept, word cards with other meanings, and whole .txt, .md, .docx and .pdf files. A searchable history and a phrasebook you can export. [docs/translation.md](docs/translation.md) |
+| **Hear and speak** | A two-person Conversation view, speaking instead of typing, and recordings written down and translated by Whisper on this computer. It reads aloud with your computer's own voices. [docs/speech.md](docs/speech.md) |
+| **Talk** | A role-play tutor on your own computer (Gemma 4 E2B) or in Ollama. It stays in the scene, speaks at your level and fixes mistakes gently, with word-by-word feedback on how you sound. [docs/talk.md](docs/talk.md) |
+| **Read images** | Photograph or paste a menu, sign, page or screenshot. FormLingo reads it line by line and translates each line beside the original. [docs/images.md](docs/images.md) |
+| **Make your own** | Turn a text, document, subtitles, web page, voice memo, photo or conversation into a lesson pack, and correct its meanings before it goes on your path. Share packs as .flpack files. [docs/own-lessons.md](docs/own-lessons.md) |
+| **formai.quest** | Only if you join: rate, choose or correct translations of real texts people asked for, as practice. The results go into an open, credited corpus. [docs/quests.md](docs/quests.md) |
+| **Agents** | An MCP server, a command line and two skill packs let Claude Code, Codex, Cursor and Antigravity drive or develop FormLingo, including from tabs inside its window. |
+
+Models lists every open model FormLingo can run. It shows each licence before downloading and checks every file against a pinned fingerprint. How every part works, and what a change to it must keep true, is in the wiki (source in [.docs/wiki](.docs/wiki/Home.md)).
 
 ## Quick start
 
@@ -81,7 +94,7 @@ A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), 
 
 ## What FormLingo sends over the network
 
-Nothing, until you press Download in Models: then it fetches that model's files from Hugging Face at a pinned revision, and only those. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. When an agent program is missing, the dock shows the line that installs it and never runs it.
+Nothing, until you press Download in Models: then it fetches that model's files from Hugging Face at a pinned revision, and only those. If you join formai.quest, it also fetches signed sentence packs at most once an hour and sends the answers you give, with an anonymous key. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. The wiki's Privacy page lists exactly what. When an agent program is missing, the dock shows the line that installs it and never runs it.
 
 ## Under the hood
 
@@ -97,7 +110,8 @@ Nothing, until you press Download in Models: then it fetches that model's files 
 | `./formlingo build` | production build of the window into `frontend/dist` |
 | `./formlingo serve` | the built window served by the engine on 127.0.0.1:8360 |
 | `./formlingo freeze` | the engine frozen into `src-tauri/engine` |
-| `./formlingo desktop build --config <file>` | the desktop bundle, as formcompiler builds it |
+| `./formlingo install-desktop` | PyInstaller, the model runtimes, and a check of Rust and the Tauri toolchain |
+| `./formlingo desktop build [--bundles deb]` | the desktop bundle; formcompiler passes `--config [file]` ([docs/desktop.md](docs/desktop.md)) |
 | `./formlingo clean [--all]` | remove build output (and the installs) |
 | `./formlingo version` | the version and commit |
 
@@ -105,7 +119,7 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.10.0, pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux; desktop builds come from formcompiler once the app is in its registry. Releases are made by the family's compiler from [`apps/formlingo.json`](apps/formlingo.json), never by this repository.
+0.10.0, pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux. A Linux desktop build has been made, installed and started ([docs/desktop.md](docs/desktop.md)); macOS and Windows builds come from formcompiler once the app is in its registry. Releases are made by the family's compiler from [`apps/formlingo.json`](apps/formlingo.json), never by this repository.
 
 ## Licensing
 

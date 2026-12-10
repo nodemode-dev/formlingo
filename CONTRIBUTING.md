@@ -1,6 +1,6 @@
 # Contributing to FormLingo
 
-Thank you for helping. FormLingo is a Form family desktop app that keeps a list of notes, on your own computer with no account, and open to agents over MCP. It is also the starting point for new Form apps, so a change here should keep it small, working and easy to rename.
+Thank you for helping. FormLingo is a Form family desktop app for learning a language and translating, on your own computer with no account, on open models, and open to agents over MCP. How each part works, and what any change to it must keep true, is in the wiki source under [.docs/wiki](.docs/wiki/Home.md); how branches and pull requests work is in [.docs/BRANCHING.md](.docs/BRANCHING.md).
 
 ## Where to start
 
@@ -22,7 +22,8 @@ Clone the repository and run `./formlingo_oc_install`, then `./formlingo` (on Wi
 | `skills` | the agent skill packs, mirrored into `.claude/skills` and `.agents/skills` |
 | `agents` | `manifest.json`, written by `./formlingo agents sync` |
 | `apps` | the proposed registry entry and portal row |
-| `docs` | how the app is made and released |
+| `docs` | guides to each feature, the desktop build and releasing |
+| `.docs/wiki` | the wiki's source: one page per subsystem, with its contract |
 
 ## Before you open a pull request
 
@@ -43,6 +44,8 @@ CI also boots the engine and probes `/api/health`, runs `bash -n` over the shell
 - The window renders once and patches in place: no flash, no flicker, no re-render of a live container. Colours, spacing and `z-index` come from the tokens file; icons are inline SVG from the app's own icon module.
 - Every dependency is permissive, pinned exactly, and has a row in [NOTICE.md](NOTICE.md) before it lands.
 - Write why in the `HASHOUT_LOG.md` beside the code, in the same commit.
+- Nothing leaves the computer unless the person asked: a model download, or joining formai.quest. A change that adds network use says so in Preferences, Network and in the wiki's Privacy page.
+- There are no unit tests yet, by the maintainers' choice. Say in the pull request what you ran and what it printed, and list what you could not run.
 
 ## Licence
 

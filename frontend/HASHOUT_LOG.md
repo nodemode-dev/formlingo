@@ -2,6 +2,14 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Models: one store, rows made once, downloads patch three nodes · 0.3.0 (src/io/models.ts, src/ui/models-panel.ts, src/ui/models-prefs.ts, src/ui/status.ts, src/ui/home.ts, src/styles/formlingo.css, src/styles/status.css)
+
+`io/models.ts` reads `models.list` and `runtimes.list` once (when the link opens, or when Models or Preferences is shown) and then lives on the engine's `model` events: each event updates one row in memory and tells `onRow` listeners, and a terminal state (installed, failed, cancelled) refreshes the list so sizes on disk are exact. The Models panel builds a section per kind at once and its rows with `patchList` keyed by model id, so the first load fills reserved sections and a later event writes only the row's status text, its `--fl-progress` variable and its buttons' labels and `hidden`. The progress track is always in the row and fades in with `opacity`, so a download starting moves nothing. `.cv-btn` sets `display`, which beat the `hidden` attribute; `.fl-model [hidden]` puts it back. The kind headings first used `.fl-models-sec-title span` and so overwrote the icon's own span with the label; labels now have their own class. The licence dialog is a `Dialog` made once and refilled per model; Accept sends `models.download` with `acceptLicence`. Remove asks with the danger confirm. Check shows `models.verify`'s sentence as a toast rather than the read-only answer dialog. The status bar's download chip sits in its own grid column (3), with the revision and version pinned to columns 4 and 5, so the chip appearing never moves them or wraps the bar. Home's Models link says how ready offline use is once the list arrives; the text sits on the link's one line.
+
+## The doc store reports which collections changed · 0.3.0 (src/ui/doc-store.ts, src/io/api.ts)
+
+The template's store compared notes by id and text. FormLingo's document is a dict of collections, so the store keeps the JSON text it last saw for each collection and hands listeners the set of collection names that changed; a panel subscribes to its own collection and ignores the rest. Types: `LingoDoc`, `DocData`, `Collection`, `Phrase`.
+
 ## The window is the family's, taken rather than drawn · 0.2.0 (src/ui, src/styles, index.html)
 
 The template's window (two themes, a dozen glyphs, one side panel, a hamburger menu, no file picker, no Help) is below the family, as the FormAnything pitfalls doc says, so its look and layout were replaced with the family's own files, listed in `spec/PROVENANCE.md`. What was adapted, and why:

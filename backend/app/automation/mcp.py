@@ -2,7 +2,7 @@ import json
 import threading
 
 from app import __version__
-from app.automation import forms
+from app.automation import forms, mcp_extras
 from app.cmd import registry, runner
 from app.core import config
 from app.doc.document import document
@@ -18,11 +18,13 @@ MAX_TEXT = 60000
 SERVER_INFO = {"name": "formlingo", "title": "FormLingo", "version": __version__}
 INSTRUCTIONS = (
     "FormLingo is a local language learner and translator. It keeps one document of collections (phrasebook, history, decks, words, "
-    "courses, progress, lessons, settings) and a revision number that rises with every change. Models and downloads sit outside the "
-    "document and cannot be undone. Start with formlingo_status, then read the collections with formlingo_get_doc. formlingo_list_commands lists every command with its "
-    "parameters; each also has its own cmd_* tool, and formlingo_execute runs any of them by name. Every change is one undo step: "
-    "formlingo_undo and formlingo_redo take them back and put them back. A change you make from outside the FormLingo window waits "
-    "until the person allows it there; if they decline, say what you wanted to do instead of trying again."
+    "courses, progress, lessons, settings) and a revision number that rises with every change. Start with formlingo_status, then read the "
+    "collections with formlingo_get_doc. formlingo_list_commands lists every command with its parameters; each also has its own cmd_* tool, "
+    "and formlingo_execute runs any of them by name. Edits such as saving a phrase are undo steps (formlingo_undo, formlingo_redo). "
+    "Translations, lessons, reviews, models, made courses and quests are kept as records instead, and undo leaves them alone; each tool's "
+    "description says which it is. The resources (formlingo://guide/...) are the guides for each area, and the prompts are common workflows. "
+    "Downloading a model needs the person to accept its licence, and formai.quest needs the person's consent: ask, never assume. A change you "
+    "make from outside the FormLingo window waits until the person allows it there; if they decline, say what you wanted to do instead of trying again."
 )
 
 PARSE_ERROR, INVALID_REQUEST, METHOD_NOT_FOUND, INVALID_PARAMS, INTERNAL = -32700, -32600, -32601, -32602, -32603
@@ -168,7 +170,7 @@ class Server:
         return _result(r, not r["ok"])
 
     def capabilities(self) -> dict:
-        return {"tools": {"listChanged": False}}
+        return {"tools": {"listChanged": False}, "resources": {"listChanged": False}, "prompts": {"listChanged": False}}
 
     def meta_check(self, params: dict, era_hint: str) -> str:
         meta = params.get("_meta") if isinstance(params, dict) else None
@@ -223,12 +225,26 @@ class Server:
     def dispatch(self, method: str, params: dict, era: str) -> dict:
         lists = {"tools/list": "tools", "resources/list": "resources", "resources/templates/list": "resourceTemplates", "prompts/list": "prompts"}
         if method in lists:
-            out = {lists[method]: tool_list() if method == "tools/list" else []}
+            made = {"tools/list": tool_list, "resources/list": mcp_extras.resources, "prompts/list": mcp_extras.prompts}.get(method)
+            out = {lists[method]: made() if made else []}
             if era == "modern":
                 out.update({"ttlMs": 60000, "cacheScope": "public"})
             return out
         if method == "tools/call":
             return self.call_tool(params)
+        if method == "resources/read":
+            got = mcp_extras.read((params or {}).get("uri"))
+            if got is None:
+                raise RpcError(INVALID_PARAMS, "Unknown resource. resources/list names the FormLingo guides.")
+            return got
+        if method == "prompts/get":
+            try:
+                got = mcp_extras.get_prompt((params or {}).get("name"), (params or {}).get("arguments") or {})
+            except ValueError as err:
+                raise RpcError(INVALID_PARAMS, str(err)) from None
+            if got is None:
+                raise RpcError(INVALID_PARAMS, "Unknown prompt. prompts/list names them.")
+            return got
         raise RpcError(METHOD_NOT_FOUND, "Method not found: %s." % method)
 
     def handle(self, msg, era_hint: str = "") -> dict | None:

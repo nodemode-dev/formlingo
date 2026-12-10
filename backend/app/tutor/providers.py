@@ -9,6 +9,7 @@ from app.models.catalog import get
 
 OLLAMA = os.environ.get("FORMLINGO_OLLAMA", "http://127.0.0.1:11434")
 LOCAL_ID = "gemma-4-e2b"
+VISION_ID = "gemma-4-e2b-vision"
 CONTEXT = 4096
 
 
@@ -21,6 +22,7 @@ class Local:
 
     def __init__(self) -> None:
         self._llm = None
+        self._sees = False
         self._lock = threading.Lock()
 
     def ready(self) -> str:
@@ -29,13 +31,38 @@ class Local:
             return "The Gemma 4 E2B tutor is not installed. Download it from Models."
         return runtimes.sentence(m.runtime)
 
+    def can_see(self) -> bool:
+        v = get(VISION_ID)
+        return v is not None and store.installed(v)
+
     def _model(self):
-        if self._llm is None:
+        sees = self.can_see()
+        if self._llm is None or self._sees != sees:
             from llama_cpp import Llama
             m = get(LOCAL_ID)
             path = store.file_path(m, m.pin["files"][0]["path"])
-            self._llm = Llama(model_path=str(path), n_ctx=CONTEXT, n_threads=max(1, min(8, (os.cpu_count() or 2))), verbose=False)
+            handler = None
+            if sees:
+                from llama_cpp.llama_chat_format import Gemma4ChatHandler
+                v = get(VISION_ID)
+                handler = Gemma4ChatHandler(clip_model_path=str(store.file_path(v, v.pin["files"][0]["path"])), verbose=False)
+            self._llm = None
+            self._llm = Llama(model_path=str(path), chat_handler=handler, n_ctx=CONTEXT, n_threads=max(1, min(8, (os.cpu_count() or 2))), verbose=False)
+            self._sees = sees
         return self._llm
+
+    def look(self, image_uri: str, prompt: str, max_tokens: int = 600) -> str:
+        why = self.ready()
+        if why:
+            raise TutorError(why)
+        if not self.can_see():
+            raise TutorError("Reading images needs the Gemma 4 E2B image reader. Download it from Models.")
+        with self._lock:
+            out = self._model().create_chat_completion(
+                messages=[{"role": "user", "content": [{"type": "image_url", "image_url": {"url": image_uri}}, {"type": "text", "text": prompt}]}],
+                max_tokens=max_tokens, temperature=0,
+            )
+        return out["choices"][0]["message"]["content"].strip()
 
     def label(self) -> str:
         return "Gemma 4 E2B on this computer"

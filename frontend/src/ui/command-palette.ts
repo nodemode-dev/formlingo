@@ -51,7 +51,7 @@ export class CommandPalette extends Dialog {
   private recent: string[] = loadRecent();
 
   constructor() {
-    super('Commands', 'palette');
+    super('Commands', 560);
     for (let i = 0; i < SHOWN; i++) {
       const row = el('<button class="ui-palette-row" type="button" role="option" tabindex="-1" hidden><span class="ui-palette-icon"></span><span class="ui-palette-name"></span><span class="ui-palette-meta"></span></button>');
       row.dataset.index = String(i);

@@ -24,8 +24,8 @@ import { onTheme } from './ui/themes';
 
 type Extra = 'antigravity';
 
-const WORDS = { app: 'FormLingo', noun: 'notes', start: './formlingo' } as const;
-const LEAD = "Ask Claude Code about your notes. It works through FormLingo's commands, and every change shows in the window.";
+const WORDS = { app: 'FormLingo', noun: 'lessons and translations', start: './formlingo' } as const;
+const LEAD = "Ask Claude Code to make a lesson, translate a file or explain an answer. It works through FormLingo's commands, and every change shows in the window.";
 
 const CODES: Record<string, DockErrorKind> = { refused: 'refused', unreachable: 'unreachable', not_installed: 'notInstalled', old_engine: 'oldEngine', busy: 'busy' };
 const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity'];

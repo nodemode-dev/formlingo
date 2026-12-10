@@ -42,7 +42,7 @@ onShellMounted(({ hosts }) => {
     if (tone !== 'error') timer = window.setTimeout(rest, CLEAR_AFTER_MS);
   };
   onNotice(({ text, tone }) => say(text, tone));
-  docStore.onFailure(() => say('The notes could not be read from the engine.', 'error'));
+  docStore.onFailure(() => say('The engine did not send its state; it may still be starting.', 'error'));
   live.onState((s) => { if (s === 'open' && message.dataset.tone === 'error') rest(); });
 
   const look = (): void => {

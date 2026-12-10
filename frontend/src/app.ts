@@ -4,26 +4,30 @@ import { comboOf, commands } from './ui/commands';
 import { anyDialogOpen } from './ui/dialogs';
 import { docStore } from './ui/doc-store';
 import { q, revealApp } from './ui/dom';
-import { icon } from './ui/icons';
 
-const SHELL = `<div class="ui-app">
-<header class="ui-topbar">
-<div class="ui-menu-wrap"><button class="ui-icon-btn ui-menu-btn" type="button" title="Menu" aria-label="Menu" aria-haspopup="menu" aria-expanded="false">${icon('menu')}</button><div class="ui-menu" role="menu" aria-label="Menu" hidden></div></div>
-<span class="ui-brand">FormLingo</span>
-<div class="ui-topbar-tools"></div>
+const SHELL = `<div class="ui-app fl-app">
+<header class="ui-topbar fl-titlebar">
+<button class="fl-brand" type="button" data-cmd="home.show" title="Home" aria-label="FormLingo Home"><img class="fl-brand-mark" src="/brand-mark.png" width="20" height="20" alt=""><span class="fl-brand-name">FormLingo</span></button>
+<div class="fl-menubar-host"></div>
+<div class="fl-doc-title" aria-hidden="true"></div>
+<div class="ui-topbar-tools fl-tools"></div>
 </header>
-<aside class="ui-panel" aria-label="Commands"></aside>
-<main class="ui-main" aria-label="Notes"></main>
+<main class="ui-main fl-main">
+<nav class="fl-tabs" aria-label="Workspaces"><div class="fl-tabs-list" role="tablist"></div><div class="fl-tabs-side"></div></nav>
+<div class="fl-body"></div>
+</main>
 <footer class="ui-status"></footer>
 </div>`;
 
 export interface ShellHosts {
   root: HTMLElement;
   topbar: HTMLElement;
-  menuButton: HTMLButtonElement;
-  menu: HTMLElement;
+  menubar: HTMLElement;
+  title: HTMLElement;
   tools: HTMLElement;
-  panel: HTMLElement;
+  tabs: HTMLElement;
+  tabsSide: HTMLElement;
+  body: HTMLElement;
   main: HTMLElement;
   status: HTMLElement;
 }
@@ -44,14 +48,16 @@ function mountShell(appHost: HTMLElement): ShellHosts {
   if (appHost.childElementCount > 0) throw new Error('the shell is already mounted');
   appHost.innerHTML = SHELL;
   const root = q(appHost, '.ui-app');
-  if (document.documentElement.dataset.shell === 'mac') for (const part of ['.ui-topbar', '.ui-brand']) q(root, part).setAttribute('data-tauri-drag-region', '');
+  if (document.documentElement.dataset.shell === 'mac') for (const part of ['.ui-topbar', '.fl-doc-title']) q(root, part).setAttribute('data-tauri-drag-region', '');
   return {
     root,
     topbar: q(root, '.ui-topbar'),
-    menuButton: q<HTMLButtonElement>(root, '.ui-menu-btn'),
-    menu: q(root, '.ui-menu'),
+    menubar: q(root, '.fl-menubar-host'),
+    title: q(root, '.fl-doc-title'),
     tools: q(root, '.ui-topbar-tools'),
-    panel: q(root, '.ui-panel'),
+    tabs: q(root, '.fl-tabs-list'),
+    tabsSide: q(root, '.fl-tabs-side'),
+    body: q(root, '.fl-body'),
     main: q(root, '.ui-main'),
     status: q(root, '.ui-status'),
   };

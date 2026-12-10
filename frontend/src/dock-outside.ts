@@ -5,13 +5,13 @@ import { el, patchList, q, setHidden, setText } from './ui/dom';
 
 const WORDS = {
   title: 'Outside agents',
-  lead: 'An agent outside this window is an AI program on this computer, such as Claude Code, Codex, Cursor or Antigravity started in a terminal, that reaches FormLingo through its MCP server. Reading your notes needs no answer; a change does.',
+  lead: 'An agent outside this window is an AI program on this computer, such as Claude Code, Codex, Cursor or Antigravity started in a terminal, that reaches FormLingo through its MCP server. Reading your lessons and translations needs no answer; a change does.',
   choices: [
     ['ask', 'Ask me each time', 'A question appears in the middle of the window, and nothing changes until you answer it.'],
     ['allowed', 'Allow every outside agent', 'Changes are made without a question. The Outside agents tab of the dock still shows each call.'],
     ['blocked', 'Block every agent', 'Every agent is refused at once, the dock\'s own tabs and Chat included.'],
   ] as Array<[StoredChoice, string, string]>,
-  when: 'When an outside agent asks to change your notes',
+  when: 'When an outside agent asks to change your lessons or translations',
   kept: 'Always allowed by name',
   none: 'No agent is always allowed by name.',
   forget: 'Ask again',
@@ -27,7 +27,7 @@ class OutsideAgents extends Dialog {
   private readonly failed = el(`<p class="ui-note ui-outside-warn" role="status" hidden>${WORDS.failed}</p>`);
 
   constructor() {
-    super(WORDS.title, 'outside');
+    super(WORDS.title, 520);
     const group = el(`<fieldset class="ui-outside-choices"><legend class="ui-outside-legend">${WORDS.when}</legend></fieldset>`);
     for (const [value, label, note] of WORDS.choices) {
       const line = el(`<label class="ui-outside-choice"><input type="radio" name="ui-outside-choice"><span class="ui-outside-text"><span class="ui-outside-label"></span><span class="ui-note"></span></span></label>`);
@@ -42,7 +42,7 @@ class OutsideAgents extends Dialog {
     }
     const kept = el(`<section class="ui-outside-kept"><h3 class="ui-outside-head">${WORDS.kept}</h3></section>`);
     kept.append(this.list, this.empty);
-    this.body.append(el(`<p class="ui-dialog-text">${WORDS.lead}</p>`), this.warn, group, kept, this.failed);
+    this.body.append(el(`<p class="cv-note">${WORDS.lead}</p>`), this.warn, group, kept, this.failed);
   }
 
   async show(): Promise<void> {

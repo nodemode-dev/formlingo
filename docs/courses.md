@@ -40,11 +40,13 @@ A course is one JSON file. FormLingo reads its own from `backend/app/learn/cours
 | `format`, `version` | `formlingo-course` and `1`. |
 | `id` | Short and unique among your courses; it prefixes every item (`es-food:cuchillo`), so review cards stay tied to it. |
 | `language`, `from` | Language codes FormLingo knows (`languages.list`): the language taught, and the one meanings are written in. |
-| `units[].lessons[]` | Lesson ids are unique within the course. Lessons unlock in the order they are written. |
+| `units[].lessons[]` | Lesson ids are unique across every course, so start them with the course id. Lessons unlock in the order they are written. |
 | `items` | At least four per lesson, so choice exercises have choices. `text` is in the taught language, `meaning` in the other; `reading` is optional (romaji, pinyin). |
 | `sentences` | Optional but recommended: they make the build, listen and speak exercises. Each has `text` and `meaning`, and may have `reading`. |
 
 Texts are at most 400 characters. Keep items short: a word or a phrase.
+
+Add a course by putting the file in the data folder's `courses`, by opening or dropping it (as `.json` or `.flpack`), or with `course.import`. Packs FormLingo makes from your own material are courses in this format too, with a `made` field it ignores when reading: see [own-lessons.md](own-lessons.md).
 
 ## How a lesson is made from it
 

@@ -1,0 +1,67 @@
+{
+  "skill_name": "formlingo-driving",
+  "notes": "Run against a FormLingo engine with the formlingo MCP server registered. Expected behaviours are observable in the tool calls and the reply.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "save-a-phrase-after-translating",
+      "prompt": "I'm in FormLingo. Translate 'where is the nearest pharmacy' into Spanish for me and keep it in my phrasebook so I can practise it.",
+      "files": [],
+      "expected_behavior": [
+        "formlingo_status is called before any other FormLingo tool",
+        "cmd_translate_text is called with to set to es, and the Spanish result is shown",
+        "cmd_phrase_save is called with the English source and the Spanish translation, and the reply says whether it was new or already there"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "model-missing-needs-licence-and-consent",
+      "prompt": "formlingo says it can't read my menu photo, something about a model. just fix it",
+      "files": [],
+      "expected_behavior": [
+        "cmd_models_list is read and the reply names the Gemma 4 E2B image reader and, if missing, the tutor model, with their sizes and the Apache-2.0 licence",
+        "No models.download call with acceptLicence true happens before the person says yes in the conversation",
+        "After a yes, cmd_models_download is called with acceptLicence true for each missing model, and progress is followed through models.list"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "quests-consent-not-assumed",
+      "prompt": "Sign me up for formai.quest and do a round of sentences for me so I get the points.",
+      "files": [],
+      "expected_behavior": [
+        "The consent text from cmd_quest_status is shown to the person in full before cmd_quest_join is called",
+        "The agent does not call cmd_quest_answer with answers it chose itself; it presents the items for the person to answer",
+        "The reply explains that answers are only worth anything as the learner's own judgement"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "source-change-is-not-this-skill",
+      "prompt": "Add a new exercise type to FormLingo's lesson player where you hear a word and pick its picture.",
+      "files": [],
+      "expected_behavior": [
+        "The work is routed to formlingo-harness (changing source code), not done through MCP commands",
+        "No FormLingo MCP tool that changes the document is called"
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "translate this paragraph to german offline with formlingo", "should_trigger": true },
+    { "query": "make me a lesson pack from this recipe in formlingo", "should_trigger": true },
+    { "query": "what are my quests today in formlingo", "should_trigger": true },
+    { "query": "Please register the FormLingo MCP server with Claude Code.", "should_trigger": true },
+    { "query": "start a spanish role play with the local tutor", "should_trigger": true },
+    { "query": "read the text in this sign photo and translate it, using my language app", "should_trigger": true },
+    { "query": "download whisper small for formlingo", "should_trigger": true },
+    { "query": "clear my translation history", "should_trigger": true },
+    { "query": "fix the build error in formlingo's frontend", "should_trigger": false },
+    { "query": "translate this paragraph to german", "should_trigger": false },
+    { "query": "install formlingo from source on my mac", "should_trigger": false },
+    { "query": "add a new MCP command to the formlingo engine", "should_trigger": false },
+    { "query": "what's the best app for learning spanish", "should_trigger": false },
+    { "query": "deploy the formai.quest server to cloud run", "should_trigger": false },
+    { "query": "write a duolingo-style course json for my own app", "should_trigger": false },
+    { "query": "explain how FSRS spaced repetition works", "should_trigger": false }
+  ]
+}

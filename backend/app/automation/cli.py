@@ -10,6 +10,7 @@ HELP = """usage: formlingo-engine <command> [options]
 
   commands [FILTER]                  print the command catalogue as JSON
   run NAME [PARAMS]                  run a command; PARAMS is a JSON object, or key=value words
+  translate TO [from=XX] TEXT|-      translate text (or standard input) into TO, offline
   doc                                print the collections and the revision
   undo [N]                           undo the last N changes (1 when omitted)
   redo [N]                           redo N changes undo took back
@@ -229,7 +230,22 @@ def cmd_mcp(pos: list, opts: dict) -> int:
     return stdio.serve_headless()
 
 
-COMMANDS = {"commands": cmd_commands, "run": cmd_run, "doc": cmd_doc, "undo": history("undo"), "redo": history("redo")}
+def cmd_translate(pos: list, opts: dict) -> dict:
+    if len(pos) < 2:
+        raise Usage("translate needs a language and some text: translate es Where is the station?")
+    to, words = pos[0], pos[1:]
+    src = "auto"
+    if words and words[0].startswith("from="):
+        src, words = words[0][5:], words[1:]
+    text = " ".join(words)
+    if text == "-":
+        text = sys.stdin.read()
+    if not text.strip():
+        raise Usage("translate needs some text, or - to read it from standard input.")
+    return cmd_run(["translate.text", json.dumps({"text": text, "to": to, "from": src})], opts)
+
+
+COMMANDS = {"commands": cmd_commands, "run": cmd_run, "doc": cmd_doc, "undo": history("undo"), "redo": history("redo"), "translate": cmd_translate}
 
 
 def main(argv: list) -> int:

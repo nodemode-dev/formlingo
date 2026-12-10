@@ -6,6 +6,7 @@ import './ui/models-panel';
 import './ui/translate-panel';
 import './ui/history-panels';
 import './ui/prefs';
+import './ui/language-prefs';
 import './ui/models-prefs';
 import './ui/help';
 import './ui/topbar';

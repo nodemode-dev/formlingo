@@ -6,6 +6,7 @@ import { el, escapeHtml, patchList, q, setAttr, setDisabled, setHidden, setHtml,
 import { addOpener } from './drop';
 import { pickFiles } from './file-dialog';
 import { icon } from './icons';
+import { setting } from './language-prefs';
 import type { Panel } from './panel-dock';
 import { toast } from './toast';
 import { registerPanel, showWorkspace } from './workspaces';
@@ -273,6 +274,7 @@ function makeTranslate(): Panel {
       from.appendChild(new Option(label, l.code));
       to.appendChild(new Option(label, l.code));
     }
+    if (stored(KEY) === null) langs = { ...langs, to: setting('target') };
     from.value = langs.from;
     to.value = langs.to;
   }, () => say('The engine did not send its languages yet.', 'error'));

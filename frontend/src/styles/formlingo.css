@@ -165,9 +165,10 @@
 .fl-card-list[data-state="loading"]:empty::before { content: "Looking up..."; margin-left: calc(var(--space-5) * -1); color: var(--text-muted); }
 .fl-card-item.is-error { color: var(--danger-text); list-style: none; }
 .fl-card-foot { display: flex; justify-content: flex-end; }
-.fl-list { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
-.fl-list-bar { display: flex; gap: var(--space-2); padding: var(--space-3); border-bottom: var(--line-w) solid var(--line-0); }
-.fl-list-search { flex: 1; min-width: 0; height: var(--ctl-sm); }
+.fl-list { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; min-width: 0; overflow: hidden; }
+.fl-list-bar { display: flex; gap: var(--space-2); min-width: 0; padding: var(--space-3); border-bottom: var(--line-w) solid var(--line-0); }
+.fl-list-search { flex: 1 1 0; width: 0; min-width: 0; height: var(--ctl-sm); }
+.fl-list-bar .cv-btn { flex: none; padding: 0 var(--space-2); }
 .fl-list-clear[hidden] { display: none; }
 .fl-list-rows { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-2); overflow-y: auto; }
 .fl-list-empty { margin: 0; padding: 0 var(--space-4) var(--space-4); color: var(--text-muted); font-size: var(--fs-12); line-height: 1.5; }

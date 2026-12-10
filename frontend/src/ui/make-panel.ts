@@ -1,8 +1,10 @@
+import { api } from '../io/api';
 import { learn, learnChanged, onLearnChange, type CourseEntry, type Made, type MadeLesson } from '../io/learn';
 import { languageName, loadLanguages } from '../io/translate';
 import { commands } from './commands';
 import { confirmAction } from './dialogs';
 import { el, patchList, q, setAttr, setHidden, setText } from './dom';
+import { addOpener } from './drop';
 import { pickFiles } from './file-dialog';
 import { icon } from './icons';
 import { openLesson } from './learn-panels';
@@ -10,7 +12,7 @@ import type { Panel } from './panel-dock';
 import { toast } from './toast';
 import { registerPanel, showPanel, showWorkspace } from './workspaces';
 
-const FILES = ['txt', 'md', 'docx', 'pdf', 'wav', 'mp3', 'm4a', 'flac', 'ogg', 'opus', 'webm', 'aac', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'];
+const FILES = ['txt', 'md', 'docx', 'pdf', 'srt', 'vtt', 'html', 'htm', 'wav', 'mp3', 'm4a', 'flac', 'ogg', 'opus', 'webm', 'aac', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'];
 const MIN_ITEMS = 4;
 
 let fill: ((text: string, title: string) => void) | null = null;
@@ -204,6 +206,27 @@ export function makeLessonFromFile(path: string): void {
   showPanel('make');
   requestAnimationFrame(() => fromFile?.(path));
 }
+
+const LESSON_ONLY = ['srt', 'vtt', 'html', 'htm'];
+const PACKS = ['json', 'flpack'];
+
+addOpener((paths) => {
+  const e = (paths[0].split('.').pop() || '').toLowerCase();
+  if (PACKS.includes(e)) {
+    void api.run('course.import_file', { path: paths[0] }).then((r) => {
+      const c = (r as { result: { course: CourseEntry } }).result.course;
+      learnChanged();
+      toast(`Added ${c.title}: ${c.lessons} ${c.lessons === 1 ? 'lesson' : 'lessons'}. It is on your Learn path.`);
+    }, (err) => toast(err instanceof Error ? err.message : String(err), 'error'));
+    return true;
+  }
+  const onMake = !!document.querySelector<HTMLElement>('.fl-make')?.offsetParent;
+  if (LESSON_ONLY.includes(e) || (onMake && FILES.includes(e))) {
+    makeLessonFromFile(paths[0]);
+    return true;
+  }
+  return false;
+});
 
 commands.add({
   id: 'learn.make', title: 'Make a Lesson...', summary: 'Make a lesson pack from your own text, document, recording or photo.', icon: 'learn', group: 'Learn',

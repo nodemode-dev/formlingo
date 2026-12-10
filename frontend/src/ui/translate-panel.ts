@@ -10,6 +10,7 @@ import { addOpener } from './drop';
 import { pickFiles } from './file-dialog';
 import { icon } from './icons';
 import { setting } from './language-prefs';
+import { makeLessonFrom } from './make-panel';
 import type { Panel } from './panel-dock';
 import { toast } from './toast';
 import { registerPanel, showWorkspace } from './workspaces';
@@ -105,7 +106,7 @@ class WordCard {
   }
 }
 
-let api: { load(source: string, from: string, to: string): void; file(path: string): void; press(sel: string): void } | null = null;
+let api: { load(source: string, from: string, to: string): void; file(path: string): void; press(sel: string): void; learnable(): string } | null = null;
 
 export function openInTranslate(source: string, from: string, to: string): void {
   showWorkspace('Translate');
@@ -298,6 +299,7 @@ function makeTranslate(): Panel {
   });
 
   api = {
+    learnable: () => (last && !last.same && last.to === setting('target') ? last.text : input.value).trim(),
     load: (source, f, t) => {
       langs = { from: f || 'auto', to: t || langs.to };
       from.value = langs.from;
@@ -363,4 +365,12 @@ commands.add(
   { id: 'translate.document', title: 'Translate a Document...', summary: 'Choose a .txt, .md, .docx or .pdf file; the translation is saved beside it.', icon: 'file', group: 'Translate', keys: 'Mod+Shift+O', run: press('.fl-tr-doc') },
   { id: 'translate.copy', title: 'Copy Translation', summary: 'Copy the translation to the clipboard.', icon: 'copy', group: 'Translate', run: press('.fl-tr-copy') },
   { id: 'translate.keep', title: 'Save to Phrasebook', summary: 'Keep this text and its translation in your phrasebook.', icon: 'pin', group: 'Translate', keys: 'Mod+Shift+P', run: press('.fl-tr-save') },
+  {
+    id: 'translate.lesson', title: 'Make a Lesson from This Text', summary: 'Turn the text in Translate (the side in the language you are learning) into a lesson pack.', icon: 'learn', group: 'Translate',
+    run: () => {
+      const text = api?.learnable() ?? '';
+      if (!text) { toast('Type or paste a text in Translate first.', 'error'); return; }
+      makeLessonFrom(text);
+    },
+  },
 );

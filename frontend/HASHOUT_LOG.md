@@ -2,6 +2,21 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The window is the family's, taken rather than drawn · 0.2.0 (src/ui, src/styles, index.html)
+
+The template's window (two themes, a dozen glyphs, one side panel, a hamburger menu, no file picker, no Help) is below the family, as the FormAnything pitfalls doc says, so its look and layout were replaced with the family's own files, listed in `spec/PROVENANCE.md`. What was adapted, and why:
+
+- `themes.ts` and the boot script carry FormVis's 30 profiles through FormVFX's copy. `applyTheme` now removes every variable the last profile set that the next does not (a switch from a profile with `--bg-node` to one without left the old colour), sets `data-theme` for the template's light rules, and keeps its choice under `formlingo.appearance` so it never shares a key with another family app opened in the same browser.
+- `panel-dock.ts` is FormVFX's dock with FormLingo's eight workspaces, its own storage key and drag type, and one placement rule (a work panel goes to the centre, anything else to the right). A workspace switch moves panels between groups and hides them; a panel is made the first time it is shown and never rebuilt.
+- `menubar.ts` and `native-menu.ts` read one table, `menus.ts`, resolved against the window's commands and the engine's catalogue. FormVFX asked its engine for menus; FormLingo's menus are the window's, so the in-window bar and the macOS global menu cannot disagree. The macOS builder adds only the app menu and the system's edit and window items.
+- `popup.ts` is FormVFX's verbatim: it already carries FORM-MENU-OVERLAP-FIX 1.2.0. Checked at 1871x1080, 1280x720, 1000x480 and 800x320 with the Window menu: top at 38 under the bar's 33.5, height at most 75% of the window, inside it, the hint only when cut off, End clearing it.
+- `prefs.ts` keeps FormVFX's rail, floating section cards, fold, scroll spy and wire unchanged; its sections are FormLingo's (General, Appearance, Network, and any a feature adds with `addPrefSection`). The engine-held pages FormVFX loaded are left out until FormLingo's engine has settings to hold.
+- `dialogs.ts` replaced the template's, so the palette, the parameter form, the answer and outside agents now open in the same dialog as Preferences and the file picker; their two style-name arguments became widths.
+- `icons.ts` is a map onto FormDeck's glyphs (`deck-icons.ts`, verbatim). Names FormDeck has no glyph for point at the closest one it has (home to layout, learn to slides, review to refresh, words to textBox); no glyph was drawn here.
+- `family.css` holds only the rules the taken modules use, copied byte for byte from FormVFX's four sheets; `formlingo.css` is FormLingo's own layout (title bar, workspace tabs, Home, planned panels, shortcuts, About), from tokens only.
+- The Home page follows FormAnything's: a greeting, a hero card with the white call to action, then sections. Workspaces without their feature yet show what they will do, what they need and the version that brings it, never a blank panel.
+- A dropped or opened file is named back with the workspace and version that will take it, rather than doing nothing (pitfall B4.2).
+
 ## A command that only reads shows its answer · 0.9.0 (src/ui/answer.ts, src/ui/run.ts, src/styles/dialogs.css)
 
 Run from the palette or the commands column, a read-only command went to the engine and its answer was dropped: nothing changed in the window, so the person saw nothing at all, as a made app's overlap check showed. `runCommand` now hands the reply of a command the catalogue marks `readOnly` to `showAnswer`, which opens one dialog, made once and kept, titled with the command, its sentence, and the result written as plain indented lines (`count: 1`, a list numbered), up to 400 lines in a box that scrolls; it opens on the next task so a parameter form closes first and focus returns where it was. A command that changes something is untouched: the document shows its effect. Checked in an app made by `new` with a stand-in read-only command in its scratch copy, under a 4x slower processor and a slow network: typing its name in the palette and Enter opened "Count Notes" with `count: 1`, `first: hello` and the ids; no layout shift without input (screenshot read).

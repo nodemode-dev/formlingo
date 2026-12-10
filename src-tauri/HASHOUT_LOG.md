@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The window may open the system's Open and Save dialogs and build the macOS menu · 0.2.0 (capabilities/default.json)
+
+The window's file picker uses the system dialogs in the app (`@tauri-apps/plugin-dialog`, already initialised in `main.rs`), and on macOS the window builds the global menu bar from its own menu table (`@tauri-apps/api/menu`). The capability grants exactly `dialog:allow-open`, `dialog:allow-save` and `core:menu:default`; nothing wider, such as reading or writing files from the window, is granted (contract 4.22).
+
 ## The Mac window buttons sit in the middle of the window's 40 pixel top bar · 0.9.0 (src/traffic_lights.rs)
 
 `traffic_lights.rs` centred the buttons in a 38 pixel row, the height of the title bar of the app the module came from, while this window's top bar is `--topbar-h`, 40 pixels: the buttons sat a pixel above the middle of the bar beside them. `ROW` is now 40. The window holds the buttons' corner free itself (see `frontend/HASHOUT_LOG.md`); the shell is otherwise unchanged. Read, not run: no Mac is available here, and no lane builds the shell.

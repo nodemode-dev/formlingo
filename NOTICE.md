@@ -19,6 +19,8 @@ FormLingo was made from FormAnything's app template, which is FormCAD's skeleton
 | FormCAD 0.31.0 (nodemode-dev/formCAD): the launcher, the setup scripts and their batch twins, the agents kit (`setup/agents.py`), the check workflow, the engine's entry, core layout and command registry, the root documents | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `formlingo`, `formlingo.bat`, `formlingo_oc_install`, `build_app`, `setup/`, `.github/workflows/ci.yml`, `backend/`, the root `.md` files |
 | FormVis (nodemode-dev/formvis): the design tokens, theme boot, shell, splash and window state | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/`, `src-tauri/` |
 | The family's shared agent dock module, copied unchanged and listed file by file in its `MANIFEST.json` | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/dock/` |
+| FormVFX (nodemode-dev/formvfx, cd97027): the appearance table and boot script, tokens, the panel dock, popup menus with the overlap fix, the menu bar and macOS menu builder, dialogs, Preferences with its rail and wire, the file picker and its routes, toasts, and the shell rules in `family.css` | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/ui/`, `frontend/src/styles/`, `frontend/index.html`, `backend/app/routers/files.py`; listed in `spec/PROVENANCE.md` |
+| FormDeck (nodemode-dev/formdeck, c63af80): the icon set, verbatim | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/ui/deck-icons.ts` |
 | The FormLingo app icon (the owner's artwork) and the sizes made from it | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `assets/app-icon/`, `src-tauri/icons/`, `frontend/public/favicon.png`, `frontend/public/brand-mark.png` |
 
 ### Window (frontend)
@@ -27,6 +29,7 @@ FormLingo was made from FormAnything's app template, which is FormCAD's skeleton
 | --- | --- | --- |
 | @fontsource/inter 5.3.0, @fontsource/jetbrains-mono 5.3.0 | OFL-1.1 (fonts), MIT (package) | `frontend/package.json` |
 | @tauri-apps/api 2.12.5 | Apache-2.0 OR MIT | `frontend/package.json` |
+| @tauri-apps/plugin-dialog 2.8.1 | Apache-2.0 OR MIT; the system Open and Save dialogs in the desktop app | `frontend/package.json` |
 | @xterm/xterm 6.0.0, @xterm/addon-fit 0.11.0 | MIT, Copyright (c) 2017-2019 The xterm.js authors and others; the agent dock's terminal, loaded only when a tab opens | `frontend/package.json` |
 | @tauri-apps/cli 2.12.5, typescript 7.0.2, vite 8.3.5 | Apache-2.0 OR MIT, Apache-2.0, MIT | build tools, not shipped |
 

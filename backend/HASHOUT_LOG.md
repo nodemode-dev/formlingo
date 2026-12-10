@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The window's file picker reads folders through the engine · 0.2.0 (app/routers/files.py, app/main.py)
+
+In a browser there is no system dialog, and the family never asks for a typed path (pitfall B4.1), so the window's own file browser lists folders through two read-only routes taken from FormVFX: `GET /api/fs/roots` (home, FormLingo's data folder, and Desktop, Documents, Downloads, Music, Movies and Videos where they exist) and `GET /api/fs/list?path=` (absolute paths only, names starting with a dot left out, folders first). Both sit under `/api`, so the guard already asks for the window key. FormVFX's mkdir, upload and file routes were left behind: FormLingo has no use for them yet, and every write route is one more thing an agent could reach.
+
 ## A command only the window may run is refused before any question, and a question says what will run · 0.9.0 (app/cmd/registry.py, app/automation/mcp.py, app/automation/cli.py, app/services/consent.py)
 
 A made app had a command that only the person may start (a fetch from the network), refused by the engine only once it ran; over MCP the server first asked the person to allow it, so the agent waited up to the full two minutes for a question whose answer could not matter. A command can now be declared `window_only=True`: its catalogue entry says `windowOnly`, the MCP server refuses it at once with a sentence naming it and saying to ask the person to run it in the window, before parameters are read or anyone is asked, and the command line refuses it the same way before reaching the engine. The window runs it as before. Parameters are also checked before the question now, so a call that would fail never asks.

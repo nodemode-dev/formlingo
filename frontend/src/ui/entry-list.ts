@@ -5,7 +5,7 @@ import { el, patchList, q, setHidden, setText } from './dom';
 import { icon } from './icons';
 import type { Panel } from './panel-dock';
 
-export interface Entry { id: string; source: string; target: string; from: string; to: string; at?: number }
+export interface Entry { id: string; source: string; target: string; from: string; to: string; at?: number; spoken?: boolean }
 
 export interface EntryListSpec {
   id: string;
@@ -83,7 +83,7 @@ export function makeEntryList(spec: EntryListSpec): Panel {
         return row;
       },
       update: (n, e) => {
-        setText(q(n, '.fl-entry-langs'), `${languageName(e.from)} to ${languageName(e.to)}`);
+        setText(q(n, '.fl-entry-langs'), `${e.spoken ? 'Spoken · ' : ''}${languageName(e.from)} to ${languageName(e.to)}`);
         setText(q(n, '.fl-entry-when'), ago(e.at));
         setText(q(n, '.fl-entry-src'), e.source);
         setText(q(n, '.fl-entry-tgt'), e.target);

@@ -48,6 +48,14 @@ def download_model(doc, id: str, acceptLicence: bool = False) -> dict:
     return {"model": row(m), "job": job.entry(), "said": f"Downloading {m.title} ({m.size // 1_000_000} MB) from {m.pin['repo']}."}
 
 
+@command("models.cancel", "Stop Download", "Stop a model's download. What arrived is kept, so the next download goes on from there.", params=(Param("id", "string", "The model's id.", True, 60),), undoable=False)
+def cancel_download(doc, id: str) -> dict:
+    m = _model(id)
+    if not download.cancel(m.id):
+        raise CommandError(f"{m.title} is not downloading.")
+    return {"said": f"Stopping {m.title}."}
+
+
 @command("languages.list", "List Languages", "List the languages FormLingo offers, and the first courses.", read_only=True)
 def list_languages(doc) -> dict:
     return {"languages": entries(), "courses": COURSES}

@@ -2,6 +2,25 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.11.0
+
+Ready to build and test: desktop builds that carry everything they need, agents with better guidance, and documentation for every part.
+
+For the person using it:
+
+- **Desktop:** a desktop build now carries every runtime it needs, and all of their files. Before, it could not hear recordings: Whisper's voice-activity model was missing, and `install-desktop` did not install the runtimes at all. A Linux `.deb` was built, installed and started.
+- **Docs:** the README's front page shows what FormLingo does, with a guide for each part. It says exactly what is sent over the network, now that formai.quest exists.
+- **Help:** `SUPPORT.md`, issue forms for bugs and ideas (security reports stay private), and the wiki (source in `.docs/wiki`): Getting Started, Architecture, Privacy and Troubleshooting, and a page for each part of the app.
+
+For developers:
+
+- **MCP:** the server lists resources (`formlingo://guide/[area]`, the driving skill's guides) and three prompts (practice-today, lesson-from-text, translate-and-keep). Its instructions now say which changes are records rather than undo steps, and name the two consents.
+- **Skills:** both packs pass the god-tier skill creator's validator with no failures or warnings. The fixes: square-bracket placeholders, valid frontmatter, and descriptions that cover every phrase in their trigger sets.
+  - A models sub-skill: the licence is accepted only after the person says yes.
+  - `evals/evals.json` in each pack: four evaluations and sixteen trigger phrasings.
+- **Desktop:** `freeze_backend` collects faster-whisper's data, llama.cpp's libraries and CTranslate2's binaries. `install-desktop` installs the model runtimes. `apps/formlingo.json` turns on MSVC for the Windows build. The local model is closed at exit. `docs/desktop.md` covers building, what is inside, and what was checked.
+- **Process:** `.docs/BRANCHING.md`, a pull-request template, and CONTRIBUTING and SECURITY brought up to date.
+
 ## 0.10.0
 
 Quests: three a day from what you are learning, and formai.quest, the open translation commons you can choose to help.

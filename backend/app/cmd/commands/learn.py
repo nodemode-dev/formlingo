@@ -2,6 +2,7 @@ import threading
 import time
 from datetime import date, timedelta
 
+from app.cmd.commands import daily as daily_cmd
 from app.cmd.registry import CommandError, Param, command
 from app.learn import course as courses
 from app.learn import exercises, grade, progress, review
@@ -215,6 +216,12 @@ def finish(doc, session: str) -> dict:
     doc.put("progress", change)
     with _lock:
         _sessions.pop(session, None)
+    exs, res = s["exercises"], s["results"]
+    spoken = sum(1 for i, ex in enumerate(exs) if ex.get("kind") == "speak" and res.get(i, {}).get("correct"))
+    fresh = len({ex.get("item") for ex in exs if ex.get("new")})
+    lesson = s["kind"] == "lesson"
+    quest_events = daily_cmd.note(doc, lessons=int(lesson), perfect=int(lesson and score["perfect"]), reviewed=0 if lesson else score["total"], spoken=spoken, new=fresh)
+    state["events"] = [*state.get("events", []), *quest_events]
     return {**score, "xp": xp, **state}
 
 

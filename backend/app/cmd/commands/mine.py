@@ -3,6 +3,7 @@ import re
 from html.parser import HTMLParser
 from pathlib import Path
 
+from app.cmd.commands.daily import note
 from app.cmd.registry import CommandError, Param, command
 from app.learn import maker
 from app.learn.course import CourseError
@@ -40,7 +41,10 @@ def make_from(doc, text: str, origin: str, title: str = "", language: str = "", 
         data = maker.build(text, language or "auto", _native(doc), title, origin)
     except maker.MakeError as err:
         raise CommandError(str(err)) from None
-    return _finish(data, save)
+    out = _finish(data, save)
+    if save:
+        note(doc, made=1)
+    return out
 
 
 @command(
@@ -166,9 +170,12 @@ def import_course(doc, course: str) -> dict:
     if isinstance(data, dict) and data.get("id") in _built_in():
         raise CommandError(f"{data['id']} is the id of one of FormLingo's own courses; choose another id.")
     try:
-        return {"course": maker.save(data)}
+        saved = maker.save(data)
     except maker.MakeError as err:
         raise CommandError(str(err)) from None
+    if data.get("made"):
+        note(doc, made=1)
+    return {"course": saved}
 
 
 @command(

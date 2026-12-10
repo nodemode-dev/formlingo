@@ -94,6 +94,8 @@ def say(doc, chat: str, text: str) -> dict:
             from app.learn import progress
             progress.add_mistake(p, {"course": c.lang, "item": "", "kind": "talk", "prompt": c.scene["title"], "expected": out["correction"], "given": text.strip(), "at": int(time.time())})
         doc.put("progress", keep)
+    from app.cmd.commands.daily import note
+    note(doc, talk=1)
     return out
 
 

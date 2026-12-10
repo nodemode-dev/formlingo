@@ -56,6 +56,25 @@ def cancel_download(doc, id: str) -> dict:
     return {"said": f"Stopping {m.title}."}
 
 
+@command("models.remove", "Remove Model", "Delete a model's files from this computer. It can be downloaded again later.", params=(Param("id", "string", "The model's id.", True, 60),), undoable=False)
+def remove_model(doc, id: str) -> dict:
+    m = _model(id)
+    download.cancel(m.id)
+    freed = store.remove(m)
+    if not freed:
+        raise CommandError(f"{m.title} is not on this computer.")
+    return {"freed": freed, "said": f"Removed {m.title}; {freed // 1_000_000} MB are free again."}
+
+
+@command("models.verify", "Check Model", "Check every file of an installed model against its pinned SHA-256.", params=(Param("id", "string", "The model's id.", True, 60),), read_only=True)
+def verify_model(doc, id: str) -> dict:
+    m = _model(id)
+    if not store.installed(m):
+        raise CommandError(f"{m.title} is not installed.")
+    bad = store.verify(m)
+    return {"ok": not bad, "bad": bad, "said": f"{m.title}: every file matches." if not bad else f"{m.title}: {', '.join(bad)} do not match; remove and download it again."}
+
+
 @command("languages.list", "List Languages", "List the languages FormLingo offers, and the first courses.", read_only=True)
 def list_languages(doc) -> dict:
     return {"languages": entries(), "courses": COURSES}

@@ -4,6 +4,7 @@ import './ui/workspaces';
 import './ui/home';
 import './ui/models-panel';
 import './ui/prefs';
+import './ui/models-prefs';
 import './ui/help';
 import './ui/topbar';
 import './ui/status';

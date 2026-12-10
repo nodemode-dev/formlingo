@@ -1,6 +1,6 @@
 import { api } from './api';
 
-export interface Sentence { source: string; target: string; alternatives: string[] }
+export interface Sentence { source: string; target: string; alternatives: string[]; after: string }
 export interface Detected { language: string; confidence: number; candidates: string[] }
 export interface Translation {
   text: string;

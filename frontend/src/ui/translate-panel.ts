@@ -1,0 +1,291 @@
+import { live } from '../io/live';
+import { models } from '../io/models';
+import { languageName, loadLanguages, translator, type FileJob, type Translation } from '../io/translate';
+import { commands } from './commands';
+import { el, escapeHtml, patchList, q, setAttr, setDisabled, setHidden, setHtml, setStyleVar, setText, stored, store } from './dom';
+import { addOpener } from './drop';
+import { pickFiles } from './file-dialog';
+import { icon } from './icons';
+import type { Panel } from './panel-dock';
+import { toast } from './toast';
+import { registerPanel, showWorkspace } from './workspaces';
+
+const KEY = 'formlingo.translate';
+const WAIT_MS = 700;
+const DOCS = ['txt', 'md', 'docx', 'pdf'];
+const WORD = /[\p{L}\p{M}][\p{L}\p{M}'’-]*/gu;
+
+interface Langs { from: string; to: string }
+
+function readLangs(): Langs {
+  try {
+    const v = JSON.parse(stored(KEY) || '{}') as Partial<Langs>;
+    return { from: v.from || 'auto', to: v.to || 'es' };
+  } catch {
+    return { from: 'auto', to: 'es' };
+  }
+}
+
+function wordsHtml(text: string): string {
+  let out = '';
+  let last = 0;
+  for (const m of text.matchAll(WORD)) {
+    const at = m.index ?? 0;
+    out += escapeHtml(text.slice(last, at));
+    out += `<span class="fl-w" data-w="${escapeHtml(m[0])}">${escapeHtml(m[0])}</span>`;
+    last = at + m[0].length;
+  }
+  return out + escapeHtml(text.slice(last));
+}
+
+class WordCard {
+  readonly node = el(`<div class="fl-card" hidden role="dialog" aria-label="Word">
+    <div class="fl-card-head"><span class="fl-card-word"></span><span class="fl-card-lang"></span></div>
+    <ol class="fl-card-list"></ol>
+    <div class="fl-card-foot"><button class="cv-btn fl-card-save" type="button">Save to Phrasebook</button></div>
+  </div>`);
+  private current: { word: string; from: string; to: string; meanings: string[] } | null = null;
+  private seq = 0;
+
+  constructor() {
+    document.getElementById('overlay-root')?.appendChild(this.node);
+    q(this.node, '.fl-card-save').addEventListener('click', () => void this.save());
+    document.addEventListener('pointerdown', (e) => {
+      if (!this.node.hidden && !this.node.contains(e.target as Node) && !(e.target as HTMLElement).closest('.fl-w')) this.hide();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.hide(); });
+  }
+
+  hide(): void { setHidden(this.node, true); }
+
+  async show(anchor: HTMLElement, word: string, from: string, to: string): Promise<void> {
+    const r = anchor.getBoundingClientRect();
+    setStyleVar(this.node, '--fl-card-x', `${Math.round(Math.min(r.left, window.innerWidth - 300))}px`);
+    setStyleVar(this.node, '--fl-card-y', `${Math.round(r.bottom + 6)}px`);
+    setText(q(this.node, '.fl-card-word'), word);
+    setText(q(this.node, '.fl-card-lang'), `${languageName(from)} to ${languageName(to)}`);
+    const list = q(this.node, '.fl-card-list');
+    if (this.current?.word !== word) list.replaceChildren();
+    setAttr(list, 'data-state', 'loading');
+    setDisabled(q<HTMLButtonElement>(this.node, '.fl-card-save'), true);
+    setHidden(this.node, false);
+    const mine = ++this.seq;
+    try {
+      const got = await translator.word(word, from, to);
+      if (mine !== this.seq) return;
+      this.current = { word, from, to, meanings: got.meanings };
+      patchList(list, got.meanings.slice(0, 5).map((m, i) => ({ m, i })), {
+        key: (x) => String(x.i),
+        create: () => el('<li class="fl-card-item"></li>'),
+        update: (n, x) => setText(n, x.m),
+      });
+      setAttr(list, 'data-state', 'ready');
+      setDisabled(q<HTMLButtonElement>(this.node, '.fl-card-save'), !got.meanings.length);
+    } catch (err) {
+      if (mine !== this.seq) return;
+      setAttr(list, 'data-state', 'ready');
+      patchList(list, [{ m: err instanceof Error ? err.message : String(err), i: 0 }], { key: () => 'e', create: () => el('<li class="fl-card-item is-error"></li>'), update: (n, x) => setText(n, x.m) });
+    }
+  }
+
+  private async save(): Promise<void> {
+    const c = this.current;
+    if (!c || !c.meanings.length) return;
+    try {
+      const r = await translator.savePhrase(c.word, c.meanings[0], c.from, c.to);
+      toast(r.existing ? `${c.word} is already in your phrasebook.` : `Saved ${c.word} to your phrasebook.`);
+      this.hide();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err), 'error');
+    }
+  }
+}
+
+let api: { load(source: string, from: string, to: string): void; file(path: string): void } | null = null;
+
+export function openInTranslate(source: string, from: string, to: string): void {
+  showWorkspace('Translate');
+  api?.load(source, from, to);
+}
+
+function makeTranslate(): Panel {
+  const node = el(`<div class="fl-tr" data-automation-id="translate">
+    <div class="fl-tr-bar">
+      <select class="fx-select fl-tr-from" aria-label="Translate from"><option value="auto">Detect language</option></select>
+      <button class="cv-icon-btn fl-tr-swap" type="button" title="Swap languages" aria-label="Swap languages">${icon('swap', 16)}</button>
+      <select class="fx-select fl-tr-to" aria-label="Translate into"></select>
+      <span class="fl-tr-spacer"></span>
+      <button class="cv-btn fl-tr-doc" type="button">${icon('file', 14)}<span>Translate a Document...</span></button>
+    </div>
+    <div class="fl-tr-panes">
+      <div class="fl-tr-pane">
+        <textarea class="fl-tr-in" spellcheck="true" placeholder="Type or paste text. Ctrl or Cmd with Enter translates at once." aria-label="Text to translate"></textarea>
+        <div class="fl-tr-foot"><span class="fl-tr-count"></span><button class="cv-btn cv-btn-ghost fl-tr-clear" type="button">Clear</button></div>
+      </div>
+      <div class="fl-tr-pane is-out">
+        <div class="fl-tr-out" aria-live="polite" data-empty="The translation appears here. Click a word for its meanings; click a sentence for other wordings."></div>
+        <div class="fl-tr-alts" aria-live="polite"></div>
+        <div class="fl-tr-foot"><span class="fl-tr-status" data-tone="info"></span><button class="cv-btn cv-btn-ghost fl-tr-models" type="button" hidden>Open Models</button><button class="cv-btn cv-btn-ghost fl-tr-copy" type="button">Copy</button><button class="cv-btn fl-tr-save" type="button">Save to Phrasebook</button></div>
+      </div>
+    </div>
+  </div>`);
+  const from = q<HTMLSelectElement>(node, '.fl-tr-from');
+  const to = q<HTMLSelectElement>(node, '.fl-tr-to');
+  const input = q<HTMLTextAreaElement>(node, '.fl-tr-in');
+  const out = q(node, '.fl-tr-out');
+  const alts = q(node, '.fl-tr-alts');
+  const status = q(node, '.fl-tr-status');
+  const count = q(node, '.fl-tr-count');
+  const openModels = q<HTMLButtonElement>(node, '.fl-tr-models');
+  const card = new WordCard();
+  let langs = readLangs();
+  let last: Translation | null = null;
+  let asked = '';
+  let timer = 0;
+  let seq = 0;
+
+  const say = (text: string, tone: 'info' | 'error' = 'info', needsModel = false): void => {
+    setAttr(status, 'data-tone', tone);
+    setText(status, text);
+    setHidden(openModels, !needsModel);
+  };
+  const keepLangs = (): void => { store(KEY, JSON.stringify(langs)); };
+
+  const paint = (t: Translation | null): void => {
+    const rows = t ? t.sentences.map((s, i) => ({ s, i })) : [];
+    patchList(out, rows, {
+      key: (x) => `s${x.i}`,
+      create: () => el('<span class="fl-tr-sent" tabindex="0"></span>'),
+      update: (n, x) => setHtml(n, wordsHtml(x.s.target) + escapeHtml(x.s.after), x.s.target + x.s.after),
+    });
+    setText(alts, '');
+  };
+
+  const describe = (t: Translation): string => {
+    const names = t.models.map((id) => models.get(id)?.title ?? id).join(' then ');
+    const head = t.detected ? `Detected ${languageName(t.from)} · ` : '';
+    return `${head}${names} · ${t.ms} ms`;
+  };
+
+  const go = async (): Promise<void> => {
+    window.clearTimeout(timer);
+    const text = input.value;
+    const key = `${langs.from}|${langs.to}|${text}`;
+    if (key === asked) return;
+    asked = key;
+    if (!text.trim()) { last = null; paint(null); say(''); return; }
+    const mine = ++seq;
+    say('Translating...');
+    try {
+      const t = await translator.text(text, langs.from, langs.to);
+      if (mine !== seq) return;
+      last = t;
+      paint(t);
+      say(t.same ? 'The text is already in that language.' : describe(t));
+    } catch (err) {
+      if (mine !== seq) return;
+      const msg = err instanceof Error ? err.message : String(err);
+      say(msg, 'error', /Models/.test(msg));
+      asked = '';
+    }
+  };
+
+  const schedule = (): void => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => void go(), WAIT_MS);
+  };
+
+  input.addEventListener('input', () => { setText(count, input.value ? `${input.value.length} characters` : ''); schedule(); });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void go(); } });
+  from.addEventListener('change', () => { langs = { ...langs, from: from.value }; keepLangs(); void go(); });
+  to.addEventListener('change', () => { langs = { ...langs, to: to.value }; keepLangs(); void go(); });
+  q(node, '.fl-tr-swap').addEventListener('click', () => {
+    const src = langs.from === 'auto' ? last?.from || '' : langs.from;
+    if (!src) { say('Type something first, so FormLingo knows which language to swap.'); return; }
+    langs = { from: langs.to, to: src };
+    from.value = langs.from;
+    to.value = langs.to;
+    keepLangs();
+    if (last?.text) { input.value = last.text; setText(count, `${input.value.length} characters`); }
+    void go();
+  });
+  q(node, '.fl-tr-clear').addEventListener('click', () => { input.value = ''; setText(count, ''); void go(); input.focus(); });
+  openModels.addEventListener('click', () => { commands.run('workspace.models'); });
+  q(node, '.fl-tr-copy').addEventListener('click', () => {
+    if (!last?.text) return;
+    void navigator.clipboard.writeText(last.text).then(() => toast('Copied the translation.'), () => toast('The clipboard is not available here.', 'error'));
+  });
+  q(node, '.fl-tr-save').addEventListener('click', () => {
+    if (!last?.text || last.same) return;
+    const source = input.value.trim();
+    if (source.length > 2000) { toast('That is too long for the phrasebook; save a sentence or two.', 'error'); return; }
+    void translator.savePhrase(source, last.text.trim(), last.from, last.to).then(
+      (r) => toast(r.existing ? 'That is already in your phrasebook.' : 'Saved to your phrasebook.'),
+      (err) => toast(err instanceof Error ? err.message : String(err), 'error'),
+    );
+  });
+  out.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    const w = target.closest<HTMLElement>('.fl-w');
+    if (w && last) void card.show(w, w.dataset.w ?? '', last.to, last.from);
+    const s = target.closest<HTMLElement>('.fl-tr-sent');
+    if (!s || !last) return;
+    const i = Number((s.dataset.key ?? 's0').slice(1));
+    const sent = last.sentences[i];
+    setText(alts, sent?.alternatives.length ? `Also: ${sent.alternatives.join('  ·  ')}` : 'No other wording for this sentence.');
+  });
+
+  const runFile = async (path: string): Promise<void> => {
+    try {
+      const r = await translator.file(path, langs.from, langs.to);
+      say(r.said);
+    } catch (err) {
+      say(err instanceof Error ? err.message : String(err), 'error');
+    }
+  };
+  q(node, '.fl-tr-doc').addEventListener('click', () => {
+    void pickFiles({ title: 'Translate a Document', mode: 'open', extensions: DOCS }).then((p) => { if (p?.[0]) void runFile(p[0]); });
+  });
+  live.on('translate-file', (m) => {
+    const job = m as unknown as FileJob;
+    if (job.state === 'running') say(`Translating ${job.name}: part ${job.done} of ${job.total || '?'}`);
+    else if (job.state === 'done') { say(job.message); toast(`${job.message} It is beside the original.`); }
+    else say(job.message, 'error', /Models/.test(job.message));
+  });
+
+  api = {
+    load: (source, f, t) => {
+      langs = { from: f || 'auto', to: t || langs.to };
+      from.value = langs.from;
+      to.value = langs.to;
+      keepLangs();
+      input.value = source;
+      setText(count, source ? `${source.length} characters` : '');
+      void go();
+    },
+    file: (path) => void runFile(path),
+  };
+
+  void loadLanguages().then((list) => {
+    for (const l of list) {
+      const label = l.native && l.native !== l.name ? `${l.name} · ${l.native}` : l.name;
+      from.appendChild(new Option(label, l.code));
+      to.appendChild(new Option(label, l.code));
+    }
+    from.value = langs.from;
+    to.value = langs.to;
+  }, () => say('The engine did not send its languages yet.', 'error'));
+
+  return { id: 'translate', title: 'Translate', el: node, shown: () => input.focus() };
+}
+
+addOpener((paths) => {
+  const p = paths[0];
+  const ext = (p.split('.').pop() || '').toLowerCase();
+  if (!DOCS.includes(ext)) return false;
+  showWorkspace('Translate');
+  api?.file(p);
+  return true;
+});
+
+registerPanel('translate', 'Translate', makeTranslate);

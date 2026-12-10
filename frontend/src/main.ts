@@ -3,6 +3,7 @@ import './ui/themes';
 import './ui/workspaces';
 import './ui/home';
 import './ui/models-panel';
+import './ui/translate-panel';
 import './ui/prefs';
 import './ui/models-prefs';
 import './ui/help';

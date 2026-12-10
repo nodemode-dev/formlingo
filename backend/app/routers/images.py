@@ -16,7 +16,7 @@ SUFFIX = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "ima
 
 def _run(path: str, to: str, src: str) -> dict:
     try:
-        return images.run(document(), path, to, src)
+        return images.run(document(), path, to, src, name="Pasted image")
     except CommandError as err:
         raise HTTPException(422, str(err)) from None
     finally:

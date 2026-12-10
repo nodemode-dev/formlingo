@@ -7,7 +7,7 @@ from app.vision.read import ImageError, read
 KEEP = 200
 
 
-def run(doc, path: str, to: str = "", src: str = "auto", keep: bool = True) -> dict:
+def run(doc, path: str, to: str = "", src: str = "auto", keep: bool = True, name: str = "") -> dict:
     try:
         out = read(path, to, src)
     except ImageError as err:
@@ -15,7 +15,7 @@ def run(doc, path: str, to: str = "", src: str = "auto", keep: bool = True) -> d
     if keep and out.get("translated"):
         doc.record("history", {
             "id": doc.new_id("h"), "at": int(time.time()), "from": out["language"], "to": out["to"],
-            "source": out["text"], "target": "\n".join(r["translation"] for r in out["lines"]), "models": out.get("models", []), "image": Path(path).name,
+            "source": out["text"], "target": "\n".join(r["translation"] for r in out["lines"]), "models": out.get("models", []), "image": name or Path(path).name,
         }, 500, lambda r: r["source"] == out["text"] and r["to"] == out["to"])
     return out
 

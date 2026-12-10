@@ -76,6 +76,8 @@ FormLingo ships no model weights. Each is downloaded only when the person presse
 | Gemma 4 E2B image projector, mmproj Q8_0 GGUF | Apache-2.0 (Google, as above; the repository is tagged apache-2.0) | ggml-org/gemma-4-E2B-it-GGUF |
 | paraphrase-multilingual-MiniLM-L12-v2 ONNX int8 | Apache-2.0 upstream (sentence-transformers); the ONNX mirror pinned in `pins.json` carries no licence tag of its own, so this row is flagged until the mirror states one or FormLingo converts the upstream model itself | Xenova/paraphrase-multilingual-MiniLM-L12-v2 |
 
+Quest packs that FormLingo downloads from the formlingo-relay, after the person joins formai.quest, are texts and drafts published under CC-BY-4.0 by formai.quest. FormLingo shows each request's title and the name of the person who asked, which is the credit that licence requires. It ships none of them.
+
 Not used, by decision: NLLB-200 (CC-BY-NC-4.0, non-commercial), the Piper engine (GPL-3.0), TranslateGemma (owner's choice), and espeak-ng (GPL-3.0) inside the frozen engine. Because of the last, `kokoro-onnx` (which requires `espeakng-loader` and `phonemizer`, GPL-3.0) and misaki's English extra (which requires `phonemizer`) are not installed, and the Kokoro model is listed but not used; FormLingo speaks with the operating system's own voices through the window's speech synthesis, which ships nothing.
 
 ### Desktop shell

@@ -13,6 +13,7 @@ HELP = """usage: formlingo-engine <command> [options]
   translate TO [from=XX] TEXT|-      translate text (or standard input) into TO, offline
   hear FILE [TO]                     write down what a recording says, and translate it into TO
   read IMAGE [TO]                    read the text in an image, and translate each line into TO
+  lesson FILE [TITLE]                make a lesson pack from a document, recording or image
   doc                                print the collections and the revision
   undo [N]                           undo the last N changes (1 when omitted)
   redo [N]                           redo N changes undo took back
@@ -265,7 +266,16 @@ def cmd_read(pos: list, opts: dict) -> dict:
     return cmd_run(["image.read", json.dumps(params)], opts)
 
 
-COMMANDS = {"commands": cmd_commands, "run": cmd_run, "doc": cmd_doc, "undo": history("undo"), "redo": history("redo"), "translate": cmd_translate, "hear": cmd_hear, "read": cmd_read}
+def cmd_lesson(pos: list, opts: dict) -> dict:
+    if not pos:
+        raise Usage("lesson needs a file: lesson /path/to/text.docx [TITLE]")
+    params = {"path": os.path.abspath(os.path.expanduser(pos[0]))}
+    if len(pos) > 1:
+        params["title"] = " ".join(pos[1:])
+    return cmd_run(["lesson.make_file", json.dumps(params)], opts)
+
+
+COMMANDS = {"commands": cmd_commands, "run": cmd_run, "doc": cmd_doc, "undo": history("undo"), "redo": history("redo"), "translate": cmd_translate, "hear": cmd_hear, "read": cmd_read, "lesson": cmd_lesson}
 
 
 def main(argv: list) -> int:

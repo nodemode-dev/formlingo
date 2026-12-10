@@ -18,7 +18,7 @@ Everything here runs on this computer with the models installed from Models. Not
 | `translate.text` | `text` (at most 20000 characters), `to`, optional `from` (`auto` by default), `alternatives` (0 to 4), `model`, `keep` | Answers `{text, from, to, detected, models, sentences[{source, target, alternatives, after}], ms}`. Lines and paragraphs are kept. Kept in History unless `keep` is false. Not an undo step. |
 | `translate.word` | `word`, `from`, `to` | Up to five meanings for a word card, duplicates folded. Read only. |
 | `translate.detect` | `text` | `{language, confidence, candidates}`. A guess from script, letters and common words: below 0.3, ask the person or pass `from`. |
-| `translate.file` | `path` (absolute), `to`, optional `from` | Starts a background job for a .txt, .md, .docx or .pdf; the result is saved beside the original as `name.<to>.ext` (a PDF becomes .docx). Poll `translate.files` for `state` and `output`. |
+| `translate.file` | `path` (absolute), `to`, optional `from` | Starts a background job for a .txt, .md, .docx or .pdf; the result is saved beside the original as `name.[to].ext` (a PDF becomes .docx). Poll `translate.files` for `state` and `output`. |
 | `history.list` | optional `filter`, `limit` | Newest first. Read only. |
 | `history.remove`, `history.clear` | `id`, or nothing | Not undo steps: say so before clearing. |
 

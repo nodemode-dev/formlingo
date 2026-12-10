@@ -1,6 +1,6 @@
 ---
 name: formlingo-driving
-description: "Operates a running FormLingo through its MCP server (./formlingo mcp, or the engine's /mcp route from a dock tab) to read the phrasebook, decks, words and lessons, save or remove phrases, manage local models, undo and redo, and run any command of the catalogue by name. Use when asked to save a phrase, list or tidy the phrasebook, download or check a model, run a FormLingo command, register the formlingo MCP server with an agent program, or work from a tab of FormLingo's agent dock. Covers the first call (formlingo_status), the six fixed tools and the cmd_ tool made for each command, the person's approval of changes, results and refusals. Not for changing FormLingo's source code, installing or building it (formlingo-harness)."
+description: "Use when asked to translate offline, save or tidy phrases, hear or transcribe speech, read text in an image, run a lesson or review, make lessons from your own text or files, talk with the local tutor, check today's quests or formai.quest, or manage models in FormLingo, through its MCP server (./formlingo mcp, or the engine's /mcp route from a dock tab). Operates a running FormLingo: the first call (formlingo_status), the fixed tools and the cmd_ tool made for each catalogue command, the person's approval of changes, results and refusals, and one sub-skill per area. Also for registering the formlingo MCP server with Claude Code, Codex, Cursor or Antigravity, or working from a tab of FormLingo's agent dock. Not for changing FormLingo's source code, installing or building it (formlingo-harness)."
 license: Apache-2.0
 metadata:
   product: FormLingo
@@ -19,6 +19,7 @@ FormLingo keeps one document of collections (phrasebook, history, decks, words, 
 | Registering the server, the first call, the person's approval, results and refusals | `sub-skills/connect-and-status/SUB-SKILL.md` |
 | Saving, listing and removing phrases, running a command by name, undo and redo | `sub-skills/phrasebook-and-commands/SUB-SKILL.md` |
 | Translating text, words and documents, detecting a language, reading or clearing History | `sub-skills/translate-and-history/SUB-SKILL.md` |
+| Listing, downloading (with the licence accepted), checking and removing models; missing runtimes | `sub-skills/models/SUB-SKILL.md` |
 | Writing down recordings, spoken turns, the speech model, voices and Kokoro | `sub-skills/speech/SUB-SKILL.md` |
 | Courses, lessons, review, progress, goals and streaks, writing a course | `sub-skills/learning/SUB-SKILL.md` |
 | The Talk tutor, scenes, explanations, Ollama, and pronunciation checks | `sub-skills/talk/SUB-SKILL.md` |

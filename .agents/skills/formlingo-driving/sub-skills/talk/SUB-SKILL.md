@@ -1,6 +1,6 @@
 ---
 name: talk
-description: Runs FormLingo's local Talk tutor and pronunciation check through MCP: scenes, a chat in the language practised, explanations and the tutor setting. Use for talk.scenes, talk.start, talk.say, talk.explain, talk.practice and speech.pronounce, or questions about Gemma, Ollama and the tutor's corrections.
+description: "Runs FormLingo's local Talk tutor and pronunciation check through MCP: scenes, a chat in the language practised, explanations and the tutor setting. Use for talk.scenes, talk.start, talk.say, talk.explain, talk.practice and speech.pronounce, or questions about Gemma, Ollama and the tutor's corrections."
 ---
 
 # Talk

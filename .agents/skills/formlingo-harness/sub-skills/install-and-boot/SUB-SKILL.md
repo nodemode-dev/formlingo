@@ -30,7 +30,7 @@ Windows uses the `.bat` twins: `formlingo_oc_install.bat`, `formlingo.bat`, `bui
 | `./formlingo build` then `./formlingo serve` | The window built into `frontend/dist`, served by the engine on 8360. |
 | `./formlingo desktop dev` | The Tauri shell with the frozen engine beside it (freezes once if there is none). |
 | `./formlingo mcp` | The MCP server on stdio (the formlingo-driving pack). |
-| `./formlingo cli <command> [args]` | One catalogue command from the shell. |
+| `./formlingo cli [command] [args]` | One catalogue command from the shell. |
 
 After booting, `python3 skills/formlingo-harness/scripts/health_probe.py --wait 30` waits for `GET /api/health`. A busy port stops the boot with a sentence. Move the engine with `FORMLINGO_PORT` (the window's proxy follows it) instead of stopping a process you did not start; other agents may boot from the same tree.
 

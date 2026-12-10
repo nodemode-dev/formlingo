@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The engine starts without the optional runtimes · 0.11.1 (app/learn/review.py, app/speech/audio.py)
+
+CI installs only `requirements.txt`. `review.py` imported `fsrs` at the top, and `audio.py` imported `numpy`, so the whole command catalogue failed to import there. That failed the selfcheck and, through `tools/list`, `agents check`. It had passed on every machine where `install-models` had run. Both now import inside the functions that need them. `review._fsrs()` caches the module and the one scheduler, and raises a sentence naming `./formlingo install-models` when fsrs is missing. Checked in a venv made from `requirements.txt` alone: compile, selfcheck (11 routers, 62 commands), the uvicorn boot and health probe, and `agents check` all pass. With the runtimes installed, lessons and review strength work as before. The harness verify sub-skill now says to run the selfcheck in such a venv as well.
+
 ## MCP resources and prompts, honest instructions, a model closed at exit · 0.11.0 (app/automation/mcp.py, app/automation/mcp_extras.py, app/tutor/providers.py)
 
 The MCP server now declares `resources` and `prompts` beside `tools`.

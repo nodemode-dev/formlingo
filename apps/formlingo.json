@@ -18,7 +18,7 @@
     "rust_cache": ["src-tauri"],
     "go": "",
     "linux_packages": "",
-    "windows_msvc": false
+    "windows_msvc": true
   },
   "build": {
     "mode": "contract",

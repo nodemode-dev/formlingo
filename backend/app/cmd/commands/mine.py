@@ -189,6 +189,41 @@ def import_course_file(doc, path: str) -> dict:
     return import_course(doc, p.read_text(encoding="utf-8", errors="replace"))
 
 
+@command(
+    "course.export",
+    "Export a Course",
+    "Write one of your courses as a .flpack file (the formlingo-course format) to share: another FormLingo adds it by opening the file.",
+    params=(
+        Param("id", "string", "The course id.", True, 40),
+        Param("path", "string", "Where to write it: a full path ending in .flpack.", True, 2000),
+    ),
+    undoable=False,
+)
+def export_course(doc, id: str, path: str) -> dict:
+    from app.core import config
+    from app.learn import course as courses
+    try:
+        c = courses.get(id)
+    except CourseError as err:
+        raise CommandError(str(err)) from None
+    if c.origin != "yours":
+        raise CommandError(f"{c.title} is one of FormLingo's own courses; every FormLingo has it already.")
+    out = Path(path).expanduser()
+    if not out.is_absolute() or out.suffix.lower() != ".flpack":
+        raise CommandError("Give a full path ending in .flpack.")
+    if not out.parent.is_dir():
+        raise CommandError(f"There is no folder {out.parent}.")
+    for p in (config.data_dir() / "courses").glob("*.json"):
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if data.get("id") == id:
+            out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+            return {"path": str(out), "said": f"Wrote {c.title} to {out.name}."}
+    raise CommandError(f"The file for {c.title} could not be found.")
+
+
 def _built_in() -> set[str]:
     from app.learn import course as courses
     return {c.id for c in courses.courses().values() if c.origin == "built-in"}

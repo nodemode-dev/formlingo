@@ -128,6 +128,12 @@
 .fl-pref-path { max-width: 260px; overflow: hidden; color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--fs-11); text-overflow: ellipsis; white-space: nowrap; }
 .fl-pref-free, .fl-pref-used, .fl-pref-rt-state { color: var(--text-secondary); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
 .fl-pref-rt-state.is-ready { color: var(--ok); }
+.fl-pref-voices { display: contents; }
+.fx-prefs-ctl input[type="range"] { accent-color: var(--accent-color); }
+.fl-pref-rate { min-width: 44px; color: var(--text-secondary); font-size: var(--fs-12); font-variant-numeric: tabular-nums; text-align: right; }
+.fl-pref-meter { width: 120px; height: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--bg-tertiary); }
+.fl-pref-meter > span { display: block; width: 100%; height: 100%; background: var(--accent-color); transform: scaleX(var(--fl-level, 0)); transform-origin: left; }
+.fl-pref-heard { min-height: 36px; }
 .fl-pref-open { justify-self: start; align-self: flex-start; width: auto; }
 .fl-status-dl { height: 18px; padding: 0 var(--space-2); border: var(--line-w) solid var(--accent-line); border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-ink); font-size: var(--fs-11); font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap; }
 .fl-status-dl[hidden] { display: none; }

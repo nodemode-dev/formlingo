@@ -8,6 +8,7 @@ import './ui/history-panels';
 import './ui/conversation-panel';
 import './ui/prefs';
 import './ui/language-prefs';
+import './ui/speech-prefs';
 import './ui/models-prefs';
 import './ui/help';
 import './ui/topbar';

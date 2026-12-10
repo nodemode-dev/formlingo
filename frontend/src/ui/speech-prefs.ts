@@ -24,7 +24,7 @@ addPrefSection({
     const hearing = group('Hearing');
     const modelRow = el<HTMLLabelElement>('<label class="fx-prefs-row"><span class="fx-prefs-label">Speech model</span><span class="fx-prefs-ctl"><select class="fx-select" data-automation-id="preferences.speech"></select></span></label>');
     const modelSel = q<HTMLSelectElement>(modelRow, 'select');
-    q(hearing, '.fx-prefs-rows').append(modelRow, el('<p class="fx-note fx-prefs-note">Whisper small hears accents and quiet speech better; Whisper base answers about twice as fast. Download either from Models.</p>'));
+    q(hearing, '.fx-prefs-rows').append(modelRow, el('<p class="fx-note fx-prefs-note">Whisper small hears accents and quiet speech better; Whisper base answers about three times as fast. Download either from Models.</p>'));
     modelSel.addEventListener('change', () => { void api.run('settings.set', { key: 'speech', value: modelSel.value }).catch(noticeError); });
     const paintModels = (): void => {
       const speechModels = models.rows.filter((m) => m.kind === 'speech');

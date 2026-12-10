@@ -4,8 +4,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 
 ## Contents
 
-- MCP tools: the 28 tools an agent sees, each with whether it only reads.
-- Commands: the 22 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 29 tools an agent sees, each with whether it only reads.
+- Commands: the 23 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -27,6 +27,7 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `cmd_models_remove` | no | Delete a model's files from this computer. It can be downloaded again later. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_models_verify` | yes | Check every file of an installed model against its pinned SHA-256. Only reads. |
 | `cmd_phrase_clear` | no | Remove every phrase from the phrasebook. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_phrase_export` | yes | Write the phrasebook to a CSV file (source, translation, from, to) that spreadsheets and flashcard apps open. Only reads. |
 | `cmd_phrase_list` | yes | List the phrasebook, optionally only rows that contain some text. Only reads. |
 | `cmd_phrase_remove` | no | Remove a phrase from the phrasebook by its id. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_phrase_save` | no | Save a phrase and its translation to the phrasebook. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
@@ -54,6 +55,7 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `models.remove` | Remove Model | no | `id` (string) | Delete a model's files from this computer. It can be downloaded again later. |
 | `models.verify` | Check Model | yes | `id` (string) | Check every file of an installed model against its pinned SHA-256. |
 | `phrase.clear` | Clear Phrasebook | no | none | Remove every phrase from the phrasebook. |
+| `phrase.export` | Export Phrasebook | yes | `path` (string) | Write the phrasebook to a CSV file (source, translation, from, to) that spreadsheets and flashcard apps open. |
 | `phrase.list` | List Phrases | yes | `filter` (string, optional) | List the phrasebook, optionally only rows that contain some text. |
 | `phrase.remove` | Remove Phrase | no | `id` (string) | Remove a phrase from the phrasebook by its id. |
 | `phrase.save` | Save Phrase | no | `source` (string), `target` (string), `from` (string), `to` (string) | Save a phrase and its translation to the phrasebook. |

@@ -64,7 +64,7 @@ def review_session(course_items: list[tuple[Course, Item]], seed: int) -> list[d
     out: list[dict] = []
     for course, item in course_items:
         pool = list(course.items.values())
-        if rng.random() < 0.5:
+        if rng.random() < 0.5 or len(pool) < 4:
             out.append({"kind": "type", "item": item.id, "prompt": item.meaning, "answer": [item.text], "review": True})
         else:
             out.append({"kind": "choose_back", "item": item.id, "prompt": item.meaning, "choices": _choices(rng, item.text, [i.text for i in pool]), "answer": [item.text], "review": True})

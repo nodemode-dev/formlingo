@@ -4,8 +4,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 
 ## Contents
 
-- MCP tools: the 44 tools an agent sees, each with whether it only reads.
-- Commands: the 38 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 46 tools an agent sees, each with whether it only reads.
+- Commands: the 40 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -21,6 +21,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `cmd_course_list` | yes | List the courses on this computer, built in and your own, with how far you are in each. Only reads. |
 | `cmd_course_path` | yes | Show a course's units and lessons in order, which are done, which is next and which are still locked. Only reads. |
 | `cmd_course_start` | no | Make a course the one you are learning now. Your place in every other course is kept. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_deck_from_phrasebook` | no | Add every phrasebook entry not yet studied to the phrasebook deck, so it comes back in Review. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_deck_list` | yes | List your decks: one per course you are learning, and the phrasebook deck, with how many words each has and how many are due. Only reads. |
 | `cmd_goal_set` | no | Choose the daily XP goal: 10 (casual), 20 (regular), 30 (serious) or 50 (intense). Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_history_clear` | no | Remove every translation from History. This cannot be undone. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_history_list` | yes | List past translations, newest first, optionally only those containing some words. Only reads. |
@@ -64,6 +66,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `course.list` | List Courses | yes | none | List the courses on this computer, built in and your own, with how far you are in each. |
 | `course.path` | Course Path | yes | `course` (string) | Show a course's units and lessons in order, which are done, which is next and which are still locked. |
 | `course.start` | Start Course | no | `course` (string) | Make a course the one you are learning now. Your place in every other course is kept. |
+| `deck.from_phrasebook` | Study the Phrasebook | no | none | Add every phrasebook entry not yet studied to the phrasebook deck, so it comes back in Review. |
+| `deck.list` | List Decks | yes | none | List your decks: one per course you are learning, and the phrasebook deck, with how many words each has and how many are due. |
 | `goal.set` | Set Daily Goal | no | `xp` (integer) | Choose the daily XP goal: 10 (casual), 20 (regular), 30 (serious) or 50 (intense). |
 | `history.clear` | Clear History | no | none | Remove every translation from History. This cannot be undone. |
 | `history.list` | List History | yes | `filter` (string, optional), `limit` (integer, optional) | List past translations, newest first, optionally only those containing some words. |

@@ -233,9 +233,48 @@ def start_review(doc, course: str = "", limit: int = 15) -> dict:
         try:
             pairs.append(courses.find_item(r["item"]))
         except CourseError:
-            continue
+            pairs.append((_loose_course(doc, r["course"]), courses.Item(r["item"], r["text"], r["meaning"])))
     s = _new_session("review", course or (pairs[0][0].id if pairs else ""), "", exercises.review_session(pairs, int(time.time())))
     return {"session": s["id"], "exercises": [exercises.public(e) for e in s["exercises"]], "due": len(review.due(doc.data["words"], course=course))}
+
+
+def _loose_course(doc, name: str):
+    rows = [r for r in doc.data["words"] if r["course"] == name]
+    items = {r["item"]: courses.Item(r["item"], r["text"], r["meaning"]) for r in rows}
+    return courses.Course(name, "", "", name, "", [], {}, items, "yours")
+
+
+@command("deck.list", "List Decks", "List your decks: one per course you are learning, and the phrasebook deck, with how many words each has and how many are due.", read_only=True)
+def list_decks(doc) -> dict:
+    out: dict[str, dict] = {}
+    due = {r["item"] for r in review.due(doc.data["words"])}
+    for r in doc.data["words"]:
+        d = out.setdefault(r["course"], {"id": r["course"], "words": 0, "due": 0})
+        d["words"] += 1
+        d["due"] += r["item"] in due
+    for d in out.values():
+        try:
+            d["title"] = courses.get(d["id"]).title
+        except CourseError:
+            d["title"] = "Phrasebook" if d["id"] == "phrasebook" else d["id"]
+    return {"decks": sorted(out.values(), key=lambda d: d["title"])}
+
+
+@command(
+    "deck.from_phrasebook",
+    "Study the Phrasebook",
+    "Add every phrasebook entry not yet studied to the phrasebook deck, so it comes back in Review.",
+    undoable=False,
+)
+def deck_from_phrasebook(doc) -> dict:
+    rows = [(f"pb:{p['id']}", "phrasebook", p["target"] if p["to"] != _native(doc) else p["source"], p["source"] if p["to"] != _native(doc) else p["target"]) for p in doc.data["phrasebook"] if len(p["source"]) <= 200 and len(p["target"]) <= 200]
+    added = review.add(doc, rows)
+    return {"added": added, "said": f"Added {added} phrase{'' if added == 1 else 's'} to your phrasebook deck." if added else "Every phrase is already in your phrasebook deck."}
+
+
+def _native(doc) -> str:
+    v = doc.data["settings"].get("native")
+    return v if isinstance(v, str) else "en"
 
 
 @command("progress.get", "Show Progress", "Show today's XP against your goal, the streak, freezes, the last seven days, courses and how many words are due.", read_only=True)

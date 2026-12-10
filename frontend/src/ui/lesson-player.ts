@@ -1,6 +1,7 @@
 import { learn, learnChanged, type Checked, type Exercise, type Finished, type Session } from '../io/learn';
 import { languageName, loadLanguages } from '../io/translate';
-import { canSpeak, Recorder, speak, speech } from '../io/voice';
+import { pronounce } from '../io/tutor';
+import { canSpeak, Recorder, speak } from '../io/voice';
 import { el, q, setAttr, setDisabled, setHidden, setStyleVar, setText } from './dom';
 import { icon } from './icons';
 import type { Panel } from './panel-dock';
@@ -185,9 +186,18 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
           void recorder.stop().then(async (blob) => {
             if (!blob) return;
             try {
-              const h = await speech.transcribe(blob, lang);
-              said = h.text;
-              setText(heard, said ? `Heard: ${said}` : 'Nothing was heard; try again.');
+              const r = await pronounce(blob, ex.prompt ?? '', lang);
+              said = r.heard;
+              if (!said) { setText(heard, 'Nothing was heard; try again.'); }
+              else {
+                heard.replaceChildren(...r.words.map((w) => {
+                  const s = el(`<span class="fl-say-word" data-status="${w.status}"></span>`);
+                  setText(s, w.word);
+                  s.title = w.status === 'clear' ? 'Clear' : w.status === 'missed' ? 'Not heard' : w.status === 'different' ? `Heard "${w.heard}"` : 'Not quite clear';
+                  return s;
+                }), el(`<span class="fl-say-tip"></span>`));
+                setText(q(heard, '.fl-say-tip'), r.said);
+              }
             } catch (err) {
               setText(heard, err instanceof Error ? err.message : String(err));
             }

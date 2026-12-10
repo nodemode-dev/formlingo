@@ -1,5 +1,6 @@
 import { models } from '../io/models';
 import { learn, onLearnChange, type Progress } from '../io/learn';
+import { quests, type Daily } from '../io/quests';
 import { docStore } from './doc-store';
 import { startCourse } from './learn-panels';
 import { el, patchList, q, setHidden, setText } from './dom';
@@ -42,6 +43,7 @@ function makeHome(): Panel {
           <div class="fl-stat"><span class="fl-stat-label">Daily goal</span><span class="fl-stat-value" data-k="goal">0 / 20 XP</span><span class="fl-stat-note" data-n="goal">Starts with your first lesson.</span></div>
           <div class="fl-stat"><span class="fl-stat-label">Streak</span><span class="fl-stat-value" data-k="streak">0 days</span><span class="fl-stat-note" data-n="streak">A day counts when you reach your goal.</span></div>
           <button class="fl-stat fl-stat-btn" type="button" data-cmd="learn.review"><span class="fl-stat-label">Due for review</span><span class="fl-stat-value" data-k="due">0</span><span class="fl-stat-note" data-n="due">Words come back here just before you forget them.</span></button>
+          <button class="fl-stat fl-stat-btn" type="button" data-cmd="workspace.learn"><span class="fl-stat-label">Today's quests</span><span class="fl-stat-value" data-k="quests">0 of 3</span><span class="fl-stat-note" data-n="quests">Three a day, from what you are learning.</span></button>
         </div>
       </section>
       <section class="fl-home-sec">
@@ -69,7 +71,15 @@ function makeHome(): Panel {
     setText(q(node, '[data-k="due"]'), String(p.due));
     setText(q(node, '[data-n="due"]'), p.due ? 'Press to review them now.' : p.words ? `${p.words} words learned; none due right now.` : 'Words come back here just before you forget them.');
   };
-  const loadStats = (): void => { void learn.progress().then(paintStats, () => undefined); };
+  const paintQuests = (d: Daily): void => {
+    const open = d.quests.find((x) => !x.done);
+    setText(q(node, '[data-k="quests"]'), `${d.done} of ${d.quests.length}`);
+    setText(q(node, '[data-n="quests"]'), open ? `Next: ${open.title}.` : `All done today. +${d.reward} XP each.`);
+  };
+  const loadStats = (): void => {
+    void learn.progress().then(paintStats, () => undefined);
+    void quests.today().then(paintQuests, () => undefined);
+  };
   onLearnChange(loadStats);
   docStore.onChange(({ changed }) => { if (changed.has('progress') || changed.has('words')) loadStats(); });
   const recent = q(node, '.fl-recent');

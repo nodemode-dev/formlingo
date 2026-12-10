@@ -54,7 +54,7 @@
 .fl-home-sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
 .fl-home-sec-head h2 { margin: 0; font-size: var(--fs-16); font-weight: var(--fw-bold); color: var(--text-primary); }
 .fl-see { height: var(--ctl-sm); padding: 0 var(--space-2); border: var(--line-w) solid var(--line-2); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--text-primary); font-size: var(--fs-12); cursor: pointer; }
-.fl-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.fl-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
 .fl-stat { display: grid; gap: var(--space-1); padding: var(--space-4); border: var(--line-w) solid var(--line-1); border-radius: var(--radius-lg); background: var(--surface-2); }
 .fl-stat-label { color: var(--text-muted); font-size: var(--fs-11); text-transform: uppercase; letter-spacing: 0.06em; }
 .fl-stat-value { color: var(--text-primary); font-size: 22px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }

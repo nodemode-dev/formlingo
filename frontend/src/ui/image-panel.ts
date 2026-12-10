@@ -1,5 +1,6 @@
 import { api, ApiError, keyHeaders } from '../io/api';
 import { languageName, loadLanguages, translator } from '../io/translate';
+import { live } from '../io/live';
 import { speak } from '../io/voice';
 import { commands } from './commands';
 import { el, patchList, q, setAttr, setHidden, setText, stored, store } from './dom';
@@ -52,12 +53,29 @@ function makeImage(): Panel {
     }, (err) => toast(err instanceof Error ? err.message : String(err), 'error'));
   });
 
+  let busy = false;
+  let partial: Line[] = [];
+  live.on('image', (m) => {
+    const msg = m as { i?: number; text?: string };
+    if (!busy || typeof msg.i !== 'number' || !msg.text) return;
+    partial[msg.i] = { text: msg.text, translation: '' };
+    const got = partial.filter(Boolean);
+    paint(got);
+    setText(status, `Reading the image... ${got.length} ${got.length === 1 ? 'line' : 'lines'} so far.`);
+  });
+
   const show = (r: ReadOut): void => {
+    busy = false;
     lang = r.language;
     last = r.lines;
     copyBtn.disabled = !r.lines.length;
     allBtn.disabled = !r.lines.some((l) => l.translation && l.translation !== l.text);
-    patchList(rows, r.lines.map((l, i) => ({ ...l, i })), {
+    paint(r.lines);
+    setText(status, r.lines.length ? `${languageName(r.language)} · ${r.lines.length} lines · read in ${(r.readMs / 1000).toFixed(1)} s${r.note ? ` · ${r.note}` : ''}` : 'No text was found in this image.');
+    setAttr(status, 'data-tone', r.note ? 'error' : 'info');
+  };
+  function paint(lines: Line[]): void {
+    patchList(rows, lines.map((l, i) => ({ ...l, i })), {
       key: (l) => `${l.i}:${l.text}`,
       create: (l) => {
         const row = el(`<div class="fl-img-row" role="listitem"><p class="fl-img-src"></p><p class="fl-img-tgt"></p><button class="cv-icon-btn fl-img-say" type="button" title="Listen to this line" aria-label="Listen to this line">${icon('listen', 14)}</button><button class="cv-icon-btn fl-img-keep" type="button" title="Save to phrasebook">${icon('pin', 14)}</button></div>`);
@@ -65,18 +83,17 @@ function makeImage(): Panel {
           if (!speak(l.text, lang)) toast('This computer has no voice for that language.', 'error');
         });
         q(row, '.fl-img-keep').addEventListener('click', () => {
-          if (!l.translation) return;
-          void translator.savePhrase(l.text, l.translation, lang, to.value).then((x) => toast(x.existing ? 'Already in your phrasebook.' : 'Saved to your phrasebook.'), (err) => toast(err instanceof Error ? err.message : String(err), 'error'));
+          const cur = last[l.i] ?? l;
+          if (!cur.translation) return;
+          void translator.savePhrase(cur.text, cur.translation, lang, to.value).then((x) => toast(x.existing ? 'Already in your phrasebook.' : 'Saved to your phrasebook.'), (err) => toast(err instanceof Error ? err.message : String(err), 'error'));
         });
         return row;
       },
       update: (n, l) => { setText(q(n, '.fl-img-src'), l.text); setText(q(n, '.fl-img-tgt'), l.translation); setHidden(q(n, '.fl-img-keep'), !l.translation); },
     });
-    setText(status, r.lines.length ? `${languageName(r.language)} · ${r.lines.length} lines · read in ${(r.readMs / 1000).toFixed(1)} s${r.note ? ` · ${r.note}` : ''}` : 'No text was found in this image.');
-    setAttr(status, 'data-tone', r.note ? 'error' : 'info');
-  };
-  const fail = (err: unknown): void => { setText(status, err instanceof Error ? err.message : String(err)); setAttr(status, 'data-tone', 'error'); };
-  const reading = (): void => { setText(status, 'Reading the image... The first one takes longer while the model loads.'); setAttr(status, 'data-tone', 'info'); rows.replaceChildren(); last = []; copyBtn.disabled = true; allBtn.disabled = true; };
+  }
+  const fail = (err: unknown): void => { busy = false; setText(status, err instanceof Error ? err.message : String(err)); setAttr(status, 'data-tone', 'error'); };
+  const reading = (): void => { setText(status, 'Reading the image... The first one takes longer while the model loads.'); setAttr(status, 'data-tone', 'info'); rows.replaceChildren(); last = []; partial = []; busy = true; copyBtn.disabled = true; allBtn.disabled = true; };
 
   const readBlob = async (b: Blob): Promise<void> => {
     if (url) URL.revokeObjectURL(url);

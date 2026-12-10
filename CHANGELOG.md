@@ -2,6 +2,28 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.4.0
+
+Translate: an offline translator for text and documents, with history and a phrasebook.
+
+For the person using it:
+
+- Translate: type or paste on the left, read the translation on the right. FormLingo detects the language, keeps your paragraphs, and translates as you pause (Ctrl or Cmd with Enter goes at once).
+- Click a word in the translation for its meanings, and save it to your phrasebook. Click a sentence for other ways to say it.
+- Swap languages, copy the translation, save it to your phrasebook, or translate a whole .txt, .md, .docx or .pdf file: the translation is saved beside the original. Dropping a document on the window does the same.
+- History keeps every translation, newest first, searchable; the same text translated again moves to the top. Phrasebook keeps what you save, searchable, and exports to a CSV file for spreadsheets and flashcard apps.
+- Home shows your three most recent translations.
+- Preferences has a Languages section: the language you speak and the one you translate into.
+- A single-direction OPUS-MT model is used when you have it (about five times faster); M2M100 covers every other pair, and two models can be chained through English.
+
+For developers:
+
+- New commands: `translate.text`, `translate.word`, `translate.detect`, `translate.pairs`, `translate.file`, `translate.files`, `history.list`, `history.remove`, `history.clear`, `phrase.export`, `settings.get`, `settings.set`.
+- `backend/app/translate/`: detection, routing, segmentation, CTranslate2 engines, the service and documents. `docs/translation.md` explains each step and has the measured speeds.
+- Recorded collections: `Document.record` adds to `history` without an undo step, and undo and redo leave history as it is.
+- `./formlingo cli translate TO TEXT` (or `-` for standard input).
+- The driving skill has a translate-and-history sub-skill.
+
 ## 0.3.0
 
 Models: FormLingo can now fetch the open models it runs on your computer.

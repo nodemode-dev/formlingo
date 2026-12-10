@@ -4,8 +4,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 
 ## Contents
 
-- MCP tools: the 53 tools an agent sees, each with whether it only reads.
-- Commands: the 47 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 59 tools an agent sees, each with whether it only reads.
+- Commands: the 53 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -18,8 +18,12 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `formlingo_status` | yes | Read what this FormLingo is: its version, the document's revision and the size of each collection, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first. |
 | `formlingo_undo` | no | Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list. |
 | `cmd_conversation_save` | no | Write a conversation's transcript to a .txt file the person chose in the window. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_course_export` | no | Write one of your courses as a .flpack file (the formlingo-course format) to share: another FormLingo adds it by opening the file. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_course_import` | no | Add a course or lesson pack written in the formlingo-course format (docs/courses.md), as JSON text. It is checked first; a course with the same id as one of yours replaces it. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_course_import_file` | no | Add a course or lesson pack from a .json or .flpack file in the formlingo-course format. It is checked first and copied into your courses. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_course_list` | yes | List the courses on this computer, built in and your own, with how far you are in each. Only reads. |
 | `cmd_course_path` | yes | Show a course's units and lessons in order, which are done, which is next and which are still locked. Only reads. |
+| `cmd_course_remove` | no | Remove one of your own courses (one you made or added). FormLingo's built-in courses cannot be removed. Words you learned from it stay in Words. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_course_start` | no | Make a course the one you are learning now. Your place in every other course is kept. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_deck_from_phrasebook` | no | Add every phrasebook entry not yet studied to the phrasebook deck, so it comes back in Review. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_deck_list` | yes | List your decks: one per course you are learning, and the phrasebook deck, with how many words each has and how many are due. Only reads. |
@@ -31,6 +35,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `cmd_languages_list` | yes | List the languages FormLingo offers, and the first courses. Only reads. |
 | `cmd_lesson_answer` | yes | Check one answer of an open lesson or review. For match, send the pairs as left=right lines; for speak, the words FormLingo heard. Only reads. |
 | `cmd_lesson_finish` | no | Finish an open lesson or review: earn XP, add its words to review, move the course on, and update the streak. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_lesson_make` | no | Make a lesson pack from your own text in the language you are learning: its useful sentences, the words that matter in them and their meanings. Saved as one of your courses unless save is false, which returns a draft to edit and pass to course.import. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_lesson_make_file` | no | Make a lesson pack from a document (.txt, .md, .docx, .pdf), subtitles (.srt, .vtt), a saved web page (.html), a recording (.wav, .mp3, .m4a, .flac, .ogg, .webm), which is written down first, or an image, which is read first. Saved as one of your courses unless save is false. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_lesson_start` | yes | Open a lesson and get its exercises, new words first. Answers are checked with lesson.answer. Only reads. |
 | `cmd_mistakes_list` | yes | List your recent wrong answers, newest first, to practise again. Only reads. |
 | `cmd_models_cancel` | no | Stop a model's download. What arrived is kept, so the next download goes on from there. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
@@ -70,8 +76,12 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | Command | Title | Reads only | Parameters | What it does |
 | --- | --- | --- | --- | --- |
 | `conversation.save` | Save Transcript | no | `path` (string), `text` (string) | Write a conversation's transcript to a .txt file the person chose in the window. |
+| `course.export` | Export a Course | no | `id` (string), `path` (string) | Write one of your courses as a .flpack file (the formlingo-course format) to share: another FormLingo adds it by opening the file. |
+| `course.import` | Add a Course | no | `course` (string) | Add a course or lesson pack written in the formlingo-course format (docs/courses.md), as JSON text. It is checked first; a course with the same id as one of yours replaces it. |
+| `course.import_file` | Add a Course from a File | no | `path` (string) | Add a course or lesson pack from a .json or .flpack file in the formlingo-course format. It is checked first and copied into your courses. |
 | `course.list` | List Courses | yes | none | List the courses on this computer, built in and your own, with how far you are in each. |
 | `course.path` | Course Path | yes | `course` (string) | Show a course's units and lessons in order, which are done, which is next and which are still locked. |
+| `course.remove` | Remove a Course | no | `id` (string) | Remove one of your own courses (one you made or added). FormLingo's built-in courses cannot be removed. Words you learned from it stay in Words. |
 | `course.start` | Start Course | no | `course` (string) | Make a course the one you are learning now. Your place in every other course is kept. |
 | `deck.from_phrasebook` | Study the Phrasebook | no | none | Add every phrasebook entry not yet studied to the phrasebook deck, so it comes back in Review. |
 | `deck.list` | List Decks | yes | none | List your decks: one per course you are learning, and the phrasebook deck, with how many words each has and how many are due. |
@@ -83,6 +93,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `languages.list` | List Languages | yes | none | List the languages FormLingo offers, and the first courses. |
 | `lesson.answer` | Check Answer | yes | `session` (string), `index` (integer), `answer` (string), `ms` (integer, optional) | Check one answer of an open lesson or review. For match, send the pairs as left=right lines; for speak, the words FormLingo heard. |
 | `lesson.finish` | Finish Lesson | no | `session` (string) | Finish an open lesson or review: earn XP, add its words to review, move the course on, and update the streak. |
+| `lesson.make` | Make a Lesson | no | `text` (string), `title` (string, optional), `language` (string, optional), `save` (boolean, optional) | Make a lesson pack from your own text in the language you are learning: its useful sentences, the words that matter in them and their meanings. Saved as one of your courses unless save is false, which returns a draft to edit and pass to course.import. |
+| `lesson.make_file` | Make a Lesson from a File | no | `path` (string), `title` (string, optional), `language` (string, optional), `save` (boolean, optional) | Make a lesson pack from a document (.txt, .md, .docx, .pdf), subtitles (.srt, .vtt), a saved web page (.html), a recording (.wav, .mp3, .m4a, .flac, .ogg, .webm), which is written down first, or an image, which is read first. Saved as one of your courses unless save is false. |
 | `lesson.start` | Start Lesson | yes | `lesson` (string) | Open a lesson and get its exercises, new words first. Answers are checked with lesson.answer. |
 | `mistakes.list` | List Mistakes | yes | `limit` (integer, optional) | List your recent wrong answers, newest first, to practise again. |
 | `models.cancel` | Stop Download | no | `id` (string) | Stop a model's download. What arrived is kept, so the next download goes on from there. |

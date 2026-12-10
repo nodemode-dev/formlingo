@@ -12,7 +12,7 @@ HISTORY_NAME = "undo.json"
 FORMAT = "formlingo-doc"
 HISTORY = 200
 COLLECTIONS = ("phrasebook", "history", "decks", "words", "courses", "progress", "lessons", "settings")
-RECORDED = ("history",)
+RECORDED = ("history", "progress", "words")
 
 
 def empty() -> dict:
@@ -105,6 +105,12 @@ class Document:
                 del rows[keep:]
             self._changed()
             return row
+
+    def put(self, collection: str, change) -> object:
+        with self.lock:
+            result = change(self.data[collection])
+            self._changed()
+            return result
 
     def drop(self, collection: str, keep) -> int:
         with self.lock:

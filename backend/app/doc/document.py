@@ -7,21 +7,26 @@ from pathlib import Path
 from app.core import config
 from app.doc import events
 
-FILE_NAME = "notes.json"
-HISTORY_NAME = "history.json"
-FORMAT = "formlingo-notes"
+FILE_NAME = "formlingo.json"
+HISTORY_NAME = "undo.json"
+FORMAT = "formlingo-doc"
 HISTORY = 200
+COLLECTIONS = ("phrasebook", "history", "decks", "words", "courses", "progress", "lessons", "settings")
+
+
+def empty() -> dict:
+    return {name: ({} if name in ("progress", "settings") else []) for name in COLLECTIONS}
 
 
 class Document:
     def __init__(self, path: Path) -> None:
         self.path = path
         self.lock = threading.RLock()
-        self.notes: list[dict] = []
+        self.data: dict = empty()
         self.revision = 0
         self.next_id = 1
-        self.undo_stack: list[tuple[str, list[dict], list[dict]]] = []
-        self.redo_stack: list[tuple[str, list[dict], list[dict]]] = []
+        self.undo_stack: list[tuple[str, dict, dict]] = []
+        self.redo_stack: list[tuple[str, dict, dict]] = []
         self.load()
 
     def load(self) -> None:
@@ -31,9 +36,12 @@ class Document:
             return
         if not isinstance(data, dict) or data.get("format") != FORMAT:
             return
-        notes = data.get("notes")
-        if isinstance(notes, list):
-            self.notes = [{"id": str(n["id"]), "text": str(n["text"])} for n in notes if isinstance(n, dict) and "id" in n and "text" in n]
+        stored = data.get("data")
+        if isinstance(stored, dict):
+            for name, blank in empty().items():
+                value = stored.get(name)
+                if isinstance(value, type(blank)):
+                    self.data[name] = value
         self.revision = int(data.get("revision") or 0)
         self.next_id = max(int(data.get("next") or 1), 1)
         try:
@@ -54,15 +62,15 @@ class Document:
         os.replace(part, path)
 
     def save(self) -> None:
-        self._write(self.path, {"format": FORMAT, "version": 1, "revision": self.revision, "next": self.next_id, "notes": self.notes})
+        self._write(self.path, {"format": FORMAT, "version": 1, "revision": self.revision, "next": self.next_id, "data": self.data})
         self._write(self.history_path(), {"revision": self.revision, "undo": self.undo_stack, "redo": self.redo_stack})
 
     def snapshot(self) -> dict:
         with self.lock:
-            return {"notes": copy.deepcopy(self.notes), "revision": self.revision}
+            return {"data": copy.deepcopy(self.data), "revision": self.revision}
 
-    def new_id(self) -> str:
-        value = f"n{self.next_id}"
+    def new_id(self, prefix: str = "n") -> str:
+        value = f"{prefix}{self.next_id}"
         self.next_id += 1
         return value
 
@@ -73,14 +81,14 @@ class Document:
 
     def change(self, label: str, work):
         with self.lock:
-            before = copy.deepcopy(self.notes)
+            before = copy.deepcopy(self.data)
             try:
                 result = work(self)
             except BaseException:
-                self.notes = before
+                self.data = before
                 raise
-            if self.notes != before:
-                self.undo_stack.append((label, before, copy.deepcopy(self.notes)))
+            if self.data != before:
+                self.undo_stack.append((label, before, copy.deepcopy(self.data)))
                 del self.undo_stack[:-HISTORY]
                 self.redo_stack.clear()
                 self._changed()
@@ -97,7 +105,7 @@ class Document:
                 if not source:
                     break
                 step = source.pop()
-                self.notes = copy.deepcopy(step[index])
+                self.data = copy.deepcopy(step[index])
                 target.append(step)
                 labels.append(step[0])
             if labels:

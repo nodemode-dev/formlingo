@@ -1,9 +1,10 @@
-import numpy as np
+from __future__ import annotations
 
 RATE = 16000
 
 
 def _resample(data: np.ndarray, rate: int) -> np.ndarray:
+    import numpy as np
     if rate == RATE or not len(data):
         return data.astype(np.float32)
     count = int(round(len(data) * RATE / rate))
@@ -24,6 +25,7 @@ def _with_soundfile(path: str) -> np.ndarray:
 
 def _with_av(path: str) -> np.ndarray:
     import av
+    import numpy as np
     chunks: list[np.ndarray] = []
     with av.open(path) as box:
         stream = next(s for s in box.streams if s.type == "audio")

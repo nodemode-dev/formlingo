@@ -13,7 +13,7 @@ Two features with one name. Daily quests are three small goals a day, kept on th
 | `backend/app/cmd/commands/quests.py` | `quest.status` (with the consent text), `join`, `leave`, `refresh`, `start`, `answer`, `send`, `report` |
 | `frontend/src/ui/quest-panel.ts`, `learn-panels.ts`, `home.ts` | Learn, Quests; today's quests in Progress and on Home |
 
-The server side is its own repository, `nodemode-dev/formai.quest` (Go and SQLite). Its `docs/RELAY.md` is the relay design, and its `docs/API.md` the routes FormLingo calls.
+The server side is its own repository, `nodemode-dev/formai.quest` (Go and SQLite). In that repository's docs folder, RELAY.md is the relay design and API.md lists the routes FormLingo calls.
 
 ## Status
 

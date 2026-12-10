@@ -1,7 +1,10 @@
 import { learn, learnChanged, onLearnChange, onSessionStart, startSession, type CourseEntry, type CoursePath, type Progress } from '../io/learn';
+import { live } from '../io/live';
+import { quests, type Daily } from '../io/quests';
 import { languageName, loadLanguages } from '../io/translate';
-import { el, patchList, q, setAttr, setHidden, setStyleVar, setText } from './dom';
+import { el, patchList, q, setAttr, setHidden, setHtml, setStyleVar, setText } from './dom';
 import { commands } from './commands';
+import { icon } from './icons';
 import { setting } from './language-prefs';
 import { makePlayer } from './lesson-player';
 import { noticeError } from './notice';
@@ -134,6 +137,7 @@ function makeProgress(): Panel {
     <div class="fl-prog-row"><span class="fl-prog-k">Words</span><span class="fl-prog-v" data-k="words"></span></div>
     <div class="fl-prog-row"><span class="fl-prog-k">Due now</span><span class="fl-prog-v" data-k="due"></span></div>
     <div class="fl-prog-week" aria-label="Last seven days"></div>
+    <section class="fl-prog-quests" aria-label="Today's quests"><h3 class="fl-prog-quests-h"><span>Today's quests</span><span class="fl-prog-badges"></span></h3><div class="fl-quest-rows" role="list"></div></section>
     <label class="fl-prog-goal"><span>Daily goal</span><select class="fx-select"><option value="10">10 XP, casual</option><option value="20">20 XP, regular</option><option value="30">30 XP, serious</option><option value="50">50 XP, intense</option></select></label>
     <button class="cv-btn fl-prog-pause" type="button"></button>
   </div>`);
@@ -164,13 +168,34 @@ function makeProgress(): Panel {
     goal.value = String(p.goal);
     setText(pause, p.pausedUntil ? `Paused until ${p.pausedUntil} · End pause` : 'Pause streak for a holiday...');
   };
-  const load = (): void => { void learn.progress().then(paint, noticeError); };
+  const paintQuests = (d: Daily): void => {
+    setText(q(node, '.fl-prog-badges'), d.badges ? `${d.badges} done in all` : '');
+    patchList(q(node, '.fl-quest-rows'), d.quests, {
+      key: (x) => x.id,
+      create: () => el('<div class="fl-quest" role="listitem"><span class="fl-quest-mark"></span><span class="fl-quest-title"></span><span class="fl-quest-count"></span><span class="fl-quest-bar"><span></span></span></div>'),
+      update: (n, x) => {
+        n.classList.toggle('is-done', x.done);
+        setHtml(q(n, '.fl-quest-mark'), x.done ? icon('check', 14) : '', x.done ? 'done' : 'open');
+        setText(q(n, '.fl-quest-title'), x.title);
+        setText(q(n, '.fl-quest-count'), x.done ? `+${d.reward} XP` : `${x.have} / ${x.target}`);
+        setStyleVar(q(n, '.fl-quest-bar'), '--fl-q', String(x.have / Math.max(1, x.target)));
+      },
+    });
+  };
+  const load = (): void => {
+    void learn.progress().then(paint, noticeError);
+    void quests.today().then(paintQuests, () => undefined);
+  };
   goal.addEventListener('change', () => { void learn.goal(Number(goal.value)).then((p) => { paint({ ...(last as Progress), ...p }); learnChanged(); }, noticeError); });
   pause.addEventListener('click', () => {
     const days = last?.pausedUntil ? 0 : 7;
     void learn.pause(days).then(() => { toast(days ? 'Streak paused for a week. Missed days until then will not break it.' : 'Pause ended.'); load(); }, noticeError);
   });
   onLearnChange(load);
+  live.on('daily', (m) => {
+    for (const e of (m as { events?: string[] }).events ?? []) toast(e);
+    load();
+  });
   return { id: 'progress', title: 'Progress', el: node, shown: load };
 }
 

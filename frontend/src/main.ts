@@ -5,6 +5,7 @@ import './ui/home';
 import './ui/models-panel';
 import './ui/translate-panel';
 import './ui/history-panels';
+import './ui/conversation-panel';
 import './ui/prefs';
 import './ui/language-prefs';
 import './ui/models-prefs';

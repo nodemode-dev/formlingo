@@ -2,6 +2,16 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## MCP resources and prompts, honest instructions, a model closed at exit · 0.11.0 (app/automation/mcp.py, app/automation/mcp_extras.py, app/tutor/providers.py)
+
+The MCP server now declares `resources` and `prompts` beside `tools`.
+
+- **Resources** are the driving skill's own files: `formlingo://guide/overview` is its `SKILL.md`, and `formlingo://guide/[area]` each `SUB-SKILL.md`. They are read from `config.PACKS_DIR`, which the frozen engine already carries. A client that reads resources but not skills gets the same guidance from one source. Only names listed from that folder resolve, so a URI cannot name an arbitrary file.
+- **Prompts** are three workflows: practice-today, lesson-from-text and translate-and-keep. Each states its tool calls and, where the person decides, says to wait for them. Required arguments are checked and refused with `INVALID_PARAMS`.
+- **The server's `instructions`** said "every change is one undo step". That has been false since translations, lessons, models and quests became records. They now say which kind is which, name the resources and prompts, and state the two consents: a model's licence, and formai.quest.
+
+`Local.unload()` now calls `Llama.close()` and is registered with `atexit`. llama-cpp-python's `__del__` otherwise runs during interpreter teardown, after the files its exit stack needs are closed, and prints a ValueError at the end of every one-shot CLI command that loaded the model. That was seen with the frozen engine's `run image.read`.
+
 ## Quests: daily goals in progress, formai.quest outside undo · 0.10.0 (app/learn/daily.py, app/cmd/commands/daily.py, app/quests/*, app/cmd/commands/quests.py, app/cmd/commands/learn.py, talk.py, mine.py, app/automation/cli.py)
 
 Daily quests live in `progress` (a recorded collection), under `daily` (`day`, `counts`, `chosen`, `done`) and `quest_badges`. Counters reset when the date changes. The three are chosen by hashing the date, with XP always first, and stored in `chosen` on the first counted event. Eligibility uses words learned (15 or more adds review) and whether Quests is on. It does not use words due, because that changes as you review, and the quests must not change during the day. `quests.today` works on a deep copy, so reading never writes. A quest counts as done for display as soon as `have` reaches `target`, and the 5 XP is awarded on the next counted event. Counting happens where the work happens: `lesson.finish` (lessons, perfect, reviewed, spoken = speak exercises answered right, new = distinct new items), `talk.say`, a pack saved by `lesson.make*`, or a draft with `made` coming through `course.import`, and `quest.answer`. Each fires one `daily` live event when something finishes.

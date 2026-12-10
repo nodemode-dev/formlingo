@@ -72,7 +72,8 @@
       "sub_skills": [
         "agent-dock",
         "connect-and-status",
-        "phrasebook-and-commands"
+        "phrasebook-and-commands",
+        "translate-and-history"
       ]
     },
     {

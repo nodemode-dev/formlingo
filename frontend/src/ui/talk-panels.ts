@@ -1,6 +1,6 @@
 import { live } from '../io/live';
 import { learnChanged } from '../io/learn';
-import { languageName, loadLanguages } from '../io/translate';
+import { languageName, loadLanguages, translator } from '../io/translate';
 import { tutor, type Reply, type Scene, type Started } from '../io/tutor';
 import { Recorder, speak, speech } from '../io/voice';
 import { commands } from './commands';
@@ -63,7 +63,13 @@ function makeTalk(): Panel {
         say(`${r.by} · ${(r.ms / 1000).toFixed(1)} s`);
       }, (err) => say(err instanceof Error ? err.message : String(err))).finally(() => setDisabled(explain, false));
     });
-    tools.append(listen, mean, explain);
+    const keep = el<HTMLButtonElement>('<button class="cv-btn cv-btn-ghost fl-msg-btn" type="button">Save</button>');
+    keep.addEventListener('click', () => {
+      const m = q(b, '.fl-msg-meaning').textContent ?? '';
+      if (!m) { say('Open Meaning first, so the phrase is saved with what it means.'); return; }
+      void translator.savePhrase(text, m, language, setting('native')).then((r) => say(r.existing ? 'Already in your phrasebook.' : 'Saved to your phrasebook.'), (err) => say(err instanceof Error ? err.message : String(err)));
+    });
+    tools.append(listen, mean, explain, keep);
     if (meaning) setText(q(b, '.fl-msg-meaning'), meaning);
   };
 

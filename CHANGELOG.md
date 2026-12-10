@@ -2,6 +2,10 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.11.1
+
+- Fixed: the engine failed to start where the optional model runtimes are not installed, which is how CI builds it. `fsrs` and `numpy` were imported when the engine loaded. They now load when a review or a recording first needs them, and a missing `fsrs` says to run `./formlingo install-models`. The backend selfcheck and the agents check pass again.
+
 ## 0.11.0
 
 Ready to build and test: desktop builds that carry everything they need, agents with better guidance, and documentation for every part.

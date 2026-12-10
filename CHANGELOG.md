@@ -2,6 +2,25 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.9.0
+
+Your own lessons: from a text, a document, subtitles, a web page, a recording, a photo or a conversation.
+
+For the person using it:
+
+- Learn, Make: paste a text or choose a file. FormLingo picks its useful sentences and the words that matter in them, with their meanings, and shows a draft where every meaning can be corrected and any word left out. Save and Start puts the pack on your Learn path and opens its first lesson.
+- Make a Lesson from Image, the Conversation transcript, Translate (Make a Lesson from This Text) and Home.
+- Subtitles (.srt, .vtt) and saved web pages dropped on the window become lessons; .json and .flpack packs are added as courses.
+- Yours, beside Progress, lists your packs with Open, Share (a .flpack file for a friend) and Remove.
+- Fixed: Models now lists the Gemma image reader (0.8.0 left it out) and filters by Tutor and Images. Panels added in a new version, such as Image, now appear in layouts saved by an older one; a panel you closed stays closed. An opened lesson comes to the front. Home says "Best: 1 day".
+
+For developers:
+
+- New commands `lesson.make`, `lesson.make_file`, `course.import`, `course.import_file`, `course.export`, `course.remove`; `save: false` returns an editable draft. `backend/app/learn/maker.py` picks sentences and words by rule and glosses them with the translator.
+- A course whose lesson ids another course uses is refused. Lesson ids are unique across courses (`docs/courses.md`).
+- `./formlingo cli lesson FILE [TITLE]`. The driving skill has an own-lessons sub-skill; `docs/own-lessons.md`.
+- Saved dock layouts record the default panels they knew (`known`).
+
 ## 0.8.0
 
 Images: read a menu, a sign or a screenshot, and translate it line by line.

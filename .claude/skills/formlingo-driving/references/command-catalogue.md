@@ -4,8 +4,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 
 ## Contents
 
-- MCP tools: the 16 tools an agent sees, each with whether it only reads.
-- Commands: the 10 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 17 tools an agent sees, each with whether it only reads.
+- Commands: the 11 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -27,6 +27,7 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `cmd_phrase_list` | yes | List the phrasebook, optionally only rows that contain some text. Only reads. |
 | `cmd_phrase_remove` | no | Remove a phrase from the phrasebook by its id. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_phrase_save` | no | Save a phrase and its translation to the phrasebook. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_runtimes_list` | yes | List the model runtimes (translation, speech, voice, meaning) and which Python packages each still needs. Only reads. |
 
 ## Commands
 
@@ -42,3 +43,4 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `phrase.list` | List Phrases | yes | `filter` (string, optional) | List the phrasebook, optionally only rows that contain some text. |
 | `phrase.remove` | Remove Phrase | no | `id` (string) | Remove a phrase from the phrasebook by its id. |
 | `phrase.save` | Save Phrase | no | `source` (string), `target` (string), `from` (string), `to` (string) | Save a phrase and its translation to the phrasebook. |
+| `runtimes.list` | List Runtimes | yes | none | List the model runtimes (translation, speech, voice, meaning) and which Python packages each still needs. |

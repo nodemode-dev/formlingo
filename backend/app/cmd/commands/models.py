@@ -75,6 +75,11 @@ def verify_model(doc, id: str) -> dict:
     return {"ok": not bad, "bad": bad, "said": f"{m.title}: every file matches." if not bad else f"{m.title}: {', '.join(bad)} do not match; remove and download it again."}
 
 
+@command("runtimes.list", "List Runtimes", "List the model runtimes (translation, speech, voice, meaning) and which Python packages each still needs.", read_only=True)
+def list_runtimes(doc) -> dict:
+    return {"runtimes": runtimes.entries(), "jobs": download.jobs()}
+
+
 @command("languages.list", "List Languages", "List the languages FormLingo offers, and the first courses.", read_only=True)
 def list_languages(doc) -> dict:
     return {"languages": entries(), "courses": COURSES}

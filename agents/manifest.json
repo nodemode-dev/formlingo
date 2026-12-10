@@ -19,7 +19,8 @@
       "cmd_phrase_clear",
       "cmd_phrase_list",
       "cmd_phrase_remove",
-      "cmd_phrase_save"
+      "cmd_phrase_save",
+      "cmd_runtimes_list"
     ],
     "read_only": [
       "formlingo_get_doc",
@@ -28,7 +29,8 @@
       "cmd_languages_list",
       "cmd_models_list",
       "cmd_models_verify",
-      "cmd_phrase_list"
+      "cmd_phrase_list",
+      "cmd_runtimes_list"
     ],
     "approval_gated": [
       "formlingo_execute",

@@ -112,6 +112,7 @@
       "sub_skills": [
         "agent-dock",
         "connect-and-status",
+        "learning",
         "phrasebook-and-commands",
         "speech",
         "translate-and-history"

@@ -1,6 +1,7 @@
 import { api } from '../io/api';
 import { models } from '../io/models';
 import { languageName, loadLanguages } from '../io/translate';
+import { tutor } from '../io/tutor';
 import { docStore } from './doc-store';
 import { noticeError } from './notice';
 import { onVoices, Recorder, setVoicePrefs, speak, speech, voicePrefs, voicesFor } from '../io/voice';
@@ -39,6 +40,20 @@ addPrefSection({
     models.onList(paintModels);
     docStore.onChange(({ changed }) => { if (changed.has('settings')) paintModels(); });
     body.append(hearing);
+    const tutorGroup = group('Talk tutor');
+    const tutorRow = el<HTMLLabelElement>('<label class="fx-prefs-row"><span class="fx-prefs-label">Run the tutor</span><span class="fx-prefs-ctl"><select class="fx-select" data-automation-id="preferences.tutor"><option value="auto">Automatically</option><option value="local">On this computer (Gemma 4 E2B)</option><option value="ollama">In Ollama</option></select></span></label>');
+    const tutorSel = q<HTMLSelectElement>(tutorRow, 'select');
+    const tutorNote = el('<p class="fx-note fx-prefs-note"></p>');
+    q(tutorGroup, '.fx-prefs-rows').append(tutorRow, tutorNote);
+    tutorSel.addEventListener('change', () => { void api.run('settings.set', { key: 'tutor', value: tutorSel.value }).catch(noticeError); });
+    const paintTutor = (): void => {
+      void tutor.scenes().then((r) => {
+        setValue(tutorSel, r.choice.startsWith('ollama') ? 'ollama' : r.choice);
+        const l = r.tutor.local, o = r.tutor.ollama;
+        setText(tutorNote, `This computer: ${l.ready ? 'ready' : l.note} Ollama: ${o.ready ? `ready, ${o.models.join(', ')}` : o.note}`);
+      }, () => undefined);
+    };
+    body.append(tutorGroup);
     const mic = group('Microphone');
     const test = el(`<div class="fx-prefs-row"><span class="fx-prefs-label">Test</span><span class="fx-prefs-ctl"><span class="fl-pref-meter"><span></span></span><button class="cv-btn fl-pref-test" type="button">Record 3 seconds</button></span></div>`);
     const heard = el('<p class="fx-note fx-prefs-note fl-pref-heard">Press Record and say a sentence; FormLingo writes down what it heard.</p>');
@@ -94,6 +109,6 @@ addPrefSection({
     });
     onVoices(paint);
     void loadLanguages().then((l) => { codes = Array.from(new Set([...codes, ...l.map((x) => x.code).filter((c) => voicesFor(c).length)])); paint(); }, () => undefined);
-    return paint;
+    return () => { paint(); paintTutor(); };
   },
 });

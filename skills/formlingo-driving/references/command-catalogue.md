@@ -4,8 +4,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 
 ## Contents
 
-- MCP tools: the 59 tools an agent sees, each with whether it only reads.
-- Commands: the 53 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 68 tools an agent sees, each with whether it only reads.
+- Commands: the 62 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -50,6 +50,15 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `cmd_phrase_remove` | no | Remove a phrase from the phrasebook by its id. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_phrase_save` | no | Save a phrase and its translation to the phrasebook. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_progress_get` | yes | Show today's XP against your goal, the streak, freezes, the last seven days, courses and how many words are due. Only reads. |
+| `cmd_quest_answer` | no | Keep one answer to send to formai.quest (1 XP each): kind rate (rating 1 to 3, 3 is good as it is), choose (choice 0 for the draft or 1 for the other wording), fix or write (text). Answers are sent with quest.send. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_quest_join` | no | Switch Quests on after the person has read and accepted the consent text in quest.status. Makes an anonymous contributor key on this computer. name is optional and is credited publicly. Only call this when the person has said yes. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_quest_leave` | no | Switch Quests off. With forget, also delete the contributor key, points and any answers not yet sent. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_quest_refresh` | no | Download the relay's signed index and the packs for your languages, checked against formai.quest's key and their fingerprints. Needs Quests on and the internet. Without force, the index is fetched only when the copy here is an hour old. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_quest_report` | no | Tell formai.quest a sentence should not be there (personal, offensive, spam or nonsense). It is hidden until a moderator looks. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_quest_send` | no | Send the answers waiting on this computer to formai.quest. Needs the internet; answers that cannot be sent stay and go next time. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_quest_start` | yes | Take up to eight sentences people asked to have translated, at your level, from the packs already downloaded: new learners rate a draft, early learners choose between two wordings, others correct the draft. Only reads. |
+| `cmd_quest_status` | yes | Show whether Quests (formai.quest contributions) is on, the consent text, your points, what waits to be sent, and whether the relay has packs for your languages. Only reads. |
+| `cmd_quests_today` | yes | Show today's three quests (earn XP, finish lessons, say sentences aloud and so on), how far along each is, and how many quests you have finished in all. Each finished quest gives 5 XP. Only reads. |
 | `cmd_review_start` | yes | Open a review of the words that are due, timed by FSRS to come back just before you would forget them. Only reads. |
 | `cmd_runtimes_list` | yes | List the model runtimes (translation, speech, voice, meaning) and which Python packages each still needs. Only reads. |
 | `cmd_settings_get` | yes | Show FormLingo's settings kept with your data: the language you speak and the one you translate into. Only reads. |
@@ -108,6 +117,15 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `phrase.remove` | Remove Phrase | no | `id` (string) | Remove a phrase from the phrasebook by its id. |
 | `phrase.save` | Save Phrase | no | `source` (string), `target` (string), `from` (string), `to` (string) | Save a phrase and its translation to the phrasebook. |
 | `progress.get` | Show Progress | yes | none | Show today's XP against your goal, the streak, freezes, the last seven days, courses and how many words are due. |
+| `quest.answer` | Answer a Quest Sentence | no | `item` (string), `kind` (string), `text` (string, optional), `choice` (integer, optional), `rating` (integer, optional) | Keep one answer to send to formai.quest (1 XP each): kind rate (rating 1 to 3, 3 is good as it is), choose (choice 0 for the draft or 1 for the other wording), fix or write (text). Answers are sent with quest.send. |
+| `quest.join` | Join Quests | no | `name` (string, optional) | Switch Quests on after the person has read and accepted the consent text in quest.status. Makes an anonymous contributor key on this computer. name is optional and is credited publicly. Only call this when the person has said yes. |
+| `quest.leave` | Leave Quests | no | `forget` (boolean, optional) | Switch Quests off. With forget, also delete the contributor key, points and any answers not yet sent. |
+| `quest.refresh` | Check for Quest Sentences | no | `force` (boolean, optional) | Download the relay's signed index and the packs for your languages, checked against formai.quest's key and their fingerprints. Needs Quests on and the internet. Without force, the index is fetched only when the copy here is an hour old. |
+| `quest.report` | Report a Quest Sentence | no | `item` (string), `reason` (string, optional) | Tell formai.quest a sentence should not be there (personal, offensive, spam or nonsense). It is hidden until a moderator looks. |
+| `quest.send` | Send Quest Answers | no | none | Send the answers waiting on this computer to formai.quest. Needs the internet; answers that cannot be sent stay and go next time. |
+| `quest.start` | Start a Quest Round | yes | `limit` (integer, optional) | Take up to eight sentences people asked to have translated, at your level, from the packs already downloaded: new learners rate a draft, early learners choose between two wordings, others correct the draft. |
+| `quest.status` | Quests Status | yes | none | Show whether Quests (formai.quest contributions) is on, the consent text, your points, what waits to be sent, and whether the relay has packs for your languages. |
+| `quests.today` | Today's Quests | yes | none | Show today's three quests (earn XP, finish lessons, say sentences aloud and so on), how far along each is, and how many quests you have finished in all. Each finished quest gives 5 XP. |
 | `review.start` | Start Review | yes | `course` (string, optional), `limit` (integer, optional) | Open a review of the words that are due, timed by FSRS to come back just before you would forget them. |
 | `runtimes.list` | List Runtimes | yes | none | List the model runtimes (translation, speech, voice, meaning) and which Python packages each still needs. |
 | `settings.get` | Show Settings | yes | none | Show FormLingo's settings kept with your data: the language you speak and the one you translate into. |

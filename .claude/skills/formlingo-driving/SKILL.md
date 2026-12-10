@@ -24,6 +24,7 @@ FormLingo keeps one document of collections (phrasebook, history, decks, words, 
 | The Talk tutor, scenes, explanations, Ollama, and pronunciation checks | `sub-skills/talk/SUB-SKILL.md` |
 | Reading and translating the text in a photo or screenshot | `sub-skills/images/SUB-SKILL.md` |
 | Lessons from the person's own text, files, recordings or photos; writing, adding, sharing and removing lesson packs | `sub-skills/own-lessons/SUB-SKILL.md` |
+| Daily quests, and formai.quest (consent, rounds, sending answers) | `sub-skills/quests/SUB-SKILL.md` |
 | Working from a tab of the agent dock, beside a person in the open window | `sub-skills/agent-dock/SUB-SKILL.md` |
 
 ## Core loop

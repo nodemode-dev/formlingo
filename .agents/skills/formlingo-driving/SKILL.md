@@ -1,6 +1,6 @@
 ---
 name: formlingo-driving
-description: "Use when asked to translate offline, save or tidy phrases, hear or transcribe speech, read text in an image, run a lesson or review, make lessons from your own text or files, talk with the local tutor, check today's quests or formai.quest, or manage models in FormLingo, through its MCP server (./formlingo mcp, or the engine's /mcp route from a dock tab). Operates a running FormLingo: the first call (formlingo_status), the fixed tools and the cmd_ tool made for each catalogue command, the person's approval of changes, results and refusals, and one sub-skill per area. Also for registering the formlingo MCP server with Claude Code, Codex, Cursor or Antigravity, or working from a tab of FormLingo's agent dock. Not for changing FormLingo's source code, installing or building it (formlingo-harness)."
+description: "Use when asked to translate offline, save or tidy phrases, read or clear translation history, hear or transcribe speech, read and translate text in a photo, sign or menu, run a lesson or review, make lessons from your own text or files, start a role play with the local tutor, check today's quests or formai.quest, or download, check or remove models (Whisper, Gemma, OPUS-MT) in FormLingo, through its MCP server (./formlingo mcp, or the engine's /mcp route from a dock tab). Operates a running FormLingo: the first call (formlingo_status), the fixed tools and the cmd_ tool made for each catalogue command, the person's approval of changes, results and refusals, and one sub-skill per area. Also for registering the formlingo MCP server with Claude Code, Codex, Cursor or Antigravity, or working from a tab of FormLingo's agent dock. Not for changing FormLingo's source code, installing or building it (formlingo-harness)."
 license: Apache-2.0
 metadata:
   product: FormLingo
@@ -58,4 +58,4 @@ FormLingo keeps one document of collections (phrasebook, history, decks, words, 
 
 ## Scripts and reference
 
-`scripts/list_tools.py` starts the server and prints each tool with a read or write tag and its arguments (exit 2 when the launcher is not found). `references/command-catalogue.md` is written from the catalogue by `./formlingo agents sync`; never edit it by hand.
+`scripts/list_tools.py` starts the server and prints each tool with a read or write tag and its arguments (exit 2 when the launcher is not found). `references/command-catalogue.md` is written from the catalogue by `./formlingo agents sync`; never edit it by hand. `evals/evals.json` holds this skill's evaluations and trigger set, for whoever changes it.

@@ -2,6 +2,26 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.6.0
+
+Learn: courses, lessons, review on time, and a streak that is kind.
+
+For the person using it:
+
+- Six courses written for FormLingo: Spanish (six units, from hello to a day out), and starters in French, German, Italian, Portuguese and Japanese (with romaji). Pick one on the path or on Home.
+- Lessons mix seven kinds of exercise: what does this mean, how do you say this, typing, building a sentence from tiles, matching pairs, typing what you hear, and saying a sentence aloud. New words come first. Answers are checked kindly: punctuation and capitals never count, and a missing accent or small typo passes with the right spelling shown.
+- Review brings each word back just before you would forget it (FSRS-6). Words shows every word with how well you know it and when it comes back. Your phrasebook can become a deck to study.
+- Progress: a daily XP goal (10, 20, 30 or 50), a streak that counts the days you reach it, freezes you earn every seven days (never bought), a holiday pause, the last seven days, and your recent mistakes. Answers in a row build a combo, and long runs earn bonus XP.
+- Home shows today's goal, streak and due words; Continue Learning (Ctrl or Cmd with L) and Start Review are in the Learn menu.
+
+For developers:
+
+- New commands: `course.list`, `course.path`, `course.start`, `lesson.start`, `lesson.answer`, `lesson.finish`, `review.start`, `progress.get`, `goal.set`, `streak.pause`, `mistakes.list`, `words.list`, `deck.list`, `deck.from_phrasebook`.
+- `docs/courses.md`: the course format. Courses in the data folder's `courses` folder load next to the built-in ones.
+- `progress` and `words` are recorded collections like `history`: lessons are never undone.
+- The frozen engine now carries the model pins and the courses as data files.
+- The driving skill has a learning sub-skill.
+
 ## 0.5.0
 
 Voice: speak instead of typing, hear translations aloud, and talk across two languages.

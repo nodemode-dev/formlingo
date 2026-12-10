@@ -8,7 +8,8 @@ import { setting } from './language-prefs';
 import { noticeError } from './notice';
 import type { Panel } from './panel-dock';
 import { toast } from './toast';
-import { registerPanel } from './workspaces';
+import { commands } from './commands';
+import { registerPanel, showWorkspace } from './workspaces';
 
 const KEY = 'formlingo.conversation';
 
@@ -172,3 +173,14 @@ function makeTranscript(): Panel {
 
 registerPanel('conversation', 'Conversation', makeConversation);
 registerPanel('transcript', 'Transcript', makeTranscript);
+
+const press = (side: 'a' | 'b') => (): void => {
+  showWorkspace('Conversation');
+  requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`.fl-cv-half[data-side="${side}"] .fl-cv-mic`)?.click());
+};
+
+commands.add(
+  { id: 'conversation.speakA', title: 'Person A Speaks', summary: 'Start or stop the microphone for person A in Conversation.', icon: 'speak', group: 'Translate', keys: 'Mod+Shift+1', run: press('a') },
+  { id: 'conversation.speakB', title: 'Person B Speaks', summary: 'Start or stop the microphone for person B in Conversation.', icon: 'speak', group: 'Translate', keys: 'Mod+Shift+2', run: press('b') },
+  { id: 'conversation.stopVoice', title: 'Stop Speaking', summary: 'Stop the voice reading a translation aloud.', icon: 'stop', group: 'Translate', keys: 'Mod+.', run: () => stopSpeaking() },
+);

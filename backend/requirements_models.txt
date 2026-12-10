@@ -8,3 +8,4 @@ fsrs==6.3.4   # review scheduling (FSRS-6); MIT
 pypdf==7.3.1   # reading text out of PDF files to translate or learn from; BSD-3-Clause
 python-docx==1.2.0   # reading and writing Word files; MIT
 soundfile==0.14.0   # reading and writing WAV audio; BSD-3-Clause
+llama-cpp-python==0.3.38   # runs the Talk tutor's GGUF model on this computer (bundles llama.cpp); MIT

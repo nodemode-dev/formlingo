@@ -5,6 +5,7 @@ RUNTIMES = {
     "faster-whisper": ("Speech runtime", ("faster_whisper", "ctranslate2")),
     "onnx": ("Meaning runtime", ("onnxruntime", "tokenizers", "numpy")),
     "voice": ("Voice runtime", ("onnxruntime", "numpy")),
+    "llama": ("Tutor runtime", ("llama_cpp",)),
 }
 BLOCKED = {
     "voice": "Kokoro voices need a phonemizer, and the only one that covers its languages (espeak-ng) is GPL, which FormLingo does not ship. FormLingo speaks with your computer's own voices instead.",

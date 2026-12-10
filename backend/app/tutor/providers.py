@@ -56,7 +56,7 @@ class Local:
         if why:
             raise TutorError(why)
         if not self.can_see():
-            raise TutorError("Reading images needs the Gemma 4 E2B image reader. Download it from Models.")
+            raise TutorError("Reading images needs the Gemma 4 E2B image reader. Download it from Models, or start Ollama with a model that sees images.")
         with self._lock:
             out = self._model().create_chat_completion(
                 messages=[{"role": "user", "content": [{"type": "image_url", "image_url": {"url": image_uri}}, {"type": "text", "text": prompt}]}],
@@ -143,8 +143,29 @@ class Ollama:
             raise TutorError(f"Ollama stopped answering: {err}") from None
         return "".join(out).strip()
 
+    def look(self, image_uri: str, prompt: str, max_tokens: int = 600) -> str:
+        why = self.ready()
+        if why:
+            raise TutorError(why)
+        data = image_uri.partition("base64,")[2]
+        msg = {"role": "user", "content": prompt, "images": [data]}
+        body = json.dumps({"model": self.pick(), "messages": [msg], "stream": False, "options": {"num_predict": max_tokens, "temperature": 0}}).encode()
+        req = urllib.request.Request(f"{OLLAMA}/api/chat", data=body, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return json.loads(r.read().decode()).get("message", {}).get("content", "").strip()
+        except (OSError, ValueError, urllib.error.URLError) as err:
+            raise TutorError(f"Ollama could not read the image: {err}") from None
+
 
 _local = Local()
+
+
+def reader():
+    if _local.can_see() and not _local.ready():
+        return _local
+    o = Ollama()
+    return o if not o.ready() else _local
 
 
 def provider(choice: str = "auto"):

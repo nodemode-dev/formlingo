@@ -28,7 +28,7 @@ def uri_of(path: str) -> str:
 
 def read(path: str, to: str = "", src: str = "auto") -> dict:
     started = time.perf_counter()
-    reader = providers.provider("local")
+    reader = providers.reader()
     try:
         raw = reader.look(uri_of(path), PROMPT)
     except providers.TutorError as err:

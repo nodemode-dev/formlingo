@@ -199,7 +199,7 @@ def remove(course_id: str) -> dict:
 
 
 def preview(data: dict) -> list[dict]:
-    return [{"id": lz["id"], "title": lz["title"], "items": [{"text": i["text"], "meaning": i["meaning"]} for i in lz["items"]], "sentences": lz["sentences"]} for u in data["units"] for lz in u["lessons"]]
+    return [{"id": lz["id"], "title": lz["title"], "items": [{"id": i["id"], "text": i["text"], "meaning": i["meaning"]} for i in lz["items"]], "sentences": lz["sentences"]} for u in data["units"] for lz in u["lessons"]]
 
 
 def source_name(path: str) -> str:

@@ -23,6 +23,31 @@ def list_models(doc) -> dict:
     return {"models": [row(m) for m in MODELS], "kinds": KINDS, "folder": str(store.models_dir()), "free": store.free_space()}
 
 
+@command(
+    "models.download",
+    "Download Model",
+    "Download a model from the address the catalogue pins, check every file against its SHA-256, and install it. Its licence must be accepted first.",
+    params=(
+        Param("id", "string", "The model's id, as models.list gives it.", True, 60),
+        Param("acceptLicence", "boolean", "True to accept the model's licence, which models.list names with its address.", False),
+    ),
+    undoable=False,
+)
+def download_model(doc, id: str, acceptLicence: bool = False) -> dict:
+    m = _model(id)
+    if store.installed(m):
+        return {"model": row(m), "said": f"{m.title} is already installed."}
+    if acceptLicence:
+        store.accept(m)
+    if not store.is_accepted(m):
+        raise CommandError(f"{m.title} is under the {m.licence} licence ({m.licence_url}). Accept it to download: run models.download with acceptLicence true.")
+    try:
+        job = download.start(m)
+    except OSError as err:
+        raise CommandError(str(err)) from None
+    return {"model": row(m), "job": job.entry(), "said": f"Downloading {m.title} ({m.size // 1_000_000} MB) from {m.pin['repo']}."}
+
+
 @command("languages.list", "List Languages", "List the languages FormLingo offers, and the first courses.", read_only=True)
 def list_languages(doc) -> dict:
     return {"languages": entries(), "courses": COURSES}

@@ -46,15 +46,20 @@ def _clean(meaning: str, word: str) -> str:
     return m
 
 
-def _pick_sentences(text: str, unspaced: bool) -> list[str]:
+def _pick_sentences(text: str, unspaced: bool, loose: bool = False) -> list[str]:
     out: list[str] = []
     seen: set[str] = set()
+    low, high = (4, 40) if unspaced else (3, 16)
+    if loose:
+        high *= 2
+    measure = len if unspaced else (lambda x: len(x.split()))
     for line in text.split("\n"):
+        pieces = []
         for s in segment.sentences(line):
             s = " ".join(s.split())
-            size = len(s) if unspaced else len(s.split())
-            low, high = (4, 40) if unspaced else (3, 16)
-            if low <= size <= high and len(s) <= 200 and s.lower() not in seen:
+            pieces.extend([s] if measure(s) <= high else [c.strip() for c in re.split(r"(?<=[,;:，、；])\s*", s)])
+        for s in pieces:
+            if low <= measure(s) <= high and len(s) <= 200 and s.lower() not in seen:
                 seen.add(s.lower())
                 out.append(s)
             if len(out) >= MAX_SENTENCES:
@@ -117,9 +122,9 @@ def build(text: str, lang: str, native: str, title: str, origin: str) -> dict:
     if lang == native:
         raise MakeError("That text is in your own language. Make lessons from text in the language you are learning, or change your language in Preferences.")
     unspaced = lang in UNSPACED
-    chosen = _pick_sentences(text, unspaced)
+    chosen = _pick_sentences(text, unspaced) or _pick_sentences(text, unspaced, loose=True)
     if not chosen:
-        raise MakeError("There are no whole sentences of a useful length in that text (three to sixteen words).")
+        raise MakeError("There are no whole sentences of a useful length in that text (three to thirty-two words).")
     try:
         meanings = _gloss(chosen, lang, native)
         words = [] if unspaced else _pick_words(chosen, lang, PER_LESSON * MAX_LESSONS)
@@ -161,7 +166,7 @@ def build(text: str, lang: str, native: str, title: str, origin: str) -> dict:
         })
     data = {
         "format": courses.FORMAT, "version": 1, "id": cid, "language": lang, "from": native, "title": title[:80],
-        "summary": f"Made from {origin}: {len(items)} words and {len(sentences)} sentences.",
+        "summary": f"Made from {origin}: {len(items)} words and {len(sentences)} {'sentence' if len(sentences) == 1 else 'sentences'}.",
         "made": {"from": origin, "at": int(time.time())},
         "units": [{"id": f"{cid}-u", "title": title[:80], "goal": "Learn the words of your own text.", "lessons": lessons}],
     }

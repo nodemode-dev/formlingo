@@ -37,6 +37,7 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
   let index = 0;
   let checked: Checked | null = null;
   let right = 0;
+  let combo = 0;
   let started = 0;
   let current: (() => string) | null = null;
   let ready: (() => boolean) = () => false;
@@ -227,7 +228,7 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
     setStyleVar(bar, '--fl-progress', '100%');
     const box = el(`<div class="fl-play-done"><span class="fl-play-done-icon">${icon('streak', 32)}</span><h2></h2><p class="fl-play-done-score"></p><div class="fl-play-done-stats"><span class="fl-stat-pill" data-k="xp"></span><span class="fl-stat-pill" data-k="goal"></span><span class="fl-stat-pill" data-k="streak"></span></div><ul class="fl-play-events"></ul></div>`);
     setText(q(box, 'h2'), f.perfect ? 'Perfect!' : f.right / f.total >= 0.8 ? 'Well done!' : 'Lesson complete');
-    setText(q(box, '.fl-play-done-score'), `${f.right} of ${f.total} right`);
+    setText(q(box, '.fl-play-done-score'), `${f.right} of ${f.total} right${f.combo >= 5 ? ` · best run ${f.combo} in a row, +${Math.floor(f.combo / 5) * 2} bonus XP` : ''}`);
     setText(q(box, '[data-k="xp"]'), `+${f.xp} XP`);
     setText(q(box, '[data-k="goal"]'), `${f.today} / ${f.goal} XP today`);
     setText(q(box, '[data-k="streak"]'), `${f.streak} day streak`);
@@ -254,8 +255,10 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
       return;
     }
     if (checked.correct) right += 1;
+    combo = checked.correct ? combo + 1 : 0;
     const tone = checked.correct ? (checked.almost ? 'almost' : 'right') : 'wrong';
-    const title = skipped ? 'Skipped' : checked.correct ? (checked.almost ? 'Almost!' : ['Nice!', 'Correct!', 'Great!', 'Yes!'][index % 4]) : 'Not quite';
+    const cheer = combo >= 3 ? `${combo} in a row!` : ['Nice!', 'Correct!', 'Great!', 'Yes!'][index % 4];
+    const title = skipped ? 'Skipped' : checked.correct ? (checked.almost ? 'Almost!' : cheer) : 'Not quite';
     const note = checked.correct ? checked.note : `${checked.note ? checked.note + ' ' : ''}Answer: ${checked.expected}`;
     setFoot(tone, title, note, 'Continue');
     setText(q(node, '.fl-play-xp'), `${right} right`);
@@ -288,6 +291,7 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
       session = s;
       index = 0;
       right = 0;
+      combo = 0;
       setText(q(node, '.fl-play-label'), label);
       setText(q(node, '.fl-play-xp'), '');
       void loadLanguages().catch(() => undefined).then(() => { if (session === s) render(s.exercises[0]); });

@@ -22,7 +22,7 @@ export interface Exercise {
 
 export interface Session { session: string; exercises: Exercise[]; language?: string; from?: string; course?: string; lesson?: { id: string; title: string }; said?: string; due?: number }
 export interface Checked { correct: boolean; almost: boolean; note: string; expected: string; score?: number; missed?: string[] }
-export interface Finished { right: number; total: number; perfect: boolean; xp: number; today: number; goal: number; reached: boolean; streak: number; events: string[] }
+export interface Finished { right: number; total: number; perfect: boolean; xp: number; combo: number; today: number; goal: number; reached: boolean; streak: number; events: string[] }
 export interface Progress { goal: number; today: number; xp: number; streak: number; best: number; freezes: number; pausedUntil: string; goalToday: boolean; week: Array<{ day: string; xp: number }>; active: string; due: number; words: number; mistakes: number }
 
 async function run<T>(name: string, params: Record<string, unknown> = {}): Promise<T> {

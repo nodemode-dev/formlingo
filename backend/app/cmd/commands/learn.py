@@ -164,6 +164,10 @@ def _finish(doc, s: dict) -> dict:
     exs, res = s["exercises"], s["results"]
     right = sum(1 for i in range(len(exs)) if res.get(i, {}).get("correct"))
     perfect = right == len(exs)
+    combo = run = 0
+    for i in range(len(exs)):
+        run = run + 1 if res.get(i, {}).get("correct") else 0
+        combo = max(combo, run)
     order = ["again", "hard", "good", "easy"]
     worst: dict[str, str] = {}
     fresh: set[str] = set()
@@ -181,7 +185,7 @@ def _finish(doc, s: dict) -> dict:
         if item in fresh and rating == "easy":
             rating = "good"
         review.rate(doc, item, rating)
-    return {"right": right, "total": len(exs), "perfect": perfect}
+    return {"right": right, "total": len(exs), "perfect": perfect, "combo": combo}
 
 
 @command(
@@ -197,7 +201,7 @@ def finish(doc, session: str) -> dict:
         c, les = courses.find_lesson(s["lesson"])
         review.add(doc, [(i.id, c.id, i.text, i.meaning) for i in les.items])
     score = _finish(doc, s)
-    xp = (XP_PER_LESSON if s["kind"] == "lesson" else max(2, score["right"])) + score["right"] // 2 + (XP_PERFECT if score["perfect"] else 0)
+    xp = (XP_PER_LESSON if s["kind"] == "lesson" else max(2, score["right"])) + score["right"] // 2 + (XP_PERFECT if score["perfect"] else 0) + (score["combo"] // 5) * 2
     state: dict = {}
 
     def change(p: dict) -> None:

@@ -8,9 +8,9 @@ import type { Panel } from './panel-dock';
 import { toast } from './toast';
 import { registerPanel } from './workspaces';
 
-const KIND_ORDER = ['translate', 'speech', 'voice', 'meaning', 'tutor'];
-const KIND_ICON: Record<string, string> = { translate: 'translate', speech: 'captions', voice: 'talk', meaning: 'words', tutor: 'conversation' };
-const FILTERS: Array<[string, string]> = [['all', 'All'], ['translate', 'Translate'], ['speech', 'Speech'], ['voice', 'Voice'], ['meaning', 'Meaning']];
+const KIND_ORDER = ['translate', 'speech', 'voice', 'meaning', 'tutor', 'vision'];
+const KIND_ICON: Record<string, string> = { translate: 'translate', speech: 'captions', voice: 'talk', meaning: 'words', tutor: 'conversation', vision: 'camera' };
+const FILTERS: Array<[string, string]> = [['all', 'All'], ['translate', 'Translate'], ['speech', 'Speech'], ['voice', 'Voice'], ['meaning', 'Meaning'], ['tutor', 'Tutor'], ['vision', 'Images']];
 
 function busy(r: ModelRow): boolean {
   return !!r.job && (r.job.state === 'queued' || r.job.state === 'downloading');

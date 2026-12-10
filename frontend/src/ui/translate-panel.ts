@@ -1,3 +1,4 @@
+import { api as apiCall } from '../io/api';
 import { live } from '../io/live';
 import { models } from '../io/models';
 import { languageName, loadLanguages, translator, type FileJob, type Translation } from '../io/translate';
@@ -321,6 +322,23 @@ addOpener((paths) => {
   if (!DOCS.includes(ext)) return false;
   showWorkspace('Translate');
   api?.file(p);
+  return true;
+});
+
+const AUDIO = ['wav', 'mp3', 'm4a', 'ogg', 'opus', 'flac', 'webm'];
+
+addOpener((paths) => {
+  const p = paths[0];
+  const ext = (p.split('.').pop() || '').toLowerCase();
+  if (!AUDIO.includes(ext)) return false;
+  showWorkspace('Translate');
+  const name = p.split(/[\\/]/).pop() ?? p;
+  toast(`Listening to ${name}...`);
+  void apiCall.run('speech.transcribe', { path: p }).then((r) => {
+    const heard = (r as { result: { text: string; language: string } }).result;
+    if (!heard.text) { toast(`Nothing was heard in ${name}.`, 'error'); return; }
+    api?.load(heard.text, heard.language, readLangs().to);
+  }, (err) => toast(err instanceof Error ? err.message : String(err), 'error'));
   return true;
 });
 

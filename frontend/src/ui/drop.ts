@@ -22,8 +22,8 @@ export function openPaths(paths: string[]): void {
   for (const fn of openers) if (fn(paths)) return;
   const e = ext(paths[0]);
   const name = base(paths[0]);
-  if (TEXT.includes(e)) toast(`${name} will open in Translate, and can become a lesson, from FormLingo 0.4.0.`);
-  else if (AUDIO.includes(e)) toast(`${name} will be transcribed in Conversation from FormLingo 0.5.0.`);
+  if (TEXT.includes(e)) toast(`${name}: subtitles, web pages and JSON open as lessons from FormLingo 0.9.0. Translate takes .txt, .md, .docx and .pdf today.`);
+  else if (AUDIO.includes(e)) toast(`FormLingo hears .wav, .mp3, .m4a, .ogg, .opus, .flac and .webm; ${name} is not one of them.`, 'error');
   else if (IMAGE.includes(e)) toast(`${name} will be read and translated in place from FormLingo 0.8.0.`);
   else toast(`FormLingo does not open .${e || 'unnamed'} files. It opens text, documents, subtitles, audio and images.`, 'error');
 }

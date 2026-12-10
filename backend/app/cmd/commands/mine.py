@@ -1,4 +1,6 @@
 import json
+import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 from app.cmd.registry import CommandError, Param, command
@@ -8,7 +10,11 @@ from app.learn.course import CourseError
 DOCS = {".txt": "text", ".md": "text", ".docx": "word", ".pdf": "pdf"}
 AUDIO = {".wav", ".mp3", ".m4a", ".flac", ".ogg", ".opus", ".webm", ".aac"}
 IMAGES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
+SUBS = {".srt", ".vtt"}
+PAGES = {".html", ".htm"}
+PACKS = {".json", ".flpack"}
 MAX_JSON = 400000
+MAX_FILE = 50 * 1024 * 1024
 
 
 def _native(doc) -> str:
@@ -53,8 +59,58 @@ def make_lesson(doc, text: str, title: str = "", language: str = "", save: bool 
     return make_from(doc, text, "your text", title, language, save)
 
 
+def _subtitles(raw: str) -> str:
+    out: list[str] = []
+    for line in raw.splitlines():
+        s = line.strip()
+        if not s or s.isdigit() or "-->" in s or s.upper().startswith(("WEBVTT", "NOTE", "STYLE", "REGION")):
+            continue
+        s = re.sub(r"<[^>]+>|\{[^}]*\}", "", s).strip()
+        if s and (not out or out[-1] != s):
+            out.append(s)
+    return "\n".join(out)
+
+
+class _Page(HTMLParser):
+    SKIP = {"head", "script", "style", "noscript", "nav", "header", "footer", "aside", "svg"}
+    BLOCK = {"p", "div", "li", "h1", "h2", "h3", "h4", "h5", "h6", "br", "tr", "section", "article", "blockquote"}
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.parts: list[str] = []
+        self.skip = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.SKIP:
+            self.skip += 1
+        elif tag in self.BLOCK:
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag):
+        if tag in self.SKIP and self.skip:
+            self.skip -= 1
+        elif tag in self.BLOCK:
+            self.parts.append("\n")
+
+    def handle_data(self, data):
+        if not self.skip:
+            self.parts.append(data)
+
+
+def _page(raw: str) -> str:
+    p = _Page()
+    p.feed(raw)
+    return "\n".join(" ".join(line.split()) for line in "".join(p.parts).splitlines() if line.strip())
+
+
 def text_of(path: Path, language: str = "") -> tuple[str, str]:
     ext = path.suffix.lower()
+    if path.stat().st_size > MAX_FILE:
+        raise CommandError(f"{path.name} is larger than 50 MB.")
+    if ext in SUBS:
+        return _subtitles(path.read_text(encoding="utf-8", errors="replace")), language
+    if ext in PAGES:
+        return _page(path.read_text(encoding="utf-8", errors="replace")), language
     if ext in DOCS:
         from app.translate.documents import _text_of
         return "\n".join(_text_of(path, DOCS[ext])), language
@@ -72,13 +128,13 @@ def text_of(path: Path, language: str = "") -> tuple[str, str]:
         except ImageError as err:
             raise CommandError(str(err)) from None
         return seen["text"], language or seen["language"]
-    raise CommandError(f"FormLingo makes lessons from .txt, .md, .docx, .pdf, recordings and images; {path.name} is none of those.")
+    raise CommandError(f"FormLingo makes lessons from .txt, .md, .docx, .pdf, subtitles (.srt, .vtt), web pages (.html), recordings and images; {path.name} is none of those.")
 
 
 @command(
     "lesson.make_file",
     "Make a Lesson from a File",
-    "Make a lesson pack from a document (.txt, .md, .docx, .pdf), a recording (.wav, .mp3, .m4a, .flac, .ogg, .webm), which is written down first, or an image, which is read first. Saved as one of your courses unless save is false.",
+    "Make a lesson pack from a document (.txt, .md, .docx, .pdf), subtitles (.srt, .vtt), a saved web page (.html), a recording (.wav, .mp3, .m4a, .flac, .ogg, .webm), which is written down first, or an image, which is read first. Saved as one of your courses unless save is false.",
     params=(
         Param("path", "string", "The file's full path.", True, 2000),
         Param("title", "string", "A title; the file's name by default.", False, 80),
@@ -113,6 +169,24 @@ def import_course(doc, course: str) -> dict:
         return {"course": maker.save(data)}
     except maker.MakeError as err:
         raise CommandError(str(err)) from None
+
+
+@command(
+    "course.import_file",
+    "Add a Course from a File",
+    "Add a course or lesson pack from a .json or .flpack file in the formlingo-course format. It is checked first and copied into your courses.",
+    params=(Param("path", "string", "The file's full path.", True, 2000),),
+    undoable=False,
+)
+def import_course_file(doc, path: str) -> dict:
+    p = Path(path).expanduser()
+    if not p.is_absolute() or not p.is_file():
+        raise CommandError(f"There is no file at {path}; give its full path.")
+    if p.suffix.lower() not in PACKS:
+        raise CommandError(f"Courses come as .json or .flpack files; {p.name} is not one.")
+    if p.stat().st_size > MAX_JSON:
+        raise CommandError(f"{p.name} is larger than a course can be (400 KB).")
+    return import_course(doc, p.read_text(encoding="utf-8", errors="replace"))
 
 
 def _built_in() -> set[str]:

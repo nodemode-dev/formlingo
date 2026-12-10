@@ -21,6 +21,7 @@ FormLingo keeps one document of collections (phrasebook, history, decks, words, 
 | Translating text, words and documents, detecting a language, reading or clearing History | `sub-skills/translate-and-history/SUB-SKILL.md` |
 | Writing down recordings, spoken turns, the speech model, voices and Kokoro | `sub-skills/speech/SUB-SKILL.md` |
 | Courses, lessons, review, progress, goals and streaks, writing a course | `sub-skills/learning/SUB-SKILL.md` |
+| The Talk tutor, scenes, explanations, Ollama, and pronunciation checks | `sub-skills/talk/SUB-SKILL.md` |
 | Working from a tab of the agent dock, beside a person in the open window | `sub-skills/agent-dock/SUB-SKILL.md` |
 
 ## Core loop

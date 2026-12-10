@@ -2,6 +2,23 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.8.0
+
+Images: read a menu, a sign or a screenshot, and translate it line by line.
+
+For the person using it:
+
+- Translate, Image: choose a picture, paste a screenshot or drop a photo, and FormLingo reads its text on this computer, line by line as it goes, then shows each line's translation beside it. Listen to any line, save one or all of them to the phrasebook, or copy them. A translated image is kept in History, marked Image.
+- Models offers the Gemma 4 E2B image reader (about 0.5 GB, Apache-2.0), which works with the tutor's Gemma model; without it, FormLingo reads images through Ollama when it is running.
+- Dropping a picture anywhere in the window opens it in Image; Translate, Read an Image... does the same from the menu and the command palette.
+
+For developers:
+
+- New command `image.read {path, to?, from?}`, `POST /api/image/read` for bytes and `GET /api/image/file` for showing a chosen picture; each read line streams as an `image` live event.
+- `backend/app/vision/read.py` reads with the local Gemma plus its projector (`Gemma4ChatHandler`) or Ollama, and translates with the usual translator. `docs/images.md` has measured speed and honest limits.
+- `./formlingo cli read IMAGE [TO]`. The driving skill has an images sub-skill.
+- MCP tool descriptions no longer claim an undo step for commands that keep a record instead.
+
 ## 0.7.0
 
 Talk: a tutor on your own computer, and feedback on how you sound.

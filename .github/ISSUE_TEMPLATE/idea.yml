@@ -1,0 +1,20 @@
+name: An idea or a missing language
+description: Suggest a feature, a course, a language or a model.
+labels: [idea]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you would like
+      description: What you are trying to do, and what would help.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters to you
+  - type: textarea
+    id: licence
+    attributes:
+      label: For a model, course or data source
+      description: Its name, where it is, and its licence. FormLingo can only use permissively licensed work, and never anything non-commercial or GPL inside the app.

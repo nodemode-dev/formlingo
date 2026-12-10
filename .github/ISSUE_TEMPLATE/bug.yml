@@ -1,0 +1,47 @@
+name: Something does not work
+description: Report a bug in FormLingo.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you. For a security problem, do not open an issue: use Security, Report a vulnerability (see SECURITY.md)."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it again
+      placeholder: "1. Open Translate\n2. Drop a .docx\n3. ..."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: FormLingo version
+      description: Shown at the right of the status bar, or `./formlingo --version`.
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How you run it
+      options: [Desktop app, From source, Only the command line or MCP]
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Computer
+      placeholder: macOS 15 on Apple silicon, Windows 11, Ubuntu 24.04 ...
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of ./formlingo doctor (from source)
+      render: text

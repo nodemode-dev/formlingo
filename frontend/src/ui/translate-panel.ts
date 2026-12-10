@@ -2,6 +2,7 @@ import { api as apiCall } from '../io/api';
 import { live } from '../io/live';
 import { models } from '../io/models';
 import { languageName, loadLanguages, translator, type FileJob, type Translation } from '../io/translate';
+import { tutor } from '../io/tutor';
 import { Recorder, speak, speech } from '../io/voice';
 import { commands } from './commands';
 import { el, escapeHtml, patchList, q, setAttr, setDisabled, setHidden, setHtml, setStyleVar, setText, stored, store } from './dom';
@@ -128,7 +129,7 @@ function makeTranslate(): Panel {
       <div class="fl-tr-pane is-out">
         <div class="fl-tr-out" aria-live="polite" data-empty="The translation appears here. Click a word for its meanings; click a sentence for other wordings."></div>
         <div class="fl-tr-alts" aria-live="polite"></div>
-        <div class="fl-tr-foot"><button class="cv-icon-btn fl-tr-listen-out" type="button" title="Listen to the translation" aria-label="Listen to the translation">${icon('listen', 16)}</button><span class="fl-tr-status" data-tone="info"></span><button class="cv-btn cv-btn-ghost fl-tr-models" type="button" hidden>Open Models</button><button class="cv-btn cv-btn-ghost fl-tr-copy" type="button">Copy</button><button class="cv-btn fl-tr-save" type="button">Save to Phrasebook</button></div>
+        <div class="fl-tr-foot"><button class="cv-icon-btn fl-tr-listen-out" type="button" title="Listen to the translation" aria-label="Listen to the translation">${icon('listen', 16)}</button><span class="fl-tr-status" data-tone="info"></span><button class="cv-btn cv-btn-ghost fl-tr-models" type="button" hidden>Open Models</button><button class="cv-btn cv-btn-ghost fl-tr-explain" type="button" title="Ask the tutor to explain the sentence you clicked">Explain</button><button class="cv-btn cv-btn-ghost fl-tr-copy" type="button">Copy</button><button class="cv-btn fl-tr-save" type="button">Save to Phrasebook</button></div>
       </div>
     </div>
   </div>`);
@@ -235,9 +236,17 @@ function makeTranslate(): Panel {
     if (!s || !last) return;
     const i = Number((s.dataset.key ?? 's0').slice(1));
     const sent = last.sentences[i];
+    picked = sent?.target ?? '';
     setText(alts, sent?.alternatives.length ? `Also: ${sent.alternatives.join('  ·  ')}` : 'No other wording for this sentence.');
   });
 
+  let picked = '';
+  q(node, '.fl-tr-explain').addEventListener('click', () => {
+    const text = picked || last?.sentences[0]?.target || '';
+    if (!text || !last) return;
+    setText(alts, 'Asking the tutor to explain...');
+    void tutor.explain(text, last.to).then((r) => setText(alts, r.explanation), (err) => setText(alts, err instanceof Error ? err.message : String(err)));
+  });
   const mic = q<HTMLButtonElement>(node, '.fl-tr-mic');
   const recorder = new Recorder();
   recorder.onLevel = (lv) => setStyleVar(mic, '--fl-level', lv.toFixed(2));

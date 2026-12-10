@@ -1,4 +1,8 @@
+import { api } from '../io/api';
+import { models } from '../io/models';
 import { languageName, loadLanguages } from '../io/translate';
+import { docStore } from './doc-store';
+import { noticeError } from './notice';
 import { onVoices, Recorder, setVoicePrefs, speak, speech, voicePrefs, voicesFor } from '../io/voice';
 import { el, patchList, q, setStyleVar, setText, setValue } from './dom';
 import { addPrefSection } from './prefs';
@@ -17,6 +21,24 @@ addPrefSection({
     const rate = el<HTMLLabelElement>('<label class="fx-prefs-row"><span class="fx-prefs-label">Speaking speed</span><span class="fx-prefs-ctl"><input type="range" min="0.5" max="1.5" step="0.05" aria-label="Speaking speed"><span class="fl-pref-rate"></span></span></label>');
     const rateInput = q<HTMLInputElement>(rate, 'input');
     q(voices, '.fx-prefs-rows').append(list, rate, el('<p class="fx-note fx-prefs-note">FormLingo speaks with your computer\'s own voices. A language with no voice here can be added in your system\'s speech or accessibility settings. Kokoro voices need a phonemizer FormLingo cannot ship yet, so they are not used.</p>'));
+    const hearing = group('Hearing');
+    const modelRow = el<HTMLLabelElement>('<label class="fx-prefs-row"><span class="fx-prefs-label">Speech model</span><span class="fx-prefs-ctl"><select class="fx-select" data-automation-id="preferences.speech"></select></span></label>');
+    const modelSel = q<HTMLSelectElement>(modelRow, 'select');
+    q(hearing, '.fx-prefs-rows').append(modelRow, el('<p class="fx-note fx-prefs-note">Whisper small hears accents and quiet speech better; Whisper base answers about twice as fast. Download either from Models.</p>'));
+    modelSel.addEventListener('change', () => { void api.run('settings.set', { key: 'speech', value: modelSel.value }).catch(noticeError); });
+    const paintModels = (): void => {
+      const speechModels = models.rows.filter((m) => m.kind === 'speech');
+      patchList(modelSel, [{ id: 'auto', title: 'Smallest installed', installed: true }, ...speechModels], {
+        key: (m) => m.id,
+        create: (m) => new Option('', m.id) as unknown as HTMLElement,
+        update: (n, m) => { setText(n, m.installed ? m.title : `${m.title} (not installed)`); (n as HTMLOptionElement).disabled = !m.installed; },
+      });
+      const v = docStore.doc.data.settings.speech;
+      setValue(modelSel, typeof v === 'string' ? v : 'auto');
+    };
+    models.onList(paintModels);
+    docStore.onChange(({ changed }) => { if (changed.has('settings')) paintModels(); });
+    body.append(hearing);
     const mic = group('Microphone');
     const test = el(`<div class="fx-prefs-row"><span class="fx-prefs-label">Test</span><span class="fx-prefs-ctl"><span class="fl-pref-meter"><span></span></span><button class="cv-btn fl-pref-test" type="button">Record 3 seconds</button></span></div>`);
     const heard = el('<p class="fx-note fx-prefs-note fl-pref-heard">Press Record and say a sentence; FormLingo writes down what it heard.</p>');

@@ -80,7 +80,6 @@ const PLANNED: Planned[] = [
   { id: 'talk', title: 'Talk', icon: 'talk', what: 'Talk with the local tutor by voice or by text. It answers in your new language and corrects you gently.', when: 'FormLingo 0.7.0', needs: 'The tutor model and a speech model, from Models.' },
   { id: 'decks', title: 'Decks', icon: 'layers', what: 'Your words in decks: from lessons, from your phrasebook, or made from your own files.', when: 'FormLingo 0.6.0' },
   { id: 'words', title: 'Words', icon: 'words', what: 'Every word you have met, with its meaning, an example and when it comes back.', when: 'FormLingo 0.6.0' },
-  { id: 'models', title: 'Models', icon: 'models', what: 'Download, check and remove the open models that run on this computer: translation, speech to text, text to speech and the tutor.', when: 'FormLingo 0.3.0' },
 ];
 
 export function plannedPanel(p: Planned): Panel {

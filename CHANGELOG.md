@@ -2,6 +2,23 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.10.0
+
+Quests: three a day from what you are learning, and formai.quest, the open translation commons you can choose to help.
+
+For the person using it:
+
+- Today's quests: three small goals each day, such as earn your goal plus 10 XP, finish two lessons, say five sentences aloud or learn eight new words. Shown in Progress and on Home. Each finished quest gives 5 XP, and a running count is kept.
+- Learn, Quests (formai.quest): read in plain words what it is and what would be sent, then join, with a name for credit if you want one. Rounds of up to eight real sentences people asked to have translated, at your level: rate a draft, choose the better of two, or correct it. Answers earn 1 XP each and go to formai.quest when the round ends. Report anything that should not be there. Leave at any time.
+- Preferences, Network, Home and About say exactly what Quests sends and fetches, and that nothing is sent unless you join.
+
+For developers:
+
+- Daily quests: `backend/app/learn/daily.py`, `quests.today`, a `daily` live event; `./formlingo cli quests`.
+- formai.quest client: `backend/app/quests/` (consent and outbox state outside undo, the relay reader, the sender, a pure-Python Ed25519 verifier) and `quest.status`, `join`, `leave`, `refresh`, `start`, `answer`, `send` and `report`. `FORMLINGO_RELAY`, `FORMLINGO_RELAY_KEY` and `FORMLINGO_QUEST_SERVER` point it at a test relay and server.
+- The formai.quest server (separate repository, 0.1.0) and the formlingo-relay design (its `docs/RELAY.md`) were built alongside, and the client was run end to end against them.
+- The driving skill has a quests sub-skill (consent first; the learner answers, not the agent). `docs/quests.md`.
+
 ## 0.9.0
 
 Your own lessons: from a text, a document, subtitles, a web page, a recording, a photo or a conversation.

@@ -9,6 +9,7 @@ import './ui/conversation-panel';
 import './ui/learn-panels';
 import './ui/words-panels';
 import './ui/talk-panels';
+import './ui/image-panel';
 import './ui/prefs';
 import './ui/language-prefs';
 import './ui/speech-prefs';

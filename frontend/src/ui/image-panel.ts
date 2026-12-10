@@ -6,6 +6,7 @@ import { commands } from './commands';
 import { el, patchList, q, setAttr, setHidden, setText, stored, store } from './dom';
 import { addOpener } from './drop';
 import { pickFiles } from './file-dialog';
+import { makeLessonFrom } from './make-panel';
 import { icon } from './icons';
 import { setting } from './language-prefs';
 import type { Panel } from './panel-dock';
@@ -23,7 +24,7 @@ let api2: { path(p: string): void; blob(b: Blob): void } | null = null;
 
 function makeImage(): Panel {
   const node = el(`<div class="fl-img" data-automation-id="image">
-    <div class="fl-tr-bar"><button class="cv-btn fl-img-open" type="button">${icon('open', 14)}<span>Choose Image...</span></button><span class="fl-img-hint">or paste a screenshot, or drop a photo</span><span class="fl-tr-spacer"></span><button class="cv-btn cv-btn-ghost fl-img-copy" type="button" disabled>Copy</button><button class="cv-btn cv-btn-ghost fl-img-all" type="button" disabled>Save All</button><span class="fl-img-to-label">Translate into</span><select class="fx-select fl-img-to" aria-label="Translate into"></select></div>
+    <div class="fl-tr-bar"><button class="cv-btn fl-img-open" type="button">${icon('open', 14)}<span>Choose Image...</span></button><span class="fl-img-hint">or paste a screenshot, or drop a photo</span><span class="fl-tr-spacer"></span><button class="cv-btn cv-btn-ghost fl-img-copy" type="button" disabled>Copy</button><button class="cv-btn cv-btn-ghost fl-img-all" type="button" disabled>Save All</button><button class="cv-btn cv-btn-ghost fl-img-lesson" type="button" disabled>Make a Lesson</button><span class="fl-img-to-label">Translate into</span><select class="fx-select fl-img-to" aria-label="Translate into"></select></div>
     <div class="fl-img-body">
       <div class="fl-img-view"><img class="fl-img-pic" alt="" hidden><div class="fl-img-drop">${icon('camera', 32)}<p>Menus, signs, pages and screenshots. FormLingo reads the text on this computer and translates each line.</p></div></div>
       <div class="fl-img-lines"><div class="fl-img-rows" role="list"></div></div>
@@ -37,6 +38,8 @@ function makeImage(): Panel {
   const status = q(node, '.fl-img-status');
   const copyBtn = q<HTMLButtonElement>(node, '.fl-img-copy');
   const allBtn = q<HTMLButtonElement>(node, '.fl-img-all');
+  const lessonBtn = q<HTMLButtonElement>(node, '.fl-img-lesson');
+  lessonBtn.addEventListener('click', () => makeLessonFrom(last.map((l) => l.text).join('\n'), last[0]?.text.slice(0, 40) ?? ''));
   let url = '';
   let lang = '';
   let last: Line[] = [];
@@ -69,6 +72,7 @@ function makeImage(): Panel {
     lang = r.language;
     last = r.lines;
     copyBtn.disabled = !r.lines.length;
+    lessonBtn.disabled = r.lines.length < 2;
     allBtn.disabled = !r.lines.some((l) => l.translation && l.translation !== l.text);
     paint(r.lines);
     setText(status, r.lines.length ? `${languageName(r.language)} · ${r.lines.length} lines · read in ${(r.readMs / 1000).toFixed(1)} s${r.note ? ` · ${r.note}` : ''}` : 'No text was found in this image.');
@@ -93,7 +97,7 @@ function makeImage(): Panel {
     });
   }
   const fail = (err: unknown): void => { busy = false; setText(status, err instanceof Error ? err.message : String(err)); setAttr(status, 'data-tone', 'error'); };
-  const reading = (): void => { setText(status, 'Reading the image... The first one takes longer while the model loads.'); setAttr(status, 'data-tone', 'info'); rows.replaceChildren(); last = []; partial = []; busy = true; copyBtn.disabled = true; allBtn.disabled = true; };
+  const reading = (): void => { setText(status, 'Reading the image... The first one takes longer while the model loads.'); setAttr(status, 'data-tone', 'info'); rows.replaceChildren(); last = []; partial = []; busy = true; copyBtn.disabled = true; allBtn.disabled = true; lessonBtn.disabled = true; };
 
   const readBlob = async (b: Blob): Promise<void> => {
     if (url) URL.revokeObjectURL(url);

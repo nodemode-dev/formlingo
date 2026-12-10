@@ -114,8 +114,6 @@ export interface Planned {
 }
 
 const PLANNED: Planned[] = [
-  { id: 'scenes', title: 'Scenes', icon: 'slides', what: 'Role plays to choose from: order a coffee, check in, ask the way, or one you describe.', when: 'FormLingo 0.7.0' },
-  { id: 'talk', title: 'Talk', icon: 'talk', what: 'Talk with the local tutor by voice or by text. It answers in your new language and corrects you gently.', when: 'FormLingo 0.7.0', needs: 'The tutor model and a speech model, from Models.' },
 ];
 
 export function plannedPanel(p: Planned): Panel {

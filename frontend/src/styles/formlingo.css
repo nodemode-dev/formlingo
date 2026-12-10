@@ -273,6 +273,11 @@
 .fl-ex-pair.is-made { opacity: 0.35; cursor: default; }
 .fl-ex-listen { display: grid; place-items: center; width: 72px; height: 72px; border: 0; border-radius: var(--radius-lg); background: var(--accent-color); color: var(--fl-on-accent); cursor: pointer; }
 .fl-ex-speak { display: flex; align-items: center; gap: var(--space-4); }
+.fl-say-word { display: inline-block; margin-right: var(--space-2); padding: 0 var(--space-1); border-radius: var(--radius-sm); font-size: var(--fs-16); }
+.fl-say-word[data-status="clear"] { color: var(--ok); }
+.fl-say-word[data-status="unclear"] { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.fl-say-word[data-status="different"], .fl-say-word[data-status="missed"] { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger-text); text-decoration: underline dotted; }
+.fl-say-tip { display: block; margin-top: var(--space-2); color: var(--text-secondary); font-size: var(--fs-13); }
 .fl-ex-heard { min-height: 22px; margin: 0; color: var(--text-secondary); font-size: var(--fs-14); }
 .fl-path { display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: 100%; }
 .fl-path-courses { display: flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-3); border-bottom: var(--line-w) solid var(--line-0); }
@@ -330,6 +335,39 @@
 .fl-deck-title { color: var(--text-primary); font-size: var(--fs-13); }
 .fl-deck-count { grid-row: 2; color: var(--text-muted); font-size: var(--fs-12); }
 .fl-deck-review { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
+.fl-talk { display: grid; grid-template-rows: 48px minmax(0, 1fr) auto 28px; height: 100%; background: var(--bg-primary); }
+.fl-talk-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: 0 var(--space-5); border-bottom: var(--line-w) solid var(--line-0); color: var(--text-secondary); font-size: var(--fs-13); }
+.fl-talk-by { color: var(--text-muted); font-size: var(--fs-11); }
+.fl-talk-log { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); overflow-y: auto; scrollbar-gutter: stable; }
+.fl-talk-empty { display: grid; justify-items: center; gap: var(--space-2); margin: auto; max-width: 420px; color: var(--text-muted); font-size: var(--fs-14); text-align: center; }
+.fl-msg { display: grid; gap: var(--space-1); max-width: 72%; padding: var(--space-3) var(--space-4); border-radius: var(--radius-xl); background: var(--surface-2); }
+.fl-msg[data-who="tutor"] { align-self: flex-start; border-bottom-left-radius: var(--radius-sm); }
+.fl-msg[data-who="me"] { align-self: flex-end; border-bottom-right-radius: var(--radius-sm); background: var(--accent-wash); }
+.fl-msg-text { margin: 0; color: var(--text-primary); font-size: var(--fs-16); line-height: 1.45; }
+.fl-msg-meaning { margin: 0; color: var(--text-secondary); font-size: var(--fs-13); line-height: 1.45; white-space: pre-wrap; }
+.fl-msg-fix { margin: 0; padding-top: var(--space-1); border-top: var(--line-w) dashed var(--accent-line); color: var(--accent-ink); font-size: var(--fs-13); }
+.fl-msg [hidden] { display: none; }
+.fl-msg-tools { display: flex; gap: var(--space-1); }
+.fl-msg-tools:empty { display: none; }
+.fl-msg-btn { height: 24px; padding: 0 var(--space-2); font-size: var(--fs-11); }
+.fl-talk-foot { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--space-2); padding: var(--space-3) var(--space-5) 0; }
+.fl-talk-mic { position: relative; overflow: hidden; height: 44px; border: var(--line-w) solid var(--line-2); border-radius: var(--radius-lg); background: var(--surface-raised); color: var(--text-primary); cursor: pointer; }
+.fl-talk-mic[aria-pressed="true"] { border-color: var(--accent-color); background: var(--accent-soft); color: var(--accent-ink); }
+.fl-talk-input { height: 44px; padding: 0 var(--space-4); border: var(--line-w) solid var(--line-2); border-radius: var(--radius-lg); background: var(--surface-2); color: var(--text-primary); font: inherit; font-size: var(--fs-14); outline: none; }
+.fl-talk-input:focus { border-color: var(--accent-line); }
+.fl-talk-send { height: 44px; }
+.fl-talk-status { margin: 0; padding: var(--space-1) var(--space-5); overflow: hidden; color: var(--text-muted); font-size: var(--fs-11); text-overflow: ellipsis; white-space: nowrap; }
+.fl-scenes { display: grid; align-content: start; gap: var(--space-3); height: 100%; padding: var(--space-3); overflow-y: auto; }
+.fl-scenes-lang { display: grid; gap: var(--space-1); color: var(--text-muted); font-size: var(--fs-11); text-transform: uppercase; letter-spacing: 0.06em; }
+.fl-scenes-lang .fx-select { width: 100%; height: var(--ctl); }
+.fl-scenes-list { display: grid; gap: var(--space-1); }
+.fl-scene { display: grid; gap: 2px; padding: var(--space-2) var(--space-3); border: var(--line-w) solid var(--line-1); border-radius: var(--radius); background: var(--surface-2); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fl-scene:hover { border-color: var(--accent-line); }
+.fl-scene strong { color: var(--text-primary); font-size: var(--fs-13); }
+.fl-scene span { color: var(--text-muted); font-size: var(--fs-11); line-height: 1.4; }
+.fl-scenes-custom { display: grid; gap: var(--space-2); }
+.fl-scenes-custom textarea { resize: vertical; font: inherit; font-size: var(--fs-12); }
+.fl-scenes-note { min-height: 32px; margin: 0; color: var(--text-muted); font-size: var(--fs-11); line-height: 1.4; }
 @media (max-width: 760px) { .fl-ex-choices, .fl-ex-match { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) { .fl-cv-halves { grid-template-columns: minmax(0, 1fr); } .fl-cv-half[data-side="b"] { border-left: 0; border-top: var(--line-w) solid var(--line-0); } }
 @media (max-width: 760px) { .fl-tr-panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } .fl-tr-pane.is-out { border-left: 0; border-top: var(--line-w) solid var(--line-0); } }

@@ -2,6 +2,27 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.3.0
+
+Models: FormLingo can now fetch the open models it runs on your computer.
+
+For the person using it:
+
+- Models lists every model FormLingo can use, by kind (translation, speech, voice, meaning), with its size, its licence and what languages it covers. The recommended ones are marked.
+- Download shows the model's licence and where it comes from before anything is fetched. Progress shows in the row and in the status bar wherever you are; Stop keeps what arrived and Resume carries on from there.
+- Every file is checked against a fingerprint fixed in FormLingo before it is used. Check runs that again on an installed model; Remove gives the space back.
+- Preferences has a Models section: where models live, the free space, what is installed and whether each runtime is ready.
+- Home says when offline translation is ready.
+- The phrasebook is FormLingo's first collection: agents and the command line can save, list and remove phrases now; its panel arrives with Translate in 0.4.0.
+
+For developers:
+
+- The document is a dict of collections (`formlingo.json`, format `formlingo-doc`); the template's notes example is gone.
+- New commands: `models.list`, `models.download`, `models.cancel`, `models.remove`, `models.verify`, `runtimes.list`, `languages.list`, `phrase.save`, `phrase.list`, `phrase.remove`, `phrase.clear`. Model commands are not undo steps (`undoable=False`).
+- `backend/app/models/pins.json` pins each model to a Hugging Face revision and a SHA-256 per file; downloads resume and are checked before they are moved into place.
+- `./formlingo install-models` installs the optional runtimes from `backend/requirements_models.txt`; `FORMLINGO_MODELS_DIR` moves the model folder.
+- The skill packs speak of the phrasebook and models; `mcp_smoke.py` saves a phrase and undoes it.
+
 ## 0.2.0
 
 The window now looks and works like the rest of the Form family.

@@ -44,7 +44,20 @@ export const learn = {
   words: (course = '') => run<{ words: Array<{ item: string; course: string; text: string; meaning: string; due: string; strength: number; reviews: number; lapses: number }> }>('words.list', course ? { course } : {}),
   decks: () => run<{ decks: Array<{ id: string; title: string; words: number; due: number }> }>('deck.list'),
   studyPhrasebook: () => run<{ added: number; said: string }>('deck.from_phrasebook'),
+  make: (text: string, title: string, language: string) => api.run('lesson.make', { text, title, language, save: false }, SLOW_MS).then((r) => (r as { result: Made }).result),
+  makeFile: (path: string, title: string, language: string) => api.run('lesson.make_file', { path, title, language, save: false }, SLOW_MS).then((r) => (r as { result: Made }).result),
+  addCourse: (course: unknown) => run<{ course: CourseEntry & { first: string } }>('course.import', { course: JSON.stringify(course) }),
+  removeCourse: (id: string) => run<{ removed: string; title: string }>('course.remove', { id }),
 };
+
+const SLOW_MS = 300000;
+
+export interface MadeItem { id?: string; text: string; meaning: string }
+export interface MadeLesson { id: string; title: string; items: MadeItem[]; sentences: Array<{ text: string; meaning: string }> }
+export interface Made {
+  preview: MadeLesson[]; summary: string; language: string; from: string; title: string;
+  draft: { id: string; title: string; units: Array<{ id: string; title: string; goal: string; lessons: MadeLesson[] }>; [k: string]: unknown };
+}
 
 type Listener = (s: Session, label: string) => void;
 const starters = new Set<Listener>();

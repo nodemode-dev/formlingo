@@ -22,6 +22,7 @@ function status(r: ModelRow): string {
   if (r.installed) return r.runtimeReady ? 'Installed and ready' : `Installed. ${r.runtimeNote}`;
   if (j?.state === 'failed') return j.message || 'The download failed.';
   if (j?.state === 'cancelled' || r.onDisk > 0) return `Stopped at ${megabytes(r.onDisk)}; download again to go on`;
+  if (!r.runtimeReady && r.runtimeNote && !/install-models/.test(r.runtimeNote)) return r.runtimeNote;
   return 'Not on this computer';
 }
 
@@ -209,7 +210,7 @@ function makeModels(): Panel {
     patchList(runtimes, missing, {
       key: (r) => r.id,
       create: () => el(`<p class="fl-models-runtime">${icon('warning', 14)}<span class="fl-models-runtime-text"></span></p>`),
-      update: (n, r) => setText(q(n, '.fl-models-runtime-text'), `${r.title} needs ${r.missing.join(', ')}. Run ./formlingo install-models, then restart FormLingo.`),
+      update: (n, r) => setText(q(n, '.fl-models-runtime-text'), r.missing.some((m) => m.includes(' ')) ? r.missing.join(' ') : `${r.title} needs ${r.missing.join(', ')}. Run ./formlingo install-models, then restart FormLingo.`),
     });
     applyFilter();
   };

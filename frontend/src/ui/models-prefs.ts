@@ -31,7 +31,7 @@ addPrefSection({
         update: (n, r) => {
           setText(q(n, '.fl-pref-rt-name'), r.title);
           const s = q(n, '.fl-pref-rt-state');
-          setText(s, r.ready ? 'Ready' : `Needs ${r.missing.join(', ')}`);
+          setText(s, r.ready ? 'Ready' : r.missing.some((m) => m.includes(' ')) ? 'Not used (system voices instead)' : `Needs ${r.missing.join(', ')}`);
           setClass(s, 'is-ready', r.ready);
         },
       });

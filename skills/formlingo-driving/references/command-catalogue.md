@@ -4,8 +4,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 
 ## Contents
 
-- MCP tools: the 32 tools an agent sees, each with whether it only reads.
-- Commands: the 26 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 44 tools an agent sees, each with whether it only reads.
+- Commands: the 38 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -18,10 +18,18 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `formlingo_status` | yes | Read what this FormLingo is: its version, the document's revision and the size of each collection, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first. |
 | `formlingo_undo` | no | Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list. |
 | `cmd_conversation_save` | no | Write a conversation's transcript to a .txt file the person chose in the window. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_course_list` | yes | List the courses on this computer, built in and your own, with how far you are in each. Only reads. |
+| `cmd_course_path` | yes | Show a course's units and lessons in order, which are done, which is next and which are still locked. Only reads. |
+| `cmd_course_start` | no | Make a course the one you are learning now. Your place in every other course is kept. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_goal_set` | no | Choose the daily XP goal: 10 (casual), 20 (regular), 30 (serious) or 50 (intense). Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_history_clear` | no | Remove every translation from History. This cannot be undone. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_history_list` | yes | List past translations, newest first, optionally only those containing some words. Only reads. |
 | `cmd_history_remove` | no | Remove one translation from History by its id. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_languages_list` | yes | List the languages FormLingo offers, and the first courses. Only reads. |
+| `cmd_lesson_answer` | yes | Check one answer of an open lesson or review. For match, send the pairs as left=right lines; for speak, the words FormLingo heard. Only reads. |
+| `cmd_lesson_finish` | no | Finish an open lesson or review: earn XP, add its words to review, move the course on, and update the streak. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_lesson_start` | yes | Open a lesson and get its exercises, new words first. Answers are checked with lesson.answer. Only reads. |
+| `cmd_mistakes_list` | yes | List your recent wrong answers, newest first, to practise again. Only reads. |
 | `cmd_models_cancel` | no | Stop a model's download. What arrived is kept, so the next download goes on from there. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_models_download` | no | Download a model from the address the catalogue pins, check every file against its SHA-256, and install it. Its licence must be accepted first. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_models_list` | yes | List every model FormLingo can use: what it does, its size, its licence, and whether it is installed. Only reads. |
@@ -32,27 +40,39 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `cmd_phrase_list` | yes | List the phrasebook, optionally only rows that contain some text. Only reads. |
 | `cmd_phrase_remove` | no | Remove a phrase from the phrasebook by its id. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_phrase_save` | no | Save a phrase and its translation to the phrasebook. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_progress_get` | yes | Show today's XP against your goal, the streak, freezes, the last seven days, courses and how many words are due. Only reads. |
+| `cmd_review_start` | yes | Open a review of the words that are due, timed by FSRS to come back just before you would forget them. Only reads. |
 | `cmd_runtimes_list` | yes | List the model runtimes (translation, speech, voice, meaning) and which Python packages each still needs. Only reads. |
 | `cmd_settings_get` | yes | Show FormLingo's settings kept with your data: the language you speak and the one you translate into. Only reads. |
 | `cmd_settings_set` | no | Change one of FormLingo's settings: native (the language you speak), target (the default translation language) or speech (the speech model). Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_speech_transcribe` | no | Turn a recording on this computer into text with the installed speech model, with timings for each phrase. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_speech_turn` | no | Transcribe a recording, then translate what was said: one turn of a conversation. Kept in History. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_streak_pause` | no | Pause the streak for a holiday: days off until then do not break it. 0 days ends a pause. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_translate_detect` | yes | Say which language a text is written in, with how sure FormLingo is and the next likeliest. Only reads. |
 | `cmd_translate_file` | no | Translate a .txt, .md, .docx or .pdf file and save the translation beside it (a .pdf becomes a .docx). Runs in the background; progress comes as live events. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_translate_files` | yes | List the documents being translated or translated since FormLingo started. Only reads. |
 | `cmd_translate_pairs` | yes | List which languages and pairs the installed models translate. Only reads. |
 | `cmd_translate_text` | no | Translate text on this computer. from may be auto to detect the language. Kept in History. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_translate_word` | yes | Translate one word or short phrase with up to four other wordings, for a word card. Only reads. |
+| `cmd_words_list` | yes | List the words you have met, with their meaning, memory strength and when each comes back. Only reads. |
 
 ## Commands
 
 | Command | Title | Reads only | Parameters | What it does |
 | --- | --- | --- | --- | --- |
 | `conversation.save` | Save Transcript | no | `path` (string), `text` (string) | Write a conversation's transcript to a .txt file the person chose in the window. |
+| `course.list` | List Courses | yes | none | List the courses on this computer, built in and your own, with how far you are in each. |
+| `course.path` | Course Path | yes | `course` (string) | Show a course's units and lessons in order, which are done, which is next and which are still locked. |
+| `course.start` | Start Course | no | `course` (string) | Make a course the one you are learning now. Your place in every other course is kept. |
+| `goal.set` | Set Daily Goal | no | `xp` (integer) | Choose the daily XP goal: 10 (casual), 20 (regular), 30 (serious) or 50 (intense). |
 | `history.clear` | Clear History | no | none | Remove every translation from History. This cannot be undone. |
 | `history.list` | List History | yes | `filter` (string, optional), `limit` (integer, optional) | List past translations, newest first, optionally only those containing some words. |
 | `history.remove` | Remove From History | no | `id` (string) | Remove one translation from History by its id. |
 | `languages.list` | List Languages | yes | none | List the languages FormLingo offers, and the first courses. |
+| `lesson.answer` | Check Answer | yes | `session` (string), `index` (integer), `answer` (string), `ms` (integer, optional) | Check one answer of an open lesson or review. For match, send the pairs as left=right lines; for speak, the words FormLingo heard. |
+| `lesson.finish` | Finish Lesson | no | `session` (string) | Finish an open lesson or review: earn XP, add its words to review, move the course on, and update the streak. |
+| `lesson.start` | Start Lesson | yes | `lesson` (string) | Open a lesson and get its exercises, new words first. Answers are checked with lesson.answer. |
+| `mistakes.list` | List Mistakes | yes | `limit` (integer, optional) | List your recent wrong answers, newest first, to practise again. |
 | `models.cancel` | Stop Download | no | `id` (string) | Stop a model's download. What arrived is kept, so the next download goes on from there. |
 | `models.download` | Download Model | no | `id` (string), `acceptLicence` (boolean, optional) | Download a model from the address the catalogue pins, check every file against its SHA-256, and install it. Its licence must be accepted first. |
 | `models.list` | List Models | yes | none | List every model FormLingo can use: what it does, its size, its licence, and whether it is installed. |
@@ -63,14 +83,18 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `phrase.list` | List Phrases | yes | `filter` (string, optional) | List the phrasebook, optionally only rows that contain some text. |
 | `phrase.remove` | Remove Phrase | no | `id` (string) | Remove a phrase from the phrasebook by its id. |
 | `phrase.save` | Save Phrase | no | `source` (string), `target` (string), `from` (string), `to` (string) | Save a phrase and its translation to the phrasebook. |
+| `progress.get` | Show Progress | yes | none | Show today's XP against your goal, the streak, freezes, the last seven days, courses and how many words are due. |
+| `review.start` | Start Review | yes | `course` (string, optional), `limit` (integer, optional) | Open a review of the words that are due, timed by FSRS to come back just before you would forget them. |
 | `runtimes.list` | List Runtimes | yes | none | List the model runtimes (translation, speech, voice, meaning) and which Python packages each still needs. |
 | `settings.get` | Show Settings | yes | none | Show FormLingo's settings kept with your data: the language you speak and the one you translate into. |
 | `settings.set` | Change Setting | no | `key` (string), `value` (string) | Change one of FormLingo's settings: native (the language you speak), target (the default translation language) or speech (the speech model). |
 | `speech.transcribe` | Transcribe Recording | no | `path` (string), `language` (string, optional) | Turn a recording on this computer into text with the installed speech model, with timings for each phrase. |
 | `speech.turn` | Hear and Translate | no | `path` (string), `to` (string), `from` (string, optional) | Transcribe a recording, then translate what was said: one turn of a conversation. Kept in History. |
+| `streak.pause` | Pause Streak | no | `days` (integer) | Pause the streak for a holiday: days off until then do not break it. 0 days ends a pause. |
 | `translate.detect` | Detect Language | yes | `text` (string) | Say which language a text is written in, with how sure FormLingo is and the next likeliest. |
 | `translate.file` | Translate Document | no | `path` (string), `to` (string), `from` (string, optional) | Translate a .txt, .md, .docx or .pdf file and save the translation beside it (a .pdf becomes a .docx). Runs in the background; progress comes as live events. |
 | `translate.files` | Document Jobs | yes | none | List the documents being translated or translated since FormLingo started. |
 | `translate.pairs` | Offline Languages | yes | none | List which languages and pairs the installed models translate. |
 | `translate.text` | Translate Text | no | `text` (string), `to` (string), `from` (string, optional), `alternatives` (integer, optional), `model` (string, optional), `keep` (boolean, optional) | Translate text on this computer. from may be auto to detect the language. Kept in History. |
 | `translate.word` | Look Up Word | yes | `word` (string), `from` (string), `to` (string) | Translate one word or short phrase with up to four other wordings, for a word card. |
+| `words.list` | List Words | yes | `course` (string, optional), `filter` (string, optional) | List the words you have met, with their meaning, memory strength and when each comes back. |

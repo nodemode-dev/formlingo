@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -e
+source "$(dirname "$0")/lib.sh"
+cd "$FORMLINGO_ROOT/backend"
+[ -f venv/bin/activate ] || [ -f venv/Scripts/activate ] || app_die "install the engine first: ./formlingo install"
+app_venv
+python -m pip install --disable-pip-version-check -r requirements_models.txt
+app_say "model runtimes installed in backend/venv: translation, speech, meaning and review. Models themselves are downloaded from the Models workspace."

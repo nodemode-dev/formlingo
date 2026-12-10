@@ -11,6 +11,7 @@ usage: ./formlingo [command] [options]
 
   (none) | boot | dev   boot the engine (8360) and the window (5360) together
   install [--lite]      install the engine venv and the window's packages (--lite is accepted and installs the same)
+  install-models        install the runtimes that run the models (translation, speech, meaning, review)
   install-desktop       install PyInstaller and check the Rust and Tauri toolchain
   backend               boot the engine only
   frontend              boot the window only
@@ -38,6 +39,7 @@ case "$cmd" in
   boot|dev) exec setup/boot_all "$@" ;;
   install) exec setup/install_all "$@" ;;
   install-desktop) exec setup/install_desktop "$@" ;;
+  install-models) exec setup/install_models "$@" ;;
   backend) exec setup/boot_backend "$@" ;;
   frontend) exec setup/boot_frontend "$@" ;;
   build) exec setup/build_frontend "$@" ;;

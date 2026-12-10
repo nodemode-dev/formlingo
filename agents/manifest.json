@@ -10,22 +10,36 @@
       "formlingo_redo",
       "formlingo_status",
       "formlingo_undo",
-      "cmd_note_add",
-      "cmd_note_clear",
-      "cmd_note_remove"
+      "cmd_languages_list",
+      "cmd_models_cancel",
+      "cmd_models_download",
+      "cmd_models_list",
+      "cmd_models_remove",
+      "cmd_models_verify",
+      "cmd_phrase_clear",
+      "cmd_phrase_list",
+      "cmd_phrase_remove",
+      "cmd_phrase_save"
     ],
     "read_only": [
       "formlingo_get_doc",
       "formlingo_list_commands",
-      "formlingo_status"
+      "formlingo_status",
+      "cmd_languages_list",
+      "cmd_models_list",
+      "cmd_models_verify",
+      "cmd_phrase_list"
     ],
     "approval_gated": [
       "formlingo_execute",
       "formlingo_redo",
       "formlingo_undo",
-      "cmd_note_add",
-      "cmd_note_clear",
-      "cmd_note_remove"
+      "cmd_models_cancel",
+      "cmd_models_download",
+      "cmd_models_remove",
+      "cmd_phrase_clear",
+      "cmd_phrase_remove",
+      "cmd_phrase_save"
     ],
     "transports": [
       "stdio",
@@ -38,7 +52,7 @@
       "sub_skills": [
         "agent-dock",
         "connect-and-status",
-        "notes-and-commands"
+        "phrasebook-and-commands"
       ]
     },
     {

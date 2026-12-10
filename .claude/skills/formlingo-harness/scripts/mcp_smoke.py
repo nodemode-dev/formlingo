@@ -4,7 +4,7 @@
 usage: mcp_smoke.py [--root DIR] [--timeout SECONDS]
 Starts "./formlingo mcp --headless" with a throwaway data folder in which the person has allowed this one client (as the
 window's "always allow" would), runs initialize, tools/list, formlingo_status,
-formlingo_get_doc, the note.add tool, formlingo_get_doc, formlingo_undo and formlingo_get_doc, then closes stdin.
+formlingo_get_doc, the phrase.save tool, formlingo_get_doc, formlingo_undo and formlingo_get_doc, then closes stdin.
 exit 0 every step passed, 1 a step failed, 2 the server could not be started.
 """
 import argparse
@@ -20,7 +20,7 @@ import threading
 
 DEFAULT_TIMEOUT = 60.0
 FIXED_TOOLS = ("formlingo_status", "formlingo_list_commands", "formlingo_execute", "formlingo_undo", "formlingo_redo", "formlingo_get_doc")
-NOTE_TEXT = "mcp smoke note"
+PHRASE = {"source": "mcp smoke", "target": "humo mcp", "from": "en", "to": "es"}
 CLIENT = "mcp_smoke"
 
 
@@ -83,11 +83,12 @@ def allow_in(folder, client):
         f.write(json.dumps(body, indent=2) + "\n")
 
 
-def note_count(doc):
+def phrase_count(doc):
     for holder in (doc, doc.get("doc") if isinstance(doc, dict) else None):
-        if isinstance(holder, dict) and isinstance(holder.get("notes"), list):
-            return len(holder["notes"])
-    raise RuntimeError("the document has no notes list: %s" % json.dumps(doc)[:300])
+        data = holder.get("data") if isinstance(holder, dict) else None
+        if isinstance(data, dict) and isinstance(data.get("phrasebook"), list):
+            return len(data["phrasebook"])
+    raise RuntimeError("the document has no phrasebook: %s" % json.dumps(doc)[:300])
 
 
 def main():
@@ -115,17 +116,17 @@ def main():
         names = [t["name"] for t in session.rpc("tools/list")["result"]["tools"]]
         missing = [n for n in FIXED_TOOLS if n not in names]
         steps.append(("tools/list", not missing, "%d tools%s" % (len(names), "; missing " + ", ".join(missing) if missing else "")))
-        add = next((n for n in names if n.endswith("note_add")), None)
+        add = next((n for n in names if n.endswith("phrase_save")), None)
         if add is None:
-            raise RuntimeError("no tool for note.add in %s" % ", ".join(names))
+            raise RuntimeError("no tool for phrase.save in %s" % ", ".join(names))
         session.call("formlingo_status")
         steps.append(("formlingo_status", True, "answered"))
-        before = note_count(session.call("formlingo_get_doc"))
-        session.call(add, {"text": NOTE_TEXT})
-        after = note_count(session.call("formlingo_get_doc"))
-        steps.append((add, after == before + 1, "%d notes, then %d" % (before, after)))
+        before = phrase_count(session.call("formlingo_get_doc"))
+        session.call(add, PHRASE)
+        after = phrase_count(session.call("formlingo_get_doc"))
+        steps.append((add, after == before + 1, "%d phrases, then %d" % (before, after)))
         session.call("formlingo_undo")
-        back = note_count(session.call("formlingo_get_doc"))
+        back = phrase_count(session.call("formlingo_get_doc"))
         steps.append(("formlingo_undo", back == before, "back to %d" % back))
     except (RuntimeError, KeyError, ValueError, OSError, StopIteration) as err:
         steps.append(("step failed", False, str(err)))

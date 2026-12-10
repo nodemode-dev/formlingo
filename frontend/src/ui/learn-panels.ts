@@ -7,7 +7,7 @@ import { makePlayer } from './lesson-player';
 import { noticeError } from './notice';
 import type { Panel } from './panel-dock';
 import { toast } from './toast';
-import { registerPanel, showWorkspace } from './workspaces';
+import { registerPanel, showPanel, showWorkspace } from './workspaces';
 
 let activeCourse = '';
 
@@ -16,6 +16,7 @@ export async function openLesson(id: string, title: string): Promise<void> {
     const s = await learn.lesson(id);
     await loadLanguages().catch(() => undefined);
     showWorkspace('Learn');
+    showPanel('lesson');
     startSession(s, `${languageName(s.language ?? '')} · ${title}`);
   } catch (err) {
     noticeError(err);
@@ -76,7 +77,7 @@ function makePath(): Panel {
     try {
       const r = await learn.courses();
       list = r.courses;
-      activeCourse = activeCourse || r.active || list.find((c) => c.language === setting('target'))?.id || list[0]?.id || '';
+      activeCourse = (list.some((c) => c.id === r.active) ? r.active : '') || (list.some((c) => c.id === activeCourse) ? activeCourse : '') || list.find((c) => c.language === setting('target'))?.id || list[0]?.id || '';
       patchList(tabs, list, {
         key: (c) => c.id,
         create: (c) => {
@@ -85,7 +86,8 @@ function makePath(): Panel {
           return b;
         },
         update: (b, c) => {
-          setText(q(b, '.fl-course-code'), c.language.toUpperCase());
+          setText(q(b, '.fl-course-code'), c.origin === 'yours' ? `${c.language.toUpperCase()} · ${c.title.split(' ')[0].slice(0, 10)}` : c.language.toUpperCase());
+          b.classList.toggle('is-yours', c.origin === 'yours');
           b.title = `${c.title} (${c.done} of ${c.lessons} lessons)`;
           setAttr(b, 'aria-selected', String(c.id === activeCourse));
         },

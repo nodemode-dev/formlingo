@@ -26,11 +26,28 @@ def uri_of(path: str) -> str:
     return f"data:{kind};base64,{base64.b64encode(data).decode()}"
 
 
-def read(path: str, to: str = "", src: str = "auto") -> dict:
+def _lines(on_line):
+    if on_line is None:
+        return None
+    buf = [""]
+    count = [0]
+
+    def feed(delta: str) -> None:
+        buf[0] += delta
+        while "\n" in buf[0]:
+            line, buf[0] = buf[0].split("\n", 1)
+            line = line.strip()
+            if line and line.upper() != "NONE":
+                on_line(count[0], line)
+                count[0] += 1
+    return feed
+
+
+def read(path: str, to: str = "", src: str = "auto", on_line=None) -> dict:
     started = time.perf_counter()
     reader = providers.reader()
     try:
-        raw = reader.look(uri_of(path), PROMPT)
+        raw = reader.look(uri_of(path), PROMPT, on_token=_lines(on_line))
     except providers.TutorError as err:
         raise ImageError(str(err)) from None
     lines = [ln.strip() for ln in raw.splitlines() if ln.strip() and ln.strip().upper() != "NONE"]

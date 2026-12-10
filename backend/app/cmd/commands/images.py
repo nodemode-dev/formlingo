@@ -2,16 +2,21 @@ import time
 from pathlib import Path
 
 from app.cmd.registry import CommandError, Param, command
+from app.doc import events
 from app.vision.read import ImageError, read
 
 KEEP = 200
 
 
 def run(doc, path: str, to: str = "", src: str = "auto", keep: bool = True, name: str = "") -> dict:
+    def line(i: int, text: str) -> None:
+        events.publish({"type": "image", "i": i, "text": text})
     try:
-        out = read(path, to, src)
+        out = read(path, to, src, on_line=line)
     except ImageError as err:
         raise CommandError(str(err)) from None
+    finally:
+        events.publish({"type": "image", "done": True})
     if keep and out.get("translated"):
         doc.record("history", {
             "id": doc.new_id("h"), "at": int(time.time()), "from": out["language"], "to": out["to"],

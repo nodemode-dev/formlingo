@@ -51,18 +51,24 @@ class Local:
             self._sees = sees
         return self._llm
 
-    def look(self, image_uri: str, prompt: str, max_tokens: int = 600) -> str:
+    def look(self, image_uri: str, prompt: str, max_tokens: int = 600, on_token=None) -> str:
         why = self.ready()
         if why:
             raise TutorError(why)
         if not self.can_see():
             raise TutorError("Reading images needs the Gemma 4 E2B image reader. Download it from Models, or start Ollama with a model that sees images.")
+        out = []
         with self._lock:
-            out = self._model().create_chat_completion(
+            for part in self._model().create_chat_completion(
                 messages=[{"role": "user", "content": [{"type": "image_url", "image_url": {"url": image_uri}}, {"type": "text", "text": prompt}]}],
-                max_tokens=max_tokens, temperature=0,
-            )
-        return out["choices"][0]["message"]["content"].strip()
+                max_tokens=max_tokens, temperature=0, stream=True,
+            ):
+                delta = part["choices"][0].get("delta", {}).get("content") or ""
+                if delta:
+                    out.append(delta)
+                    if on_token:
+                        on_token(delta)
+        return "".join(out).strip()
 
     def label(self) -> str:
         return "Gemma 4 E2B on this computer"
@@ -143,7 +149,7 @@ class Ollama:
             raise TutorError(f"Ollama stopped answering: {err}") from None
         return "".join(out).strip()
 
-    def look(self, image_uri: str, prompt: str, max_tokens: int = 600) -> str:
+    def look(self, image_uri: str, prompt: str, max_tokens: int = 600, on_token=None) -> str:
         why = self.ready()
         if why:
             raise TutorError(why)
@@ -153,9 +159,12 @@ class Ollama:
         req = urllib.request.Request(f"{OLLAMA}/api/chat", data=body, headers={"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=300) as r:
-                return json.loads(r.read().decode()).get("message", {}).get("content", "").strip()
+                text = json.loads(r.read().decode()).get("message", {}).get("content", "").strip()
         except (OSError, ValueError, urllib.error.URLError) as err:
             raise TutorError(f"Ollama could not read the image: {err}") from None
+        if on_token and text:
+            on_token(text + "\n")
+        return text
 
 
 _local = Local()

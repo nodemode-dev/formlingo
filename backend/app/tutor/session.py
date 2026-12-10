@@ -2,6 +2,7 @@ import re
 import threading
 import time
 
+from app.learn import grade
 from app.models.languages import LANGUAGES
 from app.tutor import providers
 
@@ -11,6 +12,7 @@ LEVELS = {
     "early": "a beginner with a few hundred words: short sentences, common words, present and simple past",
     "growing": "an intermediate learner: natural everyday sentences, but avoid rare words and idioms",
 }
+ASIDE = re.compile(r"\s*\([^)]*\)")
 LINE = re.compile(r"^\s*(REPLY|CORRECTION|EXPLAIN|MEANING)\s*:\s*(.*)$", re.I)
 
 
@@ -27,10 +29,19 @@ def system_prompt(scene: dict, lang: str, native: str, level: str) -> str:
         f"Answer in exactly this form, each on its own line:\n"
         f"REPLY: your answer in {target}\n"
         f"MEANING: your answer in {own}\n"
-        f"CORRECTION: the learner's last message corrected in {target}, or NONE if it was right or there was no message\n"
+        f"CORRECTION: the learner's own last message with only its mistakes fixed (keep their words and order; fix spelling, accents and grammar), or NONE if it had no mistakes or there was no message\n"
         f"EXPLAIN: one short sentence in {own} about the correction, or NONE\n"
         f"Be warm and encouraging. Never correct names, punctuation or capital letters."
     )
+
+
+def is_fix(said: str, fixed: str) -> bool:
+    a, b = grade.plain(said), grade.plain(fixed)
+    if not b or a == b:
+        return False
+    mine, theirs = grade.bare(said).split(), grade.bare(fixed).split()
+    shared = sum(1 for w in mine if w in theirs)
+    return shared / max(1, len(mine)) >= 0.5 and shared / max(1, len(theirs)) >= 0.5
 
 
 def parse(text: str) -> dict:
@@ -45,6 +56,7 @@ def parse(text: str) -> dict:
             out[current] = (out[current] + " " + raw.strip()).strip()
     if not out["reply"]:
         out["reply"] = text.strip().split("\n")[0]
+    out["correction"] = ASIDE.sub("", out["correction"]).strip()
     for k in ("correction", "explain", "meaning"):
         if out[k].strip().upper().rstrip(".") in ("NONE", "N/A", ""):
             out[k] = ""
@@ -82,7 +94,7 @@ class Chat:
             started = time.perf_counter()
             raw = p.chat(self.messages(), on_token)
             out = parse(raw)
-            if text and out["correction"] and out["correction"].strip(" .!?¡¿").lower() == text.strip(" .!?¡¿").lower():
+            if text and out["correction"] and not is_fix(text, out["correction"]):
                 out["correction"], out["explain"] = "", ""
             self.turns.append({"who": "tutor", "text": out["reply"], "meaning": out["meaning"]})
             return {**out, "by": p.label(), "ms": round((time.perf_counter() - started) * 1000)}

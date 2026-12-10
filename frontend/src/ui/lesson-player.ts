@@ -249,6 +249,7 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
     setText(q(node, '.fl-play-xp'), `+${f.xp} XP`);
     setFoot('done', '', '', 'Continue');
     setHidden(skip, true);
+    setHidden(why, true);
     setDisabled(go, false);
     session = null;
     learnChanged();

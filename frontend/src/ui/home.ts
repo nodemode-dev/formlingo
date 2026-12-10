@@ -100,11 +100,6 @@ export interface Planned {
 }
 
 const PLANNED: Planned[] = [
-  { id: 'path', title: 'Path', icon: 'layers', what: 'The units of your course, in order, with what each one teaches.', when: 'FormLingo 0.6.0' },
-  { id: 'lesson', title: 'Lesson', icon: 'learn', what: 'Short rounds that mix choosing, building sentences from tiles, listening, speaking and matching pairs.', when: 'FormLingo 0.6.0' },
-  { id: 'progress', title: 'Progress', icon: 'chartBar', what: 'Your goal, your streak and how each skill is coming along.', when: 'FormLingo 0.6.0' },
-  { id: 'review', title: 'Review', icon: 'review', what: 'The words and sentences that are due, timed to your memory so you see them just before you would forget.', when: 'FormLingo 0.6.0' },
-  { id: 'mistakes', title: 'Mistakes', icon: 'warning', what: 'What you got wrong lately, to practise again.', when: 'FormLingo 0.6.0' },
   { id: 'scenes', title: 'Scenes', icon: 'slides', what: 'Role plays to choose from: order a coffee, check in, ask the way, or one you describe.', when: 'FormLingo 0.7.0' },
   { id: 'talk', title: 'Talk', icon: 'talk', what: 'Talk with the local tutor by voice or by text. It answers in your new language and corrects you gently.', when: 'FormLingo 0.7.0', needs: 'The tutor model and a speech model, from Models.' },
   { id: 'decks', title: 'Decks', icon: 'layers', what: 'Your words in decks: from lessons, from your phrasebook, or made from your own files.', when: 'FormLingo 0.6.0' },

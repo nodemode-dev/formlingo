@@ -10,6 +10,9 @@
       "formlingo_redo",
       "formlingo_status",
       "formlingo_undo",
+      "cmd_history_clear",
+      "cmd_history_list",
+      "cmd_history_remove",
       "cmd_languages_list",
       "cmd_models_cancel",
       "cmd_models_download",
@@ -20,28 +23,43 @@
       "cmd_phrase_list",
       "cmd_phrase_remove",
       "cmd_phrase_save",
-      "cmd_runtimes_list"
+      "cmd_runtimes_list",
+      "cmd_translate_detect",
+      "cmd_translate_file",
+      "cmd_translate_files",
+      "cmd_translate_pairs",
+      "cmd_translate_text",
+      "cmd_translate_word"
     ],
     "read_only": [
       "formlingo_get_doc",
       "formlingo_list_commands",
       "formlingo_status",
+      "cmd_history_list",
       "cmd_languages_list",
       "cmd_models_list",
       "cmd_models_verify",
       "cmd_phrase_list",
-      "cmd_runtimes_list"
+      "cmd_runtimes_list",
+      "cmd_translate_detect",
+      "cmd_translate_files",
+      "cmd_translate_pairs",
+      "cmd_translate_word"
     ],
     "approval_gated": [
       "formlingo_execute",
       "formlingo_redo",
       "formlingo_undo",
+      "cmd_history_clear",
+      "cmd_history_remove",
       "cmd_models_cancel",
       "cmd_models_download",
       "cmd_models_remove",
       "cmd_phrase_clear",
       "cmd_phrase_remove",
-      "cmd_phrase_save"
+      "cmd_phrase_save",
+      "cmd_translate_file",
+      "cmd_translate_text"
     ],
     "transports": [
       "stdio",

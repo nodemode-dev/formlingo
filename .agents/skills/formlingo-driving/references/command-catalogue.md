@@ -4,8 +4,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 
 ## Contents
 
-- MCP tools: the 17 tools an agent sees, each with whether it only reads.
-- Commands: the 11 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 26 tools an agent sees, each with whether it only reads.
+- Commands: the 20 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -17,6 +17,9 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `formlingo_redo` | no | Redo changes that formlingo_undo took back, one step each. A new change after an undo empties what can be redone. Returns {revision, labels, label}. |
 | `formlingo_status` | yes | Read what this FormLingo is: its version, the document's revision and the size of each collection, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first. |
 | `formlingo_undo` | no | Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list. |
+| `cmd_history_clear` | no | Remove every translation from History. This cannot be undone. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_history_list` | yes | List past translations, newest first, optionally only those containing some words. Only reads. |
+| `cmd_history_remove` | no | Remove one translation from History by its id. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_languages_list` | yes | List the languages FormLingo offers, and the first courses. Only reads. |
 | `cmd_models_cancel` | no | Stop a model's download. What arrived is kept, so the next download goes on from there. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_models_download` | no | Download a model from the address the catalogue pins, check every file against its SHA-256, and install it. Its licence must be accepted first. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
@@ -28,11 +31,20 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `cmd_phrase_remove` | no | Remove a phrase from the phrasebook by its id. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_phrase_save` | no | Save a phrase and its translation to the phrasebook. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_runtimes_list` | yes | List the model runtimes (translation, speech, voice, meaning) and which Python packages each still needs. Only reads. |
+| `cmd_translate_detect` | yes | Say which language a text is written in, with how sure FormLingo is and the next likeliest. Only reads. |
+| `cmd_translate_file` | no | Translate a .txt, .md, .docx or .pdf file and save the translation beside it (a .pdf becomes a .docx). Runs in the background; progress comes as live events. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_translate_files` | yes | List the documents being translated or translated since FormLingo started. Only reads. |
+| `cmd_translate_pairs` | yes | List which languages and pairs the installed models translate. Only reads. |
+| `cmd_translate_text` | no | Translate text on this computer. from may be auto to detect the language. Kept in History. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_translate_word` | yes | Translate one word or short phrase with up to four other wordings, for a word card. Only reads. |
 
 ## Commands
 
 | Command | Title | Reads only | Parameters | What it does |
 | --- | --- | --- | --- | --- |
+| `history.clear` | Clear History | no | none | Remove every translation from History. This cannot be undone. |
+| `history.list` | List History | yes | `filter` (string, optional), `limit` (integer, optional) | List past translations, newest first, optionally only those containing some words. |
+| `history.remove` | Remove From History | no | `id` (string) | Remove one translation from History by its id. |
 | `languages.list` | List Languages | yes | none | List the languages FormLingo offers, and the first courses. |
 | `models.cancel` | Stop Download | no | `id` (string) | Stop a model's download. What arrived is kept, so the next download goes on from there. |
 | `models.download` | Download Model | no | `id` (string), `acceptLicence` (boolean, optional) | Download a model from the address the catalogue pins, check every file against its SHA-256, and install it. Its licence must be accepted first. |
@@ -44,3 +56,9 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `phrase.remove` | Remove Phrase | no | `id` (string) | Remove a phrase from the phrasebook by its id. |
 | `phrase.save` | Save Phrase | no | `source` (string), `target` (string), `from` (string), `to` (string) | Save a phrase and its translation to the phrasebook. |
 | `runtimes.list` | List Runtimes | yes | none | List the model runtimes (translation, speech, voice, meaning) and which Python packages each still needs. |
+| `translate.detect` | Detect Language | yes | `text` (string) | Say which language a text is written in, with how sure FormLingo is and the next likeliest. |
+| `translate.file` | Translate Document | no | `path` (string), `to` (string), `from` (string, optional) | Translate a .txt, .md, .docx or .pdf file and save the translation beside it (a .pdf becomes a .docx). Runs in the background; progress comes as live events. |
+| `translate.files` | Document Jobs | yes | none | List the documents being translated or translated since FormLingo started. |
+| `translate.pairs` | Offline Languages | yes | none | List which languages and pairs the installed models translate. |
+| `translate.text` | Translate Text | no | `text` (string), `to` (string), `from` (string, optional), `alternatives` (integer, optional), `model` (string, optional), `keep` (boolean, optional) | Translate text on this computer. from may be auto to detect the language. Kept in History. |
+| `translate.word` | Look Up Word | yes | `word` (string), `from` (string), `to` (string) | Translate one word or short phrase with up to four other wordings, for a word card. |

@@ -1,7 +1,10 @@
+import threading
 import time
+from pathlib import Path
 
 from app.cmd.registry import CommandError, Param, command
-from app.translate import detect, route
+from app.doc import events
+from app.translate import detect, documents, route
 from app.translate.service import MAX_TEXT, TranslateError, translate
 
 HISTORY_KEEP = 500
@@ -36,6 +39,54 @@ def translate_text(doc, text: str, to: str, alternatives: int = 0, model: str = 
             "source": text, "target": out["text"], "models": out["models"],
         }, HISTORY_KEEP)
     return out
+
+
+_files: dict[str, dict] = {}
+_files_lock = threading.Lock()
+
+
+def _file_job(job: dict, path: str, to: str, src: str) -> None:
+    def progress(done: int, total: int) -> None:
+        job.update(done=done, total=total)
+        events.publish({"type": "translate-file", **job})
+    try:
+        out = documents.translate_file(path, to, src, progress)
+        job.update(state="done", output=out["output"], message=f"Saved {Path(out['output']).name}.")
+    except TranslateError as err:
+        job.update(state="failed", message=str(err))
+    except Exception as err:
+        job.update(state="failed", message=f"The document could not be translated: {err}")
+    events.publish({"type": "translate-file", **job})
+
+
+@command(
+    "translate.file",
+    "Translate Document",
+    "Translate a .txt, .md, .docx or .pdf file and save the translation beside it (a .pdf becomes a .docx). Runs in the background; progress comes as live events.",
+    params=(
+        Param("path", "string", "The document's full path on this computer.", True, 2000),
+        Param("to", "string", "Language code to translate into.", True, 8),
+        Param("from", "string", "Language code of the document, or auto.", False, 8),
+    ),
+    undoable=False,
+)
+def translate_document(doc, path: str, to: str, **rest) -> dict:
+    p = Path(path).expanduser()
+    if not p.is_file():
+        raise CommandError(f"There is no file at {path}.")
+    if p.suffix.lower() not in documents.KINDS:
+        raise CommandError(f"FormLingo translates .txt, .md, .docx and .pdf files; {p.name} is not one of them.")
+    job = {"id": f"f{int(time.time() * 1000)}", "name": p.name, "state": "running", "done": 0, "total": 0, "output": "", "message": ""}
+    with _files_lock:
+        _files[job["id"]] = job
+    threading.Thread(target=_file_job, args=(job, str(p), to, rest.get("from", "auto")), daemon=True).start()
+    return {"job": job, "said": f"Translating {p.name}."}
+
+
+@command("translate.files", "Document Jobs", "List the documents being translated or translated since FormLingo started.", read_only=True)
+def file_jobs(doc) -> dict:
+    with _files_lock:
+        return {"jobs": list(_files.values())}
 
 
 @command(

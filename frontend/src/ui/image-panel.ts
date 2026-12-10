@@ -21,7 +21,7 @@ let api2: { path(p: string): void; blob(b: Blob): void } | null = null;
 
 function makeImage(): Panel {
   const node = el(`<div class="fl-img" data-automation-id="image">
-    <div class="fl-tr-bar"><button class="cv-btn fl-img-open" type="button">${icon('open', 14)}<span>Choose Image...</span></button><span class="fl-img-hint">or paste a screenshot, or drop a photo</span><span class="fl-tr-spacer"></span><span class="fl-img-to-label">Translate into</span><select class="fx-select fl-img-to" aria-label="Translate into"></select></div>
+    <div class="fl-tr-bar"><button class="cv-btn fl-img-open" type="button">${icon('open', 14)}<span>Choose Image...</span></button><span class="fl-img-hint">or paste a screenshot, or drop a photo</span><span class="fl-tr-spacer"></span><button class="cv-btn cv-btn-ghost fl-img-copy" type="button" disabled>Copy</button><button class="cv-btn cv-btn-ghost fl-img-all" type="button" disabled>Save All</button><span class="fl-img-to-label">Translate into</span><select class="fx-select fl-img-to" aria-label="Translate into"></select></div>
     <div class="fl-img-body">
       <div class="fl-img-view"><img class="fl-img-pic" alt="" hidden><div class="fl-img-drop">${icon('camera', 32)}<p>Menus, signs, pages and screenshots. FormLingo reads the text on this computer and translates each line.</p></div></div>
       <div class="fl-img-lines"><div class="fl-img-rows" role="list"></div></div>
@@ -33,11 +33,29 @@ function makeImage(): Panel {
   const drop = q(node, '.fl-img-drop');
   const rows = q(node, '.fl-img-rows');
   const status = q(node, '.fl-img-status');
+  const copyBtn = q<HTMLButtonElement>(node, '.fl-img-copy');
+  const allBtn = q<HTMLButtonElement>(node, '.fl-img-all');
   let url = '';
   let lang = '';
+  let last: Line[] = [];
+
+  copyBtn.addEventListener('click', () => {
+    const text = last.map((l) => (l.translation ? `${l.text}\n${l.translation}` : l.text)).join('\n\n');
+    void navigator.clipboard.writeText(text).then(() => toast('Copied the lines.'), () => toast('The clipboard is not available here.', 'error'));
+  });
+  allBtn.addEventListener('click', () => {
+    const keep = last.filter((l) => l.translation && l.translation !== l.text);
+    void Promise.all(keep.map((l) => translator.savePhrase(l.text, l.translation, lang, to.value))).then((x) => {
+      const fresh = x.filter((r) => !r.existing).length;
+      toast(fresh ? `Saved ${fresh} ${fresh === 1 ? 'line' : 'lines'} to your phrasebook.` : 'Those lines are already in your phrasebook.');
+    }, (err) => toast(err instanceof Error ? err.message : String(err), 'error'));
+  });
 
   const show = (r: ReadOut): void => {
     lang = r.language;
+    last = r.lines;
+    copyBtn.disabled = !r.lines.length;
+    allBtn.disabled = !r.lines.some((l) => l.translation && l.translation !== l.text);
     patchList(rows, r.lines.map((l, i) => ({ ...l, i })), {
       key: (l) => `${l.i}:${l.text}`,
       create: (l) => {
@@ -54,7 +72,7 @@ function makeImage(): Panel {
     setAttr(status, 'data-tone', r.note ? 'error' : 'info');
   };
   const fail = (err: unknown): void => { setText(status, err instanceof Error ? err.message : String(err)); setAttr(status, 'data-tone', 'error'); };
-  const reading = (): void => { setText(status, 'Reading the image... The first one takes longer while the model loads.'); setAttr(status, 'data-tone', 'info'); rows.replaceChildren(); };
+  const reading = (): void => { setText(status, 'Reading the image... The first one takes longer while the model loads.'); setAttr(status, 'data-tone', 'info'); rows.replaceChildren(); last = []; copyBtn.disabled = true; allBtn.disabled = true; };
 
   const readBlob = async (b: Blob): Promise<void> => {
     if (url) URL.revokeObjectURL(url);
@@ -77,10 +95,14 @@ function makeImage(): Panel {
     }
   };
   const readPath = async (p: string): Promise<void> => {
-    setHidden(pic, true);
-    setHidden(drop, false);
-    setText(q(drop, 'p'), p.split(/[\\/]/).pop() ?? p);
     reading();
+    void fetch(`/api/image/file?path=${encodeURIComponent(p)}`, { headers: keyHeaders() }).then((r) => (r.ok ? r.blob() : null)).then((b) => {
+      if (!b) return;
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(b);
+      pic.onload = () => { setHidden(pic, false); setHidden(drop, true); };
+      pic.src = url;
+    }, () => undefined);
     try {
       show(((await api.run('image.read', { path: p, to: to.value }, SLOW_MS)) as { result: ReadOut }).result);
     } catch (err) {

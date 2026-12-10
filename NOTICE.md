@@ -60,6 +60,7 @@ Installed by `./formlingo install-models` from `backend/requirements_models.txt`
 | onnxruntime 1.32.0 | MIT | the meaning matcher and the voices |
 | numpy 2.5.5, pypdf 7.3.1, soundfile 0.14.0 | BSD-3-Clause; soundfile's wheels carry libsndfile (LGPL-2.1) as a separate shared file | arrays, PDF text, WAV audio |
 | fsrs 6.3.4, python-docx 1.2.0 | MIT | review scheduling, Word files |
+| llama-cpp-python 0.3.38 (with the llama.cpp and ggml sources it builds) | MIT | the Talk tutor's model on this computer |
 
 ### Models (downloaded on request, never shipped)
 
@@ -71,6 +72,7 @@ FormLingo ships no model weights. Each is downloaded only when the person presse
 | OPUS-MT pairs es-en, fr-en, de-en, en-de, it-en, ja-en (CTranslate2 conversions) | Apache-2.0 (Helsinki-NLP, University of Helsinki) | gaudi/opus-mt-*-ctranslate2 |
 | Whisper base and small (faster-whisper conversions) | MIT (OpenAI) | Systran/faster-whisper-base, Systran/faster-whisper-small |
 | Kokoro 82M ONNX (q8f16) and eleven voices | Apache-2.0 (hexgrad) | onnx-community/Kokoro-82M-v1.0-ONNX |
+| Gemma 4 E2B instruction-tuned, Q4_0 GGUF | Apache-2.0 (Google; the model card at google/gemma-4-E2B-it states Apache-2.0 and links ai.google.dev/gemma/docs/gemma_4_license) | ggml-org/gemma-4-E2B-it-GGUF |
 | paraphrase-multilingual-MiniLM-L12-v2 ONNX int8 | Apache-2.0 upstream (sentence-transformers); the ONNX mirror pinned in `pins.json` carries no licence tag of its own, so this row is flagged until the mirror states one or FormLingo converts the upstream model itself | Xenova/paraphrase-multilingual-MiniLM-L12-v2 |
 
 Not used, by decision: NLLB-200 (CC-BY-NC-4.0, non-commercial), the Piper engine (GPL-3.0), TranslateGemma (owner's choice), and espeak-ng (GPL-3.0) inside the frozen engine. Because of the last, `kokoro-onnx` (which requires `espeakng-loader` and `phonemizer`, GPL-3.0) and misaki's English extra (which requires `phonemizer`) are not installed, and the Kokoro model is listed but not used; FormLingo speaks with the operating system's own voices through the window's speech synthesis, which ships nothing.

@@ -1,0 +1,233 @@
+{
+  "format": "formlingo-course",
+  "version": 1,
+  "id": "es",
+  "language": "es",
+  "from": "en",
+  "title": "Spanish",
+  "summary": "Everyday Spanish for travel and conversation: greetings, the café, getting around, numbers and time, family, and a day out.",
+  "units": [
+    {
+      "id": "es-1", "title": "Hello", "goal": "Greet someone, say your name and ask how they are.",
+      "lessons": [
+        {
+          "id": "es-1-1", "title": "Greetings",
+          "items": [
+            { "id": "hola", "text": "hola", "meaning": "hello" },
+            { "id": "buenos-dias", "text": "buenos días", "meaning": "good morning" },
+            { "id": "buenas-noches", "text": "buenas noches", "meaning": "good night" },
+            { "id": "adios", "text": "adiós", "meaning": "goodbye" },
+            { "id": "gracias", "text": "gracias", "meaning": "thank you" },
+            { "id": "por-favor", "text": "por favor", "meaning": "please" }
+          ],
+          "sentences": [
+            { "text": "Hola, buenos días.", "meaning": "Hello, good morning." },
+            { "text": "Gracias, adiós.", "meaning": "Thank you, goodbye." },
+            { "text": "Un café, por favor.", "meaning": "A coffee, please." }
+          ]
+        },
+        {
+          "id": "es-1-2", "title": "Who are you?",
+          "items": [
+            { "id": "me-llamo", "text": "me llamo", "meaning": "my name is" },
+            { "id": "soy", "text": "soy", "meaning": "I am" },
+            { "id": "y-tu", "text": "¿y tú?", "meaning": "and you?" },
+            { "id": "como-estas", "text": "¿cómo estás?", "meaning": "how are you?" },
+            { "id": "bien", "text": "bien", "meaning": "well" },
+            { "id": "mucho-gusto", "text": "mucho gusto", "meaning": "nice to meet you" }
+          ],
+          "sentences": [
+            { "text": "Me llamo Ana, ¿y tú?", "meaning": "My name is Ana, and you?" },
+            { "text": "Estoy bien, gracias.", "meaning": "I am well, thank you." },
+            { "text": "Soy Pablo, mucho gusto.", "meaning": "I am Pablo, nice to meet you." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-2", "title": "At the café", "goal": "Order something to eat and drink, and pay.",
+      "lessons": [
+        {
+          "id": "es-2-1", "title": "Ordering",
+          "items": [
+            { "id": "cafe", "text": "el café", "meaning": "the coffee" },
+            { "id": "agua", "text": "el agua", "meaning": "the water" },
+            { "id": "te", "text": "el té", "meaning": "the tea" },
+            { "id": "pan", "text": "el pan", "meaning": "the bread" },
+            { "id": "quiero", "text": "quiero", "meaning": "I want" },
+            { "id": "con-leche", "text": "con leche", "meaning": "with milk" }
+          ],
+          "sentences": [
+            { "text": "Quiero un café con leche.", "meaning": "I want a coffee with milk." },
+            { "text": "Un té, por favor.", "meaning": "A tea, please." },
+            { "text": "Quiero agua y pan.", "meaning": "I want water and bread." }
+          ]
+        },
+        {
+          "id": "es-2-2", "title": "Paying",
+          "items": [
+            { "id": "la-cuenta", "text": "la cuenta", "meaning": "the bill" },
+            { "id": "cuanto-es", "text": "¿cuánto es?", "meaning": "how much is it?" },
+            { "id": "euros", "text": "euros", "meaning": "euros" },
+            { "id": "tarjeta", "text": "la tarjeta", "meaning": "the card" },
+            { "id": "efectivo", "text": "en efectivo", "meaning": "in cash" },
+            { "id": "aqui", "text": "aquí", "meaning": "here" }
+          ],
+          "sentences": [
+            { "text": "La cuenta, por favor.", "meaning": "The bill, please." },
+            { "text": "¿Cuánto es el café?", "meaning": "How much is the coffee?" },
+            { "text": "Pago con tarjeta.", "meaning": "I pay by card." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-3", "title": "Getting around", "goal": "Ask the way and understand simple directions.",
+      "lessons": [
+        {
+          "id": "es-3-1", "title": "Where is it?",
+          "items": [
+            { "id": "donde-esta", "text": "¿dónde está?", "meaning": "where is it?" },
+            { "id": "la-estacion", "text": "la estación", "meaning": "the station" },
+            { "id": "el-hotel", "text": "el hotel", "meaning": "the hotel" },
+            { "id": "el-bano", "text": "el baño", "meaning": "the bathroom" },
+            { "id": "cerca", "text": "cerca", "meaning": "near" },
+            { "id": "lejos", "text": "lejos", "meaning": "far" }
+          ],
+          "sentences": [
+            { "text": "¿Dónde está la estación?", "meaning": "Where is the station?" },
+            { "text": "El hotel está cerca.", "meaning": "The hotel is near." },
+            { "text": "¿El baño está lejos?", "meaning": "Is the bathroom far?" }
+          ]
+        },
+        {
+          "id": "es-3-2", "title": "Directions",
+          "items": [
+            { "id": "a-la-derecha", "text": "a la derecha", "meaning": "to the right" },
+            { "id": "a-la-izquierda", "text": "a la izquierda", "meaning": "to the left" },
+            { "id": "todo-recto", "text": "todo recto", "meaning": "straight ahead" },
+            { "id": "la-calle", "text": "la calle", "meaning": "the street" },
+            { "id": "la-plaza", "text": "la plaza", "meaning": "the square" },
+            { "id": "gira", "text": "gira", "meaning": "turn" }
+          ],
+          "sentences": [
+            { "text": "Gira a la derecha.", "meaning": "Turn to the right." },
+            { "text": "La plaza está todo recto.", "meaning": "The square is straight ahead." },
+            { "text": "La estación está a la izquierda.", "meaning": "The station is on the left." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-4", "title": "Numbers and time", "goal": "Count to ten, and ask and tell the time.",
+      "lessons": [
+        {
+          "id": "es-4-1", "title": "One to ten",
+          "items": [
+            { "id": "uno", "text": "uno", "meaning": "one" },
+            { "id": "dos", "text": "dos", "meaning": "two" },
+            { "id": "tres", "text": "tres", "meaning": "three" },
+            { "id": "cuatro", "text": "cuatro", "meaning": "four" },
+            { "id": "cinco", "text": "cinco", "meaning": "five" },
+            { "id": "diez", "text": "diez", "meaning": "ten" }
+          ],
+          "sentences": [
+            { "text": "Dos cafés, por favor.", "meaning": "Two coffees, please." },
+            { "text": "Son cinco euros.", "meaning": "It is five euros." },
+            { "text": "Tengo tres hermanos.", "meaning": "I have three siblings." }
+          ]
+        },
+        {
+          "id": "es-4-2", "title": "What time is it?",
+          "items": [
+            { "id": "que-hora-es", "text": "¿qué hora es?", "meaning": "what time is it?" },
+            { "id": "es-la-una", "text": "es la una", "meaning": "it is one o'clock" },
+            { "id": "son-las", "text": "son las", "meaning": "it is (hour)" },
+            { "id": "y-media", "text": "y media", "meaning": "half past" },
+            { "id": "hoy", "text": "hoy", "meaning": "today" },
+            { "id": "manana", "text": "mañana", "meaning": "tomorrow" }
+          ],
+          "sentences": [
+            { "text": "Son las dos y media.", "meaning": "It is half past two." },
+            { "text": "¿Qué hora es ahora?", "meaning": "What time is it now?" },
+            { "text": "Mañana a las diez.", "meaning": "Tomorrow at ten." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-5", "title": "Family", "goal": "Talk about the people in your family.",
+      "lessons": [
+        {
+          "id": "es-5-1", "title": "My family",
+          "items": [
+            { "id": "la-madre", "text": "la madre", "meaning": "the mother" },
+            { "id": "el-padre", "text": "el padre", "meaning": "the father" },
+            { "id": "el-hermano", "text": "el hermano", "meaning": "the brother" },
+            { "id": "la-hermana", "text": "la hermana", "meaning": "the sister" },
+            { "id": "mi", "text": "mi", "meaning": "my" },
+            { "id": "tengo", "text": "tengo", "meaning": "I have" }
+          ],
+          "sentences": [
+            { "text": "Mi madre se llama Rosa.", "meaning": "My mother is called Rosa." },
+            { "text": "Tengo una hermana.", "meaning": "I have a sister." },
+            { "text": "Mi padre es alto.", "meaning": "My father is tall." }
+          ]
+        },
+        {
+          "id": "es-5-2", "title": "Describing people",
+          "items": [
+            { "id": "alto", "text": "alto", "meaning": "tall" },
+            { "id": "simpatico", "text": "simpático", "meaning": "friendly" },
+            { "id": "joven", "text": "joven", "meaning": "young" },
+            { "id": "mayor", "text": "mayor", "meaning": "older" },
+            { "id": "es", "text": "es", "meaning": "is" },
+            { "id": "muy", "text": "muy", "meaning": "very" }
+          ],
+          "sentences": [
+            { "text": "Mi hermano es muy simpático.", "meaning": "My brother is very friendly." },
+            { "text": "Mi hermana es mayor.", "meaning": "My sister is older." },
+            { "text": "Es joven y alto.", "meaning": "He is young and tall." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-6", "title": "A day out", "goal": "Make plans, buy a ticket and say what you like.",
+      "lessons": [
+        {
+          "id": "es-6-1", "title": "Plans",
+          "items": [
+            { "id": "vamos", "text": "vamos", "meaning": "let's go" },
+            { "id": "el-museo", "text": "el museo", "meaning": "the museum" },
+            { "id": "la-playa", "text": "la playa", "meaning": "the beach" },
+            { "id": "el-billete", "text": "el billete", "meaning": "the ticket" },
+            { "id": "abierto", "text": "abierto", "meaning": "open" },
+            { "id": "cerrado", "text": "cerrado", "meaning": "closed" }
+          ],
+          "sentences": [
+            { "text": "Vamos a la playa hoy.", "meaning": "Let's go to the beach today." },
+            { "text": "El museo está cerrado.", "meaning": "The museum is closed." },
+            { "text": "Un billete, por favor.", "meaning": "A ticket, please." }
+          ]
+        },
+        {
+          "id": "es-6-2", "title": "What you like",
+          "items": [
+            { "id": "me-gusta", "text": "me gusta", "meaning": "I like" },
+            { "id": "no-me-gusta", "text": "no me gusta", "meaning": "I don't like" },
+            { "id": "la-musica", "text": "la música", "meaning": "the music" },
+            { "id": "la-comida", "text": "la comida", "meaning": "the food" },
+            { "id": "mucho", "text": "mucho", "meaning": "a lot" },
+            { "id": "tambien", "text": "también", "meaning": "also" }
+          ],
+          "sentences": [
+            { "text": "Me gusta mucho la música.", "meaning": "I like music a lot." },
+            { "text": "No me gusta el té.", "meaning": "I don't like tea." },
+            { "text": "Me gusta la comida también.", "meaning": "I like the food too." }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -61,6 +61,31 @@ export const WORKSPACE_ORDER =['Home', 'Translate', 'Conversation', 'Learn', 'Re
 
 const STORE_KEY = 'formlingo.dock';
 
+function defaultsOf(name: string): string[] {
+  const d = WORKSPACES[name];
+  return d ? AREAS.flatMap((a) => (d[a] ?? []).flatMap((grp) => grp.panels)) : [];
+}
+
+function withNewPanels(saved: Layout, name: string, known: string[] | undefined): Layout {
+  const def = WORKSPACES[name];
+  if (!def) return saved;
+  const have = new Set([...ALL.flatMap((a) => (saved[a] ?? []).flatMap((grp) => grp.panels))]);
+  const seen = new Set(known ?? []);
+  const fresh = defaultsOf(name).filter((id) => !have.has(id) && !seen.has(id));
+  if (!fresh.length) return saved;
+  const out: Layout = JSON.parse(JSON.stringify(saved));
+  for (const a of AREAS) {
+    for (const grp of def[a] ?? []) {
+      for (const id of grp.panels) {
+        if (!fresh.includes(id)) continue;
+        const target = out[a]?.[0] ?? out.center[0];
+        if (target) target.panels.push(id);
+      }
+    }
+  }
+  return out;
+}
+
 class Group {
   readonly el: HTMLElement;
   readonly head: HTMLElement;
@@ -388,7 +413,7 @@ export class Dock {
       if (raw) {
         const s = JSON.parse(raw);
         name = WORKSPACES[s.workspace] ? s.workspace : 'Home';
-        saved = s.layouts?.[name] ?? null;
+        saved = s.layouts?.[name] ? withNewPanels(s.layouts[name], name, s.known?.[name]) : null;
       }
     } catch {
       saved = null;
@@ -409,6 +434,7 @@ export class Dock {
       const s = raw ? JSON.parse(raw) : {};
       s.workspace = this.workspace;
       s.layouts = { ...(s.layouts || {}), [this.workspace]: this.snapshot() };
+      s.known = { ...(s.known || {}), [this.workspace]: defaultsOf(this.workspace) };
       localStorage.setItem(STORE_KEY, JSON.stringify(s));
     } catch {
       return;
@@ -428,7 +454,7 @@ export class Dock {
     let layout: Layout | null = null;
     try {
       const s = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
-      layout = s.layouts?.[name] ?? s.custom?.[name] ?? null;
+      layout = s.layouts?.[name] ? withNewPanels(s.layouts[name], name, s.known?.[name]) : s.custom?.[name] ?? null;
     } catch {
       layout = null;
     }

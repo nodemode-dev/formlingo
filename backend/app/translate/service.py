@@ -60,12 +60,19 @@ def translate(text: str, src: str, tgt: str, alternatives: int = 1, prefer: str 
     except engines.EngineError as err:
         raise TranslateError(str(err)) from None
     done = {i: r[0] for i, r in zip(index, results)}
+    gaps: dict[int, str] = {}
+    for n, i in enumerate(index):
+        stop = index[n + 1] if n + 1 < len(index) else len(units)
+        gap = " " if units[i].get("tail") else ""
+        for u in units[i + 1:stop]:
+            gap += u["text"] + ("\n" if u["kind"] == "break" else "")
+        gaps[i] = gap if n + 1 < len(index) else gap.rstrip(" ")
     return {
         "text": segment.join(units, done),
         "from": source,
         "to": target,
         "detected": found,
         "models": [m.id for m, _, _ in steps],
-        "sentences": [{"source": units[i]["text"], "target": r[0], "alternatives": r[1:]} for i, r in zip(index, results)],
+        "sentences": [{"source": units[i]["text"], "target": r[0], "alternatives": r[1:], "after": gaps[i]} for i, r in zip(index, results)],
         "ms": round((time.perf_counter() - started) * 1000),
     }

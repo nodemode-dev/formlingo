@@ -23,6 +23,10 @@ FormLingo was made from FormAnything's app template, which is FormCAD's skeleton
 | FormDeck (nodemode-dev/formdeck, c63af80): the icon set, verbatim | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/ui/deck-icons.ts` |
 | The FormLingo app icon (the owner's artwork) and the sizes made from it | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `assets/app-icon/`, `src-tauri/icons/`, `frontend/public/favicon.png`, `frontend/public/brand-mark.png` |
 
+### Course content
+
+The courses in `backend/app/learn/courses/` (Spanish, French, German, Italian, Portuguese and Japanese) are original FormLingo content, written for this app, under the repository's Apache-2.0 licence. No words, sentences or course structure were copied from another course or app. Review is scheduled with FSRS-6 through the `fsrs` package (MIT, listed under the model runtimes).
+
 ### Window (frontend)
 
 | Work | Licence | Where |

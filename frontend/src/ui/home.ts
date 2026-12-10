@@ -102,8 +102,6 @@ export interface Planned {
 const PLANNED: Planned[] = [
   { id: 'scenes', title: 'Scenes', icon: 'slides', what: 'Role plays to choose from: order a coffee, check in, ask the way, or one you describe.', when: 'FormLingo 0.7.0' },
   { id: 'talk', title: 'Talk', icon: 'talk', what: 'Talk with the local tutor by voice or by text. It answers in your new language and corrects you gently.', when: 'FormLingo 0.7.0', needs: 'The tutor model and a speech model, from Models.' },
-  { id: 'decks', title: 'Decks', icon: 'layers', what: 'Your words in decks: from lessons, from your phrasebook, or made from your own files.', when: 'FormLingo 0.6.0' },
-  { id: 'words', title: 'Words', icon: 'words', what: 'Every word you have met, with its meaning, an example and when it comes back.', when: 'FormLingo 0.6.0' },
 ];
 
 export function plannedPanel(p: Planned): Panel {

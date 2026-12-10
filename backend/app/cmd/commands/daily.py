@@ -6,7 +6,8 @@ from app.learn import daily
 
 
 def _context(doc) -> tuple[int, bool]:
-    return len(doc.data["words"]), doc.data["settings"].get("quests") == "on"
+    from app.quests import state
+    return len(doc.data["words"]), state.is_on()
 
 
 def note(doc, **counts: int) -> list[str]:

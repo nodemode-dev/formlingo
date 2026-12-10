@@ -24,7 +24,7 @@ export function openPaths(paths: string[]): void {
   const name = base(paths[0]);
   if (TEXT.includes(e)) toast(`${name}: subtitles, web pages and JSON open as lessons from FormLingo 0.9.0. Translate takes .txt, .md, .docx and .pdf today.`);
   else if (AUDIO.includes(e)) toast(`FormLingo hears .wav, .mp3, .m4a, .ogg, .opus, .flac and .webm; ${name} is not one of them.`, 'error');
-  else if (IMAGE.includes(e)) toast(`${name} will be read and translated in place from FormLingo 0.8.0.`);
+  else if (IMAGE.includes(e)) toast(`FormLingo reads .png, .jpg, .webp, .gif and .bmp images; ${name} is not one of them.`, 'error');
   else toast(`FormLingo does not open .${e || 'unnamed'} files. It opens text, documents, subtitles, audio and images.`, 'error');
 }
 

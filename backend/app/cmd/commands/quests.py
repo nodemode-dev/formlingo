@@ -2,11 +2,13 @@ import time
 
 from app.cmd.commands.daily import note
 from app.cmd.registry import CommandError, Param, command
+from app.learn import progress
 from app.models.languages import LANGUAGES
 from app.quests import client, relay, state
 from app.tutor.session import level_for
 
 KINDS = ("rate", "choose", "fix", "write")
+XP_PER_ANSWER = 1
 LEVELS = ("new", "early", "growing")
 ROUND = 8
 
@@ -141,7 +143,7 @@ def start(doc, limit: int = ROUND) -> dict:
 @command(
     "quest.answer",
     "Answer a Quest Sentence",
-    "Keep one answer to send to formai.quest: kind rate (rating 1 to 3, 3 is good as it is), choose (choice 0 for the draft or 1 for the other wording), fix or write (text). Answers are sent with quest.send.",
+    "Keep one answer to send to formai.quest (1 XP each): kind rate (rating 1 to 3, 3 is good as it is), choose (choice 0 for the draft or 1 for the other wording), fix or write (text). Answers are sent with quest.send.",
     params=(
         Param("item", "string", "The sentence id from quest.start.", True, 40),
         Param("kind", "string", "rate, choose, fix or write.", True, 10),
@@ -176,8 +178,9 @@ def answer(doc, item: str, kind: str, text: str = "", choice: int = -1, rating: 
         if item not in d["answered"]:
             d["answered"].append(item)
     d = state.change(fn)
+    doc.put("progress", lambda p: progress.add_xp(p, XP_PER_ANSWER))
     note(doc, contributed=1)
-    return {"waiting": len(d["outbox"])}
+    return {"waiting": len(d["outbox"]), "xp": XP_PER_ANSWER}
 
 
 @command(

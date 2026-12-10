@@ -69,7 +69,7 @@ FormLingo ships no model weights. Each is downloaded only when the person presse
 | Kokoro 82M ONNX (q8f16) and eleven voices | Apache-2.0 (hexgrad) | onnx-community/Kokoro-82M-v1.0-ONNX |
 | paraphrase-multilingual-MiniLM-L12-v2 ONNX int8 | Apache-2.0 upstream (sentence-transformers); the ONNX mirror pinned in `pins.json` carries no licence tag of its own, so this row is flagged until the mirror states one or FormLingo converts the upstream model itself | Xenova/paraphrase-multilingual-MiniLM-L12-v2 |
 
-Not used, by decision: NLLB-200 (CC-BY-NC-4.0, non-commercial), the Piper engine (GPL-3.0), TranslateGemma (owner's choice), and espeak-ng (GPL-3.0) inside the frozen engine.
+Not used, by decision: NLLB-200 (CC-BY-NC-4.0, non-commercial), the Piper engine (GPL-3.0), TranslateGemma (owner's choice), and espeak-ng (GPL-3.0) inside the frozen engine. Because of the last, `kokoro-onnx` (which requires `espeakng-loader` and `phonemizer`, GPL-3.0) and misaki's English extra (which requires `phonemizer`) are not installed, and the Kokoro model is listed but not used; FormLingo speaks with the operating system's own voices through the window's speech synthesis, which ships nothing.
 
 ### Desktop shell
 

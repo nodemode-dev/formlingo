@@ -2,6 +2,165 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.11.1
+
+- Fixed: the engine failed to start where the optional model runtimes are not installed, which is how CI builds it. `fsrs` and `numpy` were imported when the engine loaded. They now load when a review or a recording first needs them, and a missing `fsrs` says to run `./formlingo install-models`. The backend selfcheck and the agents check pass again.
+
+## 0.11.0
+
+Ready to build and test: desktop builds that carry everything they need, agents with better guidance, and documentation for every part.
+
+For the person using it:
+
+- **Desktop:** a desktop build now carries every runtime it needs, and all of their files. Before, it could not hear recordings: Whisper's voice-activity model was missing, and `install-desktop` did not install the runtimes at all. A Linux `.deb` was built, installed and started.
+- **Docs:** the README's front page shows what FormLingo does, with a guide for each part. It says exactly what is sent over the network, now that formai.quest exists.
+- **Help:** `SUPPORT.md`, issue forms for bugs and ideas (security reports stay private), and the wiki (source in `.docs/wiki`): Getting Started, Architecture, Privacy and Troubleshooting, and a page for each part of the app.
+
+For developers:
+
+- **MCP:** the server lists resources (`formlingo://guide/[area]`, the driving skill's guides) and three prompts (practice-today, lesson-from-text, translate-and-keep). Its instructions now say which changes are records rather than undo steps, and name the two consents.
+- **Skills:** both packs pass the god-tier skill creator's validator with no failures or warnings. The fixes: square-bracket placeholders, valid frontmatter, and descriptions that cover every phrase in their trigger sets.
+  - A models sub-skill: the licence is accepted only after the person says yes.
+  - `evals/evals.json` in each pack: four evaluations and sixteen trigger phrasings.
+- **Desktop:** `freeze_backend` collects faster-whisper's data, llama.cpp's libraries and CTranslate2's binaries. `install-desktop` installs the model runtimes. `apps/formlingo.json` turns on MSVC for the Windows build. The local model is closed at exit. `docs/desktop.md` covers building, what is inside, and what was checked.
+- **Process:** `.docs/BRANCHING.md`, a pull-request template, and CONTRIBUTING and SECURITY brought up to date.
+
+## 0.10.0
+
+Quests: three a day from what you are learning, and formai.quest, the open translation commons you can choose to help.
+
+For the person using it:
+
+- Today's quests: three small goals each day, such as earn your goal plus 10 XP, finish two lessons, say five sentences aloud or learn eight new words. Shown in Progress and on Home. Each finished quest gives 5 XP, and a running count is kept.
+- Learn, Quests (formai.quest): read in plain words what it is and what would be sent, then join, with a name for credit if you want one. Rounds of up to eight real sentences people asked to have translated, at your level: rate a draft, choose the better of two, or correct it. Answers earn 1 XP each and go to formai.quest when the round ends. Report anything that should not be there. Leave at any time.
+- Preferences, Network, Home and About say exactly what Quests sends and fetches, and that nothing is sent unless you join.
+
+For developers:
+
+- Daily quests: `backend/app/learn/daily.py`, `quests.today`, a `daily` live event; `./formlingo cli quests`.
+- formai.quest client: `backend/app/quests/` (consent and outbox state outside undo, the relay reader, the sender, a pure-Python Ed25519 verifier) and `quest.status`, `join`, `leave`, `refresh`, `start`, `answer`, `send` and `report`. `FORMLINGO_RELAY`, `FORMLINGO_RELAY_KEY` and `FORMLINGO_QUEST_SERVER` point it at a test relay and server.
+- The formai.quest server (separate repository, 0.1.0) and the formlingo-relay design (its `docs/RELAY.md`) were built alongside, and the client was run end to end against them.
+- The driving skill has a quests sub-skill (consent first; the learner answers, not the agent). `docs/quests.md`.
+
+## 0.9.0
+
+Your own lessons: from a text, a document, subtitles, a web page, a recording, a photo or a conversation.
+
+For the person using it:
+
+- Learn, Make: paste a text or choose a file. FormLingo picks its useful sentences and the words that matter in them, with their meanings, and shows a draft where every meaning can be corrected and any word left out. Save and Start puts the pack on your Learn path and opens its first lesson.
+- Make a Lesson from Image, the Conversation transcript, Translate (Make a Lesson from This Text) and Home.
+- Subtitles (.srt, .vtt) and saved web pages dropped on the window become lessons; .json and .flpack packs are added as courses.
+- Yours, beside Progress, lists your packs with Open, Share (a .flpack file for a friend) and Remove.
+- Fixed: Models now lists the Gemma image reader (0.8.0 left it out) and filters by Tutor and Images. Panels added in a new version, such as Image, now appear in layouts saved by an older one; a panel you closed stays closed. An opened lesson comes to the front. Home says "Best: 1 day".
+
+For developers:
+
+- New commands `lesson.make`, `lesson.make_file`, `course.import`, `course.import_file`, `course.export`, `course.remove`; `save: false` returns an editable draft. `backend/app/learn/maker.py` picks sentences and words by rule and glosses them with the translator.
+- A course whose lesson ids another course uses is refused. Lesson ids are unique across courses (`docs/courses.md`).
+- `./formlingo cli lesson FILE [TITLE]`. The driving skill has an own-lessons sub-skill; `docs/own-lessons.md`.
+- Saved dock layouts record the default panels they knew (`known`).
+
+## 0.8.0
+
+Images: read a menu, a sign or a screenshot, and translate it line by line.
+
+For the person using it:
+
+- Translate, Image: choose a picture, paste a screenshot or drop a photo, and FormLingo reads its text on this computer, line by line as it goes, then shows each line's translation beside it. Listen to any line, save one or all of them to the phrasebook, or copy them. A translated image is kept in History, marked Image.
+- Models offers the Gemma 4 E2B image reader (about 0.5 GB, Apache-2.0), which works with the tutor's Gemma model; without it, FormLingo reads images through Ollama when it is running.
+- Dropping a picture anywhere in the window opens it in Image; Translate, Read an Image... does the same from the menu and the command palette.
+
+For developers:
+
+- New command `image.read {path, to?, from?}`, `POST /api/image/read` for bytes and `GET /api/image/file` for showing a chosen picture; each read line streams as an `image` live event.
+- `backend/app/vision/read.py` reads with the local Gemma plus its projector (`Gemma4ChatHandler`) or Ollama, and translates with the usual translator. `docs/images.md` has measured speed and honest limits.
+- `./formlingo cli read IMAGE [TO]`. The driving skill has an images sub-skill.
+- MCP tool descriptions no longer claim an undo step for commands that keep a record instead.
+
+## 0.7.0
+
+Talk: a tutor on your own computer, and feedback on how you sound.
+
+For the person using it:
+
+- Talk: role play with a tutor that runs on this computer (Gemma 4 E2B) or in Ollama. Seven scenes, from just chatting to the pharmacy, or describe your own. The tutor stays in the scene, speaks at your level, answers as you watch, and shows a gentle fix under your line when you made a mistake. Every tutor line can be heard, explained, shown in your language and saved to your phrasebook. Type or speak.
+- Practise Due Words starts a chat that works in the words you are reviewing.
+- Speak exercises show each word clear, unclear or missed, and Why? on a wrong answer asks the tutor to explain. Translate gains Explain for the sentence you clicked.
+- Models offers the Gemma 4 E2B tutor (2.8 GB, Apache-2.0); Preferences, Speech chooses where the tutor runs and says whether this computer and Ollama are ready.
+
+For developers:
+
+- New commands: `talk.scenes`, `talk.start`, `talk.say`, `talk.explain`, `talk.practice`, `speech.pronounce`; the `tutor` setting; `POST /api/speech/pronounce`.
+- `backend/app/tutor/`: the local and Ollama providers, scenes, and the chat. Tutor tokens stream as `tutor` live events.
+- `llama-cpp-python` 0.3.38 joins the optional runtimes. `docs/talk.md` has measured speeds and honest limits.
+- The window's `api.run` takes a timeout for known slow commands.
+- The driving skill has a talk sub-skill.
+
+## 0.6.0
+
+Learn: courses, lessons, review on time, and a streak that is kind.
+
+For the person using it:
+
+- Six courses written for FormLingo: Spanish (six units, from hello to a day out), and starters in French, German, Italian, Portuguese and Japanese (with romaji). Pick one on the path or on Home.
+- Lessons mix seven kinds of exercise: what does this mean, how do you say this, typing, building a sentence from tiles, matching pairs, typing what you hear, and saying a sentence aloud. New words come first. Answers are checked kindly: punctuation and capitals never count, and a missing accent or small typo passes with the right spelling shown.
+- Review brings each word back just before you would forget it (FSRS-6). Words shows every word with how well you know it and when it comes back. Your phrasebook can become a deck to study.
+- Progress: a daily XP goal (10, 20, 30 or 50), a streak that counts the days you reach it, freezes you earn every seven days (never bought), a holiday pause, the last seven days, and your recent mistakes. Answers in a row build a combo, and long runs earn bonus XP.
+- Home shows today's goal, streak and due words; Continue Learning (Ctrl or Cmd with L) and Start Review are in the Learn menu.
+
+For developers:
+
+- New commands: `course.list`, `course.path`, `course.start`, `lesson.start`, `lesson.answer`, `lesson.finish`, `review.start`, `progress.get`, `goal.set`, `streak.pause`, `mistakes.list`, `words.list`, `deck.list`, `deck.from_phrasebook`.
+- `docs/courses.md`: the course format. Courses in the data folder's `courses` folder load next to the built-in ones.
+- `progress` and `words` are recorded collections like `history`: lessons are never undone.
+- The frozen engine now carries the model pins and the courses as data files.
+- The driving skill has a learning sub-skill.
+
+## 0.5.0
+
+Voice: speak instead of typing, hear translations aloud, and talk across two languages.
+
+For the person using it:
+
+- Conversation: two halves, one per person, each with its own language and microphone. Press the microphone, speak, press again: the other person reads your words in their language and hears them spoken. Transcript beside it keeps both sides, to copy or save as a text file. Ctrl or Cmd with Shift and 1 or 2 is each person's microphone.
+- Translate: speak instead of typing, and listen to either side.
+- Open or drop a recording (.wav, .mp3, .m4a, .ogg, .opus, .flac, .webm) to have it written down and translated.
+- Preferences, Speech: the speech model, a voice and a speed for each language, and a microphone test that shows what it heard.
+- History marks the translations you spoke.
+- Speech is heard on this computer with Whisper (base by default, small for harder accents) and spoken with your computer's own voices. Kokoro voices are not used yet; Models and Preferences say why.
+
+For developers:
+
+- New commands: `speech.transcribe`, `speech.turn`, `conversation.save` (window only); the `speech` setting.
+- `POST /api/speech/transcribe` and `/api/speech/turn` take WAV bytes from the window, behind the window key.
+- `backend/app/speech/`: FormLingo decodes audio itself (soundfile, then PyAV) because faster-whisper 1.2.1's decoder breaks on PyAV 19.
+- `./formlingo cli hear FILE [TO]`.
+- The Mac app declares its microphone use (`Info.plist`) and carries the audio-input entitlement.
+- `docs/speech.md` with measured speeds; the driving skill has a speech sub-skill.
+
+## 0.4.0
+
+Translate: an offline translator for text and documents, with history and a phrasebook.
+
+For the person using it:
+
+- Translate: type or paste on the left, read the translation on the right. FormLingo detects the language, keeps your paragraphs, and translates as you pause (Ctrl or Cmd with Enter goes at once).
+- Click a word in the translation for its meanings, and save it to your phrasebook. Click a sentence for other ways to say it.
+- Swap languages, copy the translation, save it to your phrasebook, or translate a whole .txt, .md, .docx or .pdf file: the translation is saved beside the original. Dropping a document on the window does the same.
+- History keeps every translation, newest first, searchable; the same text translated again moves to the top. Phrasebook keeps what you save, searchable, and exports to a CSV file for spreadsheets and flashcard apps.
+- Home shows your three most recent translations.
+- Preferences has a Languages section: the language you speak and the one you translate into.
+- A single-direction OPUS-MT model is used when you have it (about five times faster); M2M100 covers every other pair, and two models can be chained through English.
+
+For developers:
+
+- New commands: `translate.text`, `translate.word`, `translate.detect`, `translate.pairs`, `translate.file`, `translate.files`, `history.list`, `history.remove`, `history.clear`, `phrase.export`, `settings.get`, `settings.set`.
+- `backend/app/translate/`: detection, routing, segmentation, CTranslate2 engines, the service and documents. `docs/translation.md` explains each step and has the measured speeds.
+- Recorded collections: `Document.record` adds to `history` without an undo step, and undo and redo leave history as it is.
+- `./formlingo cli translate TO TEXT` (or `-` for standard input).
+- The driving skill has a translate-and-history sub-skill.
+
 ## 0.3.0
 
 Models: FormLingo can now fetch the open models it runs on your computer.

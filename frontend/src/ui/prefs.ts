@@ -295,7 +295,8 @@ export class Preferences {
     const g = groupEl('What FormLingo sends');
     q(g, '.fx-prefs-rows').append(
       el('<p class="fx-note fx-prefs-note">Nothing, unless you ask. Lessons, reviews, translations, speech and your words stay on this computer. FormLingo talks only to its own engine on 127.0.0.1.</p>'),
-      el('<p class="fx-note fx-prefs-note">The network is used only when you press Download in Models: each file comes from the address shown beside it and is checked against its pinned SHA-256 before it is used.</p>'),
+      el('<p class="fx-note fx-prefs-note">The network is used when you press Download in Models: each file comes from the address shown beside it and is checked against its pinned SHA-256 before it is used.</p>'),
+      el('<p class="fx-note fx-prefs-note">And only if you join formai.quest (Learn, Quests): FormLingo then downloads sentences signed by formai.quest at most once an hour, and sends the answers you give in a round, with an anonymous key and the name you chose. Leave Quests to stop both.</p>'),
     );
     body.append(g);
   }

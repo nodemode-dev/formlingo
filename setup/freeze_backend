@@ -48,12 +48,17 @@ src="$(app_native_path "$FORMLINGO_ROOT")"
 extra=()
 python -c "import winpty" 2>/dev/null && extra+=(--hidden-import winpty --collect-binaries winpty)
 python -c "import ptyprocess" 2>/dev/null && extra+=(--hidden-import ptyprocess)
+python -c "import faster_whisper" 2>/dev/null && extra+=(--collect-data faster_whisper)
+python -c "import llama_cpp" 2>/dev/null && extra+=(--collect-all llama_cpp)
+python -c "import ctranslate2" 2>/dev/null && extra+=(--collect-binaries ctranslate2)
+python -c "import fsrs" 2>/dev/null || app_say "warning: the model runtimes are not installed, so this engine will not translate, hear or schedule reviews; run ./formlingo install-models first"
 [ -z "${FORMLINGO_PYI_ARCH:-}" ] || extra+=(--target-arch "$FORMLINGO_PYI_ARCH")
 [ ! -d "$FORMLINGO_ROOT/backend/app/data" ] || extra+=(--add-data "$src/backend/app/data${sep}app/data")
 rm -rf build/pyinstaller dist-engine
 PYTHONPATH="$src/backend${PYTHONPATH:+$sep$PYTHONPATH}" pyinstaller --noconfirm --clean --onedir --name formlingo-engine \
   --distpath dist-engine --workpath build/pyinstaller --specpath build/pyinstaller \
   --add-data "$src/frontend/dist${sep}frontend_dist" --add-data "$src/skills${sep}skills" \
+  --add-data "$src/backend/app/models/pins.json${sep}app/models" --add-data "$src/backend/app/learn/courses${sep}app/learn/courses" \
   --paths "$src/backend" --collect-submodules app --collect-submodules uvicorn \
   ${extra[@]+"${extra[@]}"} \
   "$src/backend/formlingo_engine.py"

@@ -46,20 +46,45 @@ const g = (panels: string[], size = 1): GroupSpec => ({ panels, active: panels[0
 
 export const WORKSPACES: Record<string, Layout> = {
   Home: { left: [], center: [g(['home'])], right: [], bottom: [], leftW: 0, rightW: 0, bottomH: 0 },
-  Translate: { left: [], center: [g(['translate'])], right: [g(['history', 'phrasebook'])], bottom: [], leftW: 0, rightW: 320, bottomH: 0 },
+  Translate: { left: [], center: [g(['translate', 'image'])], right: [g(['history', 'phrasebook'])], bottom: [], leftW: 0, rightW: 320, bottomH: 0 },
   Conversation: { left: [], center: [g(['conversation'])], right: [g(['transcript'])], bottom: [], leftW: 0, rightW: 340, bottomH: 0 },
-  Learn: { left: [g(['path'])], center: [g(['lesson'])], right: [g(['progress'])], bottom: [], leftW: 300, rightW: 300, bottomH: 0 },
+  Learn: { left: [g(['path'])], center: [g(['lesson', 'make', 'quest'])], right: [g(['progress', 'mine'])], bottom: [], leftW: 300, rightW: 300, bottomH: 0 },
   Review: { left: [], center: [g(['review'])], right: [g(['mistakes', 'progress'])], bottom: [], leftW: 0, rightW: 320, bottomH: 0 },
   Talk: { left: [g(['scenes'])], center: [g(['talk'])], right: [], bottom: [], leftW: 300, rightW: 0, bottomH: 0 },
   Words: { left: [g(['decks'])], center: [g(['words'])], right: [], bottom: [], leftW: 280, rightW: 0, bottomH: 0 },
   Models: { left: [], center: [g(['models'])], right: [], bottom: [], leftW: 0, rightW: 0, bottomH: 0 },
 };
 
-const CENTER_PANELS = new Set(['home', 'translate', 'conversation', 'lesson', 'review', 'talk', 'words', 'models']);
+const CENTER_PANELS = new Set(['home', 'translate', 'image', 'conversation', 'lesson', 'make', 'quest', 'review', 'talk', 'words', 'models']);
 
 export const WORKSPACE_ORDER =['Home', 'Translate', 'Conversation', 'Learn', 'Review', 'Talk', 'Words', 'Models'];
 
 const STORE_KEY = 'formlingo.dock';
+
+function defaultsOf(name: string): string[] {
+  const d = WORKSPACES[name];
+  return d ? AREAS.flatMap((a) => (d[a] ?? []).flatMap((grp) => grp.panels)) : [];
+}
+
+function withNewPanels(saved: Layout, name: string, known: string[] | undefined): Layout {
+  const def = WORKSPACES[name];
+  if (!def) return saved;
+  const have = new Set([...ALL.flatMap((a) => (saved[a] ?? []).flatMap((grp) => grp.panels))]);
+  const seen = new Set(known ?? []);
+  const fresh = defaultsOf(name).filter((id) => !have.has(id) && !seen.has(id));
+  if (!fresh.length) return saved;
+  const out: Layout = JSON.parse(JSON.stringify(saved));
+  for (const a of AREAS) {
+    for (const grp of def[a] ?? []) {
+      for (const id of grp.panels) {
+        if (!fresh.includes(id)) continue;
+        const target = out[a]?.[0] ?? out.center[0];
+        if (target) target.panels.push(id);
+      }
+    }
+  }
+  return out;
+}
 
 class Group {
   readonly el: HTMLElement;
@@ -388,7 +413,7 @@ export class Dock {
       if (raw) {
         const s = JSON.parse(raw);
         name = WORKSPACES[s.workspace] ? s.workspace : 'Home';
-        saved = s.layouts?.[name] ?? null;
+        saved = s.layouts?.[name] ? withNewPanels(s.layouts[name], name, s.known?.[name]) : null;
       }
     } catch {
       saved = null;
@@ -409,6 +434,7 @@ export class Dock {
       const s = raw ? JSON.parse(raw) : {};
       s.workspace = this.workspace;
       s.layouts = { ...(s.layouts || {}), [this.workspace]: this.snapshot() };
+      s.known = { ...(s.known || {}), [this.workspace]: defaultsOf(this.workspace) };
       localStorage.setItem(STORE_KEY, JSON.stringify(s));
     } catch {
       return;
@@ -428,7 +454,7 @@ export class Dock {
     let layout: Layout | null = null;
     try {
       const s = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
-      layout = s.layouts?.[name] ?? s.custom?.[name] ?? null;
+      layout = s.layouts?.[name] ? withNewPanels(s.layouts[name], name, s.known?.[name]) : s.custom?.[name] ?? null;
     } catch {
       layout = null;
     }

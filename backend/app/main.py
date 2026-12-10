@@ -24,6 +24,8 @@ ROUTERS = [
     ("app.routers.commands", "/api/commands"),
     ("app.routers.doc", "/api"),
     ("app.routers.files", "/api"),
+    ("app.routers.speech", "/api"),
+    ("app.routers.images", "/api"),
     ("app.routers.terminal", "/api"),
     ("app.routers.agents", "/api"),
     ("app.routers.chat", "/api/agent/claude"),

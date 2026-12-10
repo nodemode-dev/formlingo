@@ -48,7 +48,7 @@ export function showAbout(): void {
       <img class="fl-about-mark" src="/brand-mark.png" width="72" height="72" alt="">
       <div class="fl-about-name">FormLingo</div>
       <div class="fl-about-version">Version ${escapeHtml(VERSION)}</div>
-      <p class="cv-note">Learn a language and translate on your own computer: lessons, review, speaking and an offline translator, with no account and nothing sent anywhere.</p>
+      <p class="cv-note">Learn a language and translate on your own computer: lessons, review, speaking and an offline translator, with no account and nothing sent anywhere unless you join formai.quest.</p>
       <p class="cv-note">Apache-2.0. Copyright 2026 NodeAgentc, Inc. Third-party works and their licences are listed in NOTICE.md.</p>
     </div>`));
     about.button('Done', 'primary', () => about?.close());

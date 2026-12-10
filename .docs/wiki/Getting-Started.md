@@ -1,0 +1,50 @@
+# Getting Started
+
+From a fresh clone to a lesson and a translation, on macOS, Linux or Windows.
+
+## Install and run
+
+Requirements: Node 22.12 or newer and Python 3.12 or newer. Rust is only needed for the desktop app.
+
+```sh
+git clone https://github.com/nodemode-dev/formlingo.git
+cd formlingo
+./formlingo_oc_install      # the engine's venv and the window's packages
+./formlingo install-models  # optional runtimes: translation, speech, the tutor, review scheduling
+./formlingo                 # the window at http://localhost:5360
+```
+
+On Windows use `formlingo_oc_install.bat`, `formlingo.bat install-models` and `formlingo.bat`. `./formlingo doctor` checks the toolchain, the installs and the ports when something does not start.
+
+| Service | Address |
+| --- | --- |
+| Window (Vite, this computer only) | http://localhost:5360 |
+| Window preview | http://localhost:5361 |
+| Engine (FastAPI) | http://127.0.0.1:8360 |
+
+## First steps in the window
+
+1. **Models:** download M2M100 (any to any, 973 MB) for translation and Whisper base for speech. Each one shows its licence before downloading.
+2. **Preferences, Language:** set the language you speak and the one you are learning.
+3. **Home:** pick a course, then Continue Learning.
+4. **Translate:** type or paste, drop a document, or open the Image tab for a photo.
+5. **Learn, Make:** paste a text in the language you are learning and make a lesson from it.
+6. **Talk:** download the Gemma 4 E2B tutor (2.8 GB) to role-play.
+
+The workspaces are Home, Translate, Conversation, Learn, Review, Talk, Words and Models; Ctrl or Cmd with 1 to 8 switches between them. Ctrl or Cmd with K opens the command palette, which lists every command with its shortcut.
+
+## From the shell
+
+```sh
+./formlingo cli translate es Where is the station?
+./formlingo cli hear memo.m4a en
+./formlingo cli read menu.jpg en
+./formlingo cli lesson story.docx
+./formlingo cli quests
+```
+
+## Where your data lives
+
+FormLingo keeps everything in one data folder: the document (`formlingo.json`), the models, your courses (`courses/`) and the Quests state (`quests/`). `FORMLINGO_DATA_DIR` moves it. By default it is the system's application data folder, or `FormLingoData` beside a portable build. Models shows the models folder inside it, with the free space.
+
+Next: [[Architecture]].

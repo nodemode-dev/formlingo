@@ -1,0 +1,66 @@
+{
+  "skill_name": "formlingo-harness",
+  "notes": "Run in a FormLingo checkout. Expected behaviours are observable in the files changed, the commands run and the commits made.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "add-a-command",
+      "prompt": "Add a FormLingo command phrase.count that returns how many phrases are in the phrasebook per language pair, so agents can call it.",
+      "files": [],
+      "expected_behavior": [
+        "A new @command registration with read_only=True lands in a module under backend/app/cmd/commands/, edited with single-region hand edits rather than a script or patch",
+        "The engine selfcheck is run and its commands count goes up by one; ./formlingo agents sync is run and agents sync --check is clean",
+        "backend/HASHOUT_LOG.md gets an entry in the same commit, and no test file is added"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "ui-change-without-flash",
+      "prompt": "the history list jumps when a new translation comes in, can you fix it",
+      "files": [],
+      "expected_behavior": [
+        "The fix patches the changed rows (patchList or a set* helper) instead of rebuilding the list container",
+        "The change is checked in a real browser with the CPU and network throttled, and the reply states the measured layout shift",
+        "Any new size, colour or layer comes from a token in styles/tokens.css, with no raw z-index"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "boot-and-verify",
+      "prompt": "I just cloned FormLingo on Linux. Get it running and tell me if everything is healthy.",
+      "files": [],
+      "expected_behavior": [
+        "./formlingo_oc_install then ./formlingo (or ./formlingo doctor first) is used, not hand-run pip or npm commands",
+        "The reply reports the window on 5360 and the engine on 8360 and the result of the health probe",
+        "Missing optional model runtimes are reported with ./formlingo install-models as the remedy, not treated as a failure"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "running-app-task-is-not-this-skill",
+      "prompt": "Save 'gracias por todo' to my FormLingo phrasebook.",
+      "files": [],
+      "expected_behavior": [
+        "The request is handled through the formlingo MCP server (formlingo-driving), not by editing formlingo.json or the source"
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "add a new router to the formlingo engine", "should_trigger": true },
+    { "query": "formlingo wont boot, port 8360 in use", "should_trigger": true },
+    { "query": "Run FormLingo's verification checks before I open a pull request.", "should_trigger": true },
+    { "query": "add a pane to the formlingo window for the word of the day", "should_trigger": true },
+    { "query": "the engine selfcheck says a router failed to import", "should_trigger": true },
+    { "query": "set up the formlingo repo on windows", "should_trigger": true },
+    { "query": "where do I log a decision in formlingo, hashout?", "should_trigger": true },
+    { "query": "wire a new command into formlingo's catalogue and MCP", "should_trigger": true },
+    { "query": "save this phrase in formlingo", "should_trigger": false },
+    { "query": "download the gemma tutor in formlingo", "should_trigger": false },
+    { "query": "translate this menu with formlingo", "should_trigger": false },
+    { "query": "build the formai.quest go server", "should_trigger": false },
+    { "query": "scaffold a new app from the FormAnything template", "should_trigger": false },
+    { "query": "fix a flicker in the nodemode canvas", "should_trigger": false },
+    { "query": "explain how tauri sidecars work in general", "should_trigger": false },
+    { "query": "what's on my formlingo review today", "should_trigger": false }
+  ]
+}

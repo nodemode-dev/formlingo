@@ -1,0 +1,58 @@
+{
+  "format": "formlingo-course", "version": 1, "id": "it", "language": "it", "from": "en", "title": "Italian",
+  "summary": "Everyday Italian to start with: greetings and introductions, then the café.",
+  "units": [
+    { "id": "it-1", "title": "Hello", "goal": "Greet someone and say who you are.", "lessons": [
+      { "id": "it-1-1", "title": "Greetings", "items": [
+        { "id": "ciao", "text": "ciao", "meaning": "hi" },
+        { "id": "buongiorno", "text": "buongiorno", "meaning": "good morning" },
+        { "id": "arrivederci", "text": "arrivederci", "meaning": "goodbye" },
+        { "id": "grazie", "text": "grazie", "meaning": "thank you" },
+        { "id": "per-favore", "text": "per favore", "meaning": "please" },
+        { "id": "si", "text": "sì", "meaning": "yes" }
+      ], "sentences": [
+        { "text": "Ciao, buongiorno.", "meaning": "Hi, good morning." },
+        { "text": "Un caffè, per favore.", "meaning": "A coffee, please." },
+        { "text": "Grazie, arrivederci.", "meaning": "Thank you, goodbye." }
+      ] },
+      { "id": "it-1-2", "title": "Who are you?", "items": [
+        { "id": "mi-chiamo", "text": "mi chiamo", "meaning": "my name is" },
+        { "id": "sono", "text": "sono", "meaning": "I am" },
+        { "id": "e-tu", "text": "e tu?", "meaning": "and you?" },
+        { "id": "come-stai", "text": "come stai?", "meaning": "how are you?" },
+        { "id": "bene", "text": "bene", "meaning": "well" },
+        { "id": "piacere", "text": "piacere", "meaning": "nice to meet you" }
+      ], "sentences": [
+        { "text": "Mi chiamo Giulia, e tu?", "meaning": "My name is Giulia, and you?" },
+        { "text": "Sto bene, grazie.", "meaning": "I am well, thank you." },
+        { "text": "Sono Luca, piacere.", "meaning": "I am Luca, nice to meet you." }
+      ] }
+    ] },
+    { "id": "it-2", "title": "At the café", "goal": "Order and pay.", "lessons": [
+      { "id": "it-2-1", "title": "Ordering", "items": [
+        { "id": "il-caffe", "text": "il caffè", "meaning": "the coffee" },
+        { "id": "lacqua", "text": "l'acqua", "meaning": "the water" },
+        { "id": "il-te", "text": "il tè", "meaning": "the tea" },
+        { "id": "il-cornetto", "text": "il cornetto", "meaning": "the croissant" },
+        { "id": "vorrei", "text": "vorrei", "meaning": "I would like" },
+        { "id": "con-latte", "text": "con latte", "meaning": "with milk" }
+      ], "sentences": [
+        { "text": "Vorrei un caffè.", "meaning": "I would like a coffee." },
+        { "text": "Un tè con latte, per favore.", "meaning": "A tea with milk, please." },
+        { "text": "Acqua e un cornetto.", "meaning": "Water and a croissant." }
+      ] },
+      { "id": "it-2-2", "title": "Paying", "items": [
+        { "id": "il-conto", "text": "il conto", "meaning": "the bill" },
+        { "id": "quanto", "text": "quanto?", "meaning": "how much?" },
+        { "id": "la-carta", "text": "la carta", "meaning": "the card" },
+        { "id": "in-contanti", "text": "in contanti", "meaning": "in cash" },
+        { "id": "qui", "text": "qui", "meaning": "here" },
+        { "id": "e", "text": "è", "meaning": "it is" }
+      ], "sentences": [
+        { "text": "Il conto, per favore.", "meaning": "The bill, please." },
+        { "text": "Quanto costa?", "meaning": "How much does it cost?" },
+        { "text": "Pago con la carta.", "meaning": "I pay by card." }
+      ] }
+    ] }
+  ]
+}

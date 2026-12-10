@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The Mac app may ask for the microphone · 0.5.0 (Info.plist, entitlements.plist)
+
+Speak in Translate, Conversation and the microphone test record in the window with `getUserMedia`. On macOS a WebKit window can reach the microphone only when the app's Info.plist carries `NSMicrophoneUsageDescription` (the sentence macOS shows when it asks), and with the hardened runtime on, the signed app also needs `com.apple.security.device.audio-input`. Tauri 2 merges `src-tauri/Info.plist` into the bundle's own. Windows and Linux need nothing here. Read, not run: no Mac is available here.
+
 ## The window may open the system's Open and Save dialogs and build the macOS menu · 0.2.0 (capabilities/default.json)
 
 The window's file picker uses the system dialogs in the app (`@tauri-apps/plugin-dialog`, already initialised in `main.rs`), and on macOS the window builds the global menu bar from its own menu table (`@tauri-apps/api/menu`). The capability grants exactly `dialog:allow-open`, `dialog:allow-save` and `core:menu:default`; nothing wider, such as reading or writing files from the window, is granted (contract 4.22).

@@ -64,6 +64,31 @@ def listing(doc, filter: str = "") -> dict:
     return {"phrases": rows, "count": len(rows)}
 
 
+@command(
+    "phrase.export",
+    "Export Phrasebook",
+    "Write the phrasebook to a CSV file (source, translation, from, to) that spreadsheets and flashcard apps open.",
+    params=(Param("path", "string", "Full path of the .csv file to write; an existing file is replaced.", True, 2000),),
+    read_only=True,
+)
+def export(doc, path: str) -> dict:
+    import csv
+    from pathlib import Path
+
+    p = Path(path).expanduser()
+    if not p.is_absolute() or p.suffix.lower() != ".csv":
+        raise CommandError("Give the full path of a .csv file to write.")
+    if not p.parent.is_dir():
+        raise CommandError(f"There is no folder {p.parent}.")
+    rows = doc.data["phrasebook"]
+    with p.open("w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f)
+        w.writerow(["source", "translation", "from", "to"])
+        for r in rows:
+            w.writerow([r["source"], r["target"], r["from"], r["to"]])
+    return {"path": str(p), "count": len(rows), "said": f"Wrote {len(rows)} phrase{'' if len(rows) == 1 else 's'} to {p.name}."}
+
+
 @command("phrase.clear", "Clear Phrasebook", "Remove every phrase from the phrasebook.")
 def clear(doc) -> dict:
     count = len(doc.data["phrasebook"])

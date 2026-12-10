@@ -1,5 +1,10 @@
 import { models } from '../io/models';
-import { el, q, setText } from './dom';
+import { learn, onLearnChange, type Progress } from '../io/learn';
+import { quests, type Daily } from '../io/quests';
+import { docStore } from './doc-store';
+import { startCourse } from './learn-panels';
+import { el, patchList, q, setHidden, setText } from './dom';
+import { openInTranslate } from './translate-panel';
 import { icon } from './icons';
 import type { Panel } from './panel-dock';
 import { registerPanel } from './workspaces';
@@ -17,7 +22,7 @@ function makeHome(): Panel {
   const node = el(`<div class="fl-home" data-automation-id="home">
     <div class="fl-home-inner">
       <h1 class="fl-home-hello"></h1>
-      <p class="fl-home-lead">Learn a language and translate on your own computer. Lessons, review, speaking and an offline translator, with no account and nothing sent anywhere.</p>
+      <p class="fl-home-lead">Learn a language and translate on your own computer. Lessons, review, speaking and an offline translator, with no account and nothing sent anywhere unless you join formai.quest.</p>
       <section class="fl-hero">
         <div class="fl-hero-text">
           <h2 class="fl-hero-title">Learn a language <span class="fl-hero-meta">6 courses · one owl</span></h2>
@@ -25,40 +30,87 @@ function makeHome(): Panel {
           <div class="fl-courses" role="list"></div>
         </div>
         <div class="fl-hero-actions">
-          <button class="fl-cta" type="button" data-cmd="workspace.learn">${icon('learn', 16)}<span>Start Learning</span></button>
+          <button class="fl-cta" type="button" data-cmd="learn.continue">${icon('learn', 16)}<span>Continue Learning</span></button>
           <button class="fl-cta-2" type="button" data-cmd="workspace.translate">${icon('translate', 16)}<span>Translate</span></button>
           <button class="fl-cta-2" type="button" data-cmd="workspace.conversation">${icon('conversation', 16)}<span>Conversation</span></button>
+          <button class="fl-cta-2" type="button" data-cmd="learn.make">${icon('note', 16)}<span>Make a Lesson</span></button>
           <button class="fl-link" type="button" data-cmd="workspace.models"><span class="fl-link-text">Models for offline use</span>${icon('chevronRight', 14)}</button>
         </div>
       </section>
       <section class="fl-home-sec">
         <div class="fl-home-sec-head"><h2>Today</h2></div>
         <div class="fl-stats">
-          <div class="fl-stat"><span class="fl-stat-label">Daily goal</span><span class="fl-stat-value">0 / 20 XP</span><span class="fl-stat-note">Starts with your first lesson.</span></div>
-          <div class="fl-stat"><span class="fl-stat-label">Streak</span><span class="fl-stat-value">0 days</span><span class="fl-stat-note">A day counts when you reach your goal.</span></div>
-          <div class="fl-stat"><span class="fl-stat-label">Due for review</span><span class="fl-stat-value">0</span><span class="fl-stat-note">Words come back here just before you forget them.</span></div>
+          <div class="fl-stat"><span class="fl-stat-label">Daily goal</span><span class="fl-stat-value" data-k="goal">0 / 20 XP</span><span class="fl-stat-note" data-n="goal">Starts with your first lesson.</span></div>
+          <div class="fl-stat"><span class="fl-stat-label">Streak</span><span class="fl-stat-value" data-k="streak">0 days</span><span class="fl-stat-note" data-n="streak">A day counts when you reach your goal.</span></div>
+          <button class="fl-stat fl-stat-btn" type="button" data-cmd="learn.review"><span class="fl-stat-label">Due for review</span><span class="fl-stat-value" data-k="due">0</span><span class="fl-stat-note" data-n="due">Words come back here just before you forget them.</span></button>
+          <button class="fl-stat fl-stat-btn" type="button" data-cmd="workspace.learn"><span class="fl-stat-label">Today's quests</span><span class="fl-stat-value" data-k="quests">0 of 3</span><span class="fl-stat-note" data-n="quests">Three a day, from what you are learning.</span></button>
         </div>
       </section>
       <section class="fl-home-sec">
         <div class="fl-home-sec-head"><h2>Recent translations</h2><button class="fl-see" type="button" data-cmd="workspace.translate">Translate</button></div>
-        <div class="fl-empty-box">No translations yet. Open Translate, type or drop a file, and it stays here for next time.</div>
+        <div class="fl-recent" role="list" hidden></div>
+        <div class="fl-empty-box fl-recent-empty">No translations yet. Open Translate, type or drop a file, and it stays here for next time.</div>
       </section>
     </div>
   </div>`);
   const list = q(node, '.fl-courses');
   for (const [code, name] of COURSES) {
-    const b = el<HTMLButtonElement>(`<button class="fl-course" type="button" role="listitem" data-cmd="workspace.learn"><span class="fl-course-code"></span><span class="fl-course-name"></span></button>`);
+    const b = el<HTMLButtonElement>(`<button class="fl-course" type="button" role="listitem"><span class="fl-course-code"></span><span class="fl-course-name"></span></button>`);
+    b.addEventListener('click', () => void startCourse(code));
     setText(q(b, '.fl-course-code'), code.toUpperCase());
     setText(q(b, '.fl-course-name'), name);
     b.title = `${name} from English`;
     list.appendChild(b);
   }
   const hello = q(node, '.fl-home-hello');
+  const paintStats = (p: Progress): void => {
+    setText(q(node, '[data-k="goal"]'), `${p.today} / ${p.goal} XP`);
+    setText(q(node, '[data-n="goal"]'), p.goalToday ? 'Goal reached today. Anything more is a bonus.' : p.today ? `${p.goal - p.today} XP to go today.` : 'Starts with your first lesson.');
+    setText(q(node, '[data-k="streak"]'), `${p.streak} day${p.streak === 1 ? '' : 's'}`);
+    setText(q(node, '[data-n="streak"]'), p.pausedUntil ? `Paused until ${p.pausedUntil}.` : p.freezes ? `${p.freezes} freeze${p.freezes === 1 ? '' : 's'} saved. Best: ${p.best} day${p.best === 1 ? '' : 's'}.` : p.best ? `Best: ${p.best} day${p.best === 1 ? '' : 's'}.` : 'A day counts when you reach your goal.');
+    setText(q(node, '[data-k="due"]'), String(p.due));
+    setText(q(node, '[data-n="due"]'), p.due ? 'Press to review them now.' : p.words ? `${p.words} words learned; none due right now.` : 'Words come back here just before you forget them.');
+  };
+  const paintQuests = (d: Daily): void => {
+    const open = d.quests.find((x) => !x.done);
+    setText(q(node, '[data-k="quests"]'), `${d.done} of ${d.quests.length}`);
+    setText(q(node, '[data-n="quests"]'), open ? `Next: ${open.title}.` : `All done today. +${d.reward} XP each.`);
+  };
+  const loadStats = (): void => {
+    void learn.progress().then(paintStats, () => undefined);
+    void quests.today().then(paintQuests, () => undefined);
+  };
+  onLearnChange(loadStats);
+  docStore.onChange(({ changed }) => { if (changed.has('progress') || changed.has('words')) loadStats(); });
+  const recent = q(node, '.fl-recent');
+  const recentEmpty = q(node, '.fl-recent-empty');
+  const paintRecent = (rows: Array<{ id: string; source: string; target: string; from: string; to: string }>): void => {
+    const top = rows.slice(0, 3);
+    patchList(recent, top, {
+      key: (r) => r.id,
+      create: (r) => {
+        const card = el<HTMLButtonElement>('<button class="fl-recent-card" type="button" role="listitem"><span class="fl-recent-langs"></span><span class="fl-recent-src"></span><span class="fl-recent-tgt"></span></button>');
+        card.addEventListener('click', () => {
+          const cur = (docStore.doc.data.history as unknown as typeof rows).find((x) => x.id === r.id);
+          if (cur) openInTranslate(cur.source, cur.from, cur.to);
+        });
+        return card;
+      },
+      update: (n, r) => {
+        setText(q(n, '.fl-recent-langs'), `${r.from.toUpperCase()} to ${r.to.toUpperCase()}`);
+        setText(q(n, '.fl-recent-src'), r.source);
+        setText(q(n, '.fl-recent-tgt'), r.target);
+      },
+    });
+    setHidden(recent, !top.length);
+    setHidden(recentEmpty, !!top.length);
+  };
+  docStore.onChange(({ doc, changed }) => { if (changed.has('history')) paintRecent(doc.data.history as unknown as Parameters<typeof paintRecent>[0]); });
   const ready = q(node, '.fl-link-text');
   models.onList(() => {
     const n = models.rows.filter((r) => r.installed).length;
     const translate = models.rows.some((r) => r.installed && r.kind === 'translate');
-    setText(ready, !n ? 'Models for offline use' : translate ? `Offline translation ready · ${n} installed` : `${n} installed · add a translator`);
+    setText(ready, !n ? 'Models for offline use' : translate ? 'Offline translation ready' : 'Add a translation model');
   });
   return { id: 'home', title: 'Home', el: node, shown: () => setText(hello, greeting()) };
 }
@@ -73,20 +125,6 @@ export interface Planned {
 }
 
 const PLANNED: Planned[] = [
-  { id: 'translate', title: 'Translate', icon: 'translate', what: 'Type, paste or drop a document, choose two languages, and read the translation beside it. Click a word for its meaning; listen to either side.', when: 'FormLingo 0.4.0', needs: 'A translation model for the pair, from Models.' },
-  { id: 'history', title: 'History', icon: 'history', what: 'Every translation you made, newest first, searchable.', when: 'FormLingo 0.4.0' },
-  { id: 'phrasebook', title: 'Phrasebook', icon: 'pin', what: 'Translations you keep, grouped by language, ready to study as a deck.', when: 'FormLingo 0.4.0' },
-  { id: 'conversation', title: 'Conversation', icon: 'conversation', what: 'Two halves for two people: each speaks in their language and hears the other in theirs.', when: 'FormLingo 0.5.0', needs: 'A speech model and a translation model, from Models.' },
-  { id: 'transcript', title: 'Transcript', icon: 'captions', what: 'Both sides of the conversation as text, to save or copy.', when: 'FormLingo 0.5.0' },
-  { id: 'path', title: 'Path', icon: 'layers', what: 'The units of your course, in order, with what each one teaches.', when: 'FormLingo 0.6.0' },
-  { id: 'lesson', title: 'Lesson', icon: 'learn', what: 'Short rounds that mix choosing, building sentences from tiles, listening, speaking and matching pairs.', when: 'FormLingo 0.6.0' },
-  { id: 'progress', title: 'Progress', icon: 'chartBar', what: 'Your goal, your streak and how each skill is coming along.', when: 'FormLingo 0.6.0' },
-  { id: 'review', title: 'Review', icon: 'review', what: 'The words and sentences that are due, timed to your memory so you see them just before you would forget.', when: 'FormLingo 0.6.0' },
-  { id: 'mistakes', title: 'Mistakes', icon: 'warning', what: 'What you got wrong lately, to practise again.', when: 'FormLingo 0.6.0' },
-  { id: 'scenes', title: 'Scenes', icon: 'slides', what: 'Role plays to choose from: order a coffee, check in, ask the way, or one you describe.', when: 'FormLingo 0.7.0' },
-  { id: 'talk', title: 'Talk', icon: 'talk', what: 'Talk with the local tutor by voice or by text. It answers in your new language and corrects you gently.', when: 'FormLingo 0.7.0', needs: 'The tutor model and a speech model, from Models.' },
-  { id: 'decks', title: 'Decks', icon: 'layers', what: 'Your words in decks: from lessons, from your phrasebook, or made from your own files.', when: 'FormLingo 0.6.0' },
-  { id: 'words', title: 'Words', icon: 'words', what: 'Every word you have met, with its meaning, an example and when it comes back.', when: 'FormLingo 0.6.0' },
 ];
 
 export function plannedPanel(p: Planned): Panel {

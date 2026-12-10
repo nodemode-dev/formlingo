@@ -1,0 +1,58 @@
+{
+  "format": "formlingo-course", "version": 1, "id": "de", "language": "de", "from": "en", "title": "German",
+  "summary": "Everyday German to start with: greetings and introductions, then the café.",
+  "units": [
+    { "id": "de-1", "title": "Hello", "goal": "Greet someone and say who you are.", "lessons": [
+      { "id": "de-1-1", "title": "Greetings", "items": [
+        { "id": "hallo", "text": "hallo", "meaning": "hello" },
+        { "id": "guten-morgen", "text": "guten Morgen", "meaning": "good morning" },
+        { "id": "tschuess", "text": "tschüss", "meaning": "bye" },
+        { "id": "danke", "text": "danke", "meaning": "thank you" },
+        { "id": "bitte", "text": "bitte", "meaning": "please" },
+        { "id": "ja", "text": "ja", "meaning": "yes" }
+      ], "sentences": [
+        { "text": "Hallo, guten Morgen.", "meaning": "Hello, good morning." },
+        { "text": "Einen Kaffee, bitte.", "meaning": "A coffee, please." },
+        { "text": "Danke, tschüss.", "meaning": "Thank you, bye." }
+      ] },
+      { "id": "de-1-2", "title": "Who are you?", "items": [
+        { "id": "ich-heisse", "text": "ich heiße", "meaning": "my name is" },
+        { "id": "ich-bin", "text": "ich bin", "meaning": "I am" },
+        { "id": "und-du", "text": "und du?", "meaning": "and you?" },
+        { "id": "wie-gehts", "text": "wie geht's?", "meaning": "how are you?" },
+        { "id": "gut", "text": "gut", "meaning": "good" },
+        { "id": "freut-mich", "text": "freut mich", "meaning": "nice to meet you" }
+      ], "sentences": [
+        { "text": "Ich heiße Lena, und du?", "meaning": "My name is Lena, and you?" },
+        { "text": "Mir geht es gut, danke.", "meaning": "I am well, thank you." },
+        { "text": "Ich bin Tom, freut mich.", "meaning": "I am Tom, nice to meet you." }
+      ] }
+    ] },
+    { "id": "de-2", "title": "At the café", "goal": "Order and pay.", "lessons": [
+      { "id": "de-2-1", "title": "Ordering", "items": [
+        { "id": "der-kaffee", "text": "der Kaffee", "meaning": "the coffee" },
+        { "id": "das-wasser", "text": "das Wasser", "meaning": "the water" },
+        { "id": "der-tee", "text": "der Tee", "meaning": "the tea" },
+        { "id": "das-brot", "text": "das Brot", "meaning": "the bread" },
+        { "id": "ich-moechte", "text": "ich möchte", "meaning": "I would like" },
+        { "id": "mit-milch", "text": "mit Milch", "meaning": "with milk" }
+      ], "sentences": [
+        { "text": "Ich möchte einen Kaffee.", "meaning": "I would like a coffee." },
+        { "text": "Einen Tee mit Milch, bitte.", "meaning": "A tea with milk, please." },
+        { "text": "Wasser und Brot, bitte.", "meaning": "Water and bread, please." }
+      ] },
+      { "id": "de-2-2", "title": "Paying", "items": [
+        { "id": "die-rechnung", "text": "die Rechnung", "meaning": "the bill" },
+        { "id": "wie-viel", "text": "wie viel?", "meaning": "how much?" },
+        { "id": "die-karte", "text": "die Karte", "meaning": "the card" },
+        { "id": "bar", "text": "bar", "meaning": "in cash" },
+        { "id": "hier", "text": "hier", "meaning": "here" },
+        { "id": "das-ist", "text": "das ist", "meaning": "that is" }
+      ], "sentences": [
+        { "text": "Die Rechnung, bitte.", "meaning": "The bill, please." },
+        { "text": "Wie viel kostet das?", "meaning": "How much does that cost?" },
+        { "text": "Ich zahle mit Karte.", "meaning": "I pay by card." }
+      ] }
+    ] }
+  ]
+}

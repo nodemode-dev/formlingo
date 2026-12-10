@@ -12,6 +12,7 @@ HISTORY_NAME = "undo.json"
 FORMAT = "formlingo-doc"
 HISTORY = 200
 COLLECTIONS = ("phrasebook", "history", "decks", "words", "courses", "progress", "lessons", "settings")
+RECORDED = ("history", "progress", "words")
 
 
 def empty() -> dict:
@@ -94,6 +95,32 @@ class Document:
                 self._changed()
             return result
 
+    def record(self, collection: str, row: dict, keep: int = 0, replaces=None) -> dict:
+        with self.lock:
+            rows = self.data[collection]
+            if replaces is not None:
+                rows[:] = [r for r in rows if not replaces(r)]
+            rows.insert(0, row)
+            if keep and len(rows) > keep:
+                del rows[keep:]
+            self._changed()
+            return row
+
+    def put(self, collection: str, change) -> object:
+        with self.lock:
+            result = change(self.data[collection])
+            self._changed()
+            return result
+
+    def drop(self, collection: str, keep) -> int:
+        with self.lock:
+            before = len(self.data[collection])
+            self.data[collection] = [r for r in self.data[collection] if keep(r)]
+            gone = before - len(self.data[collection])
+            if gone:
+                self._changed()
+            return gone
+
     def history(self) -> dict:
         with self.lock:
             return {"undo": [s[0] for s in reversed(self.undo_stack)], "redo": [s[0] for s in reversed(self.redo_stack)]}
@@ -105,7 +132,10 @@ class Document:
                 if not source:
                     break
                 step = source.pop()
-                self.data = copy.deepcopy(step[index])
+                restored = copy.deepcopy(step[index])
+                for name in RECORDED:
+                    restored[name] = self.data[name]
+                self.data = restored
                 target.append(step)
                 labels.append(step[0])
             if labels:

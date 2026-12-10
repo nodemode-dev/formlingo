@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A security problem
+    url: https://github.com/nodemode-dev/formlingo/security/advisories/new
+    about: Report it privately, never in a public issue.
+  - name: How FormLingo works
+    url: https://github.com/nodemode-dev/formlingo/wiki
+    about: The wiki, including Troubleshooting and Privacy.

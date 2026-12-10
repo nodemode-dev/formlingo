@@ -5,6 +5,10 @@ RUNTIMES = {
     "faster-whisper": ("Speech runtime", ("faster_whisper", "ctranslate2")),
     "onnx": ("Meaning runtime", ("onnxruntime", "tokenizers", "numpy")),
     "voice": ("Voice runtime", ("onnxruntime", "numpy")),
+    "llama": ("Tutor runtime", ("llama_cpp",)),
+}
+BLOCKED = {
+    "voice": "Kokoro voices need a phonemizer, and the only one that covers its languages (espeak-ng) is GPL, which FormLingo does not ship. FormLingo speaks with your computer's own voices instead.",
 }
 
 
@@ -14,14 +18,16 @@ def missing(runtime: str) -> list[str]:
 
 
 def ready(runtime: str) -> bool:
-    return not missing(runtime)
+    return not missing(runtime) and runtime not in BLOCKED
 
 
 def entries() -> list[dict]:
-    return [{"id": rid, "title": title, "ready": ready(rid), "missing": missing(rid)} for rid, (title, _) in RUNTIMES.items()]
+    return [{"id": rid, "title": title, "ready": ready(rid), "missing": missing(rid) or ([BLOCKED[rid]] if rid in BLOCKED else [])} for rid, (title, _) in RUNTIMES.items()]
 
 
 def sentence(runtime: str) -> str:
+    if runtime in BLOCKED and not missing(runtime):
+        return BLOCKED[runtime]
     gone = missing(runtime)
     if not gone:
         return ""

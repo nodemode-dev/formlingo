@@ -81,11 +81,11 @@ async function failure(res: Response): Promise<ApiError> {
   return new ApiError(res.status, message, code);
 }
 
-export async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+export async function call<T>(method: string, path: string, body?: unknown, timeout = TIMEOUT_MS): Promise<T> {
   const headers: Record<string, string> = { ...keyHeaders() };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const ctl = new AbortController();
-  const timer = window.setTimeout(() => ctl.abort(), TIMEOUT_MS);
+  const timer = window.setTimeout(() => ctl.abort(), timeout);
   let res: Response;
   try {
     res = await fetch(path, { method, headers, body: body === undefined ? null : JSON.stringify(body), signal: ctl.signal });
@@ -103,7 +103,7 @@ export const api = {
   health: (): Promise<Health> => call('GET', '/api/health'),
   commands: (): Promise<unknown> => call('GET', '/api/commands'),
   doc: (): Promise<LingoDoc> => call('GET', '/api/doc'),
-  run: (name: string, params: Record<string, unknown> = {}): Promise<unknown> => call('POST', '/api/commands/run', { name, params }),
+  run: (name: string, params: Record<string, unknown> = {}, timeout = TIMEOUT_MS): Promise<unknown> => call('POST', '/api/commands/run', { name, params }, timeout),
   undo: (): Promise<unknown> => call('POST', '/api/undo'),
   redo: (): Promise<unknown> => call('POST', '/api/redo'),
 };

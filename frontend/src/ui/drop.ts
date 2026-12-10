@@ -4,7 +4,7 @@ import { toast } from './toast';
 
 export type Opener = (paths: string[]) => boolean;
 
-const TEXT = ['txt', 'md', 'srt', 'vtt', 'docx', 'pdf', 'html', 'json'];
+const TEXT = ['txt', 'md', 'srt', 'vtt', 'docx', 'pdf', 'html', 'htm', 'json'];
 const AUDIO = ['wav', 'mp3', 'm4a', 'ogg', 'flac', 'webm'];
 const IMAGE = ['png', 'jpg', 'jpeg', 'webp'];
 export const OPENABLE = [...TEXT, ...AUDIO, ...IMAGE, 'flpack'];
@@ -22,9 +22,9 @@ export function openPaths(paths: string[]): void {
   for (const fn of openers) if (fn(paths)) return;
   const e = ext(paths[0]);
   const name = base(paths[0]);
-  if (TEXT.includes(e)) toast(`${name} will open in Translate, and can become a lesson, from FormLingo 0.4.0.`);
-  else if (AUDIO.includes(e)) toast(`${name} will be transcribed in Conversation from FormLingo 0.5.0.`);
-  else if (IMAGE.includes(e)) toast(`${name} will be read and translated in place from FormLingo 0.8.0.`);
+  if (TEXT.includes(e)) toast(`${name} could not be opened. Translate takes .txt, .md, .docx and .pdf; Make takes those, subtitles and web pages; courses come as .json or .flpack.`, 'error');
+  else if (AUDIO.includes(e)) toast(`FormLingo hears .wav, .mp3, .m4a, .ogg, .opus, .flac and .webm; ${name} is not one of them.`, 'error');
+  else if (IMAGE.includes(e)) toast(`FormLingo reads .png, .jpg, .webp, .gif and .bmp images; ${name} is not one of them.`, 'error');
   else toast(`FormLingo does not open .${e || 'unnamed'} files. It opens text, documents, subtitles, audio and images.`, 'error');
 }
 

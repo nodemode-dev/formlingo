@@ -10,10 +10,14 @@ cd backend
 set "EXTRA="
 python -c "import winpty" >nul 2>nul && set "EXTRA=--hidden-import winpty --collect-binaries winpty"
 if exist "%ROOT%\backend\app\data" set EXTRA=%EXTRA% --add-data "%ROOT%\backend\app\data;app\data"
+python -c "import faster_whisper" >nul 2>nul && set EXTRA=%EXTRA% --collect-data faster_whisper
+python -c "import llama_cpp" >nul 2>nul && set EXTRA=%EXTRA% --collect-all llama_cpp
+python -c "import ctranslate2" >nul 2>nul && set EXTRA=%EXTRA% --collect-binaries ctranslate2
+python -c "import fsrs" >nul 2>nul || echo [formlingo] warning: the model runtimes are not installed, so this engine will not translate, hear or schedule reviews; run formlingo.bat install-models first
 if exist build\pyinstaller rmdir /s /q build\pyinstaller
 if exist dist-engine rmdir /s /q dist-engine
 set "PYTHONPATH=%ROOT%\backend;%PYTHONPATH%"
-pyinstaller --noconfirm --clean --onedir --name formlingo-engine --distpath dist-engine --workpath build\pyinstaller --specpath build\pyinstaller --add-data "%ROOT%\frontend\dist;frontend_dist" --add-data "%ROOT%\skills;skills" --paths "%ROOT%\backend" --collect-submodules app --collect-submodules uvicorn %EXTRA% "%ROOT%\backend\formlingo_engine.py" || exit /b 1
+pyinstaller --noconfirm --clean --onedir --name formlingo-engine --distpath dist-engine --workpath build\pyinstaller --specpath build\pyinstaller --add-data "%ROOT%\frontend\dist;frontend_dist" --add-data "%ROOT%\skills;skills" --add-data "%ROOT%\backend\app\models\pins.json;app\models" --add-data "%ROOT%\backend\app\learn\courses;app\learn\courses" --paths "%ROOT%\backend" --collect-submodules app --collect-submodules uvicorn %EXTRA% "%ROOT%\backend\formlingo_engine.py" || exit /b 1
 if exist "%ROOT%\src-tauri\engine" rmdir /s /q "%ROOT%\src-tauri\engine"
 xcopy /e /i /y /q dist-engine\formlingo-engine "%ROOT%\src-tauri\engine" >nul || exit /b 1
 "%ROOT%\src-tauri\engine\formlingo-engine.exe" --selfcheck || exit /b 1

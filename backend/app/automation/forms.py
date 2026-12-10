@@ -24,7 +24,8 @@ def annotations(read_only: bool, destructive: bool = False, idempotent: bool = F
 def command_tools() -> list[dict]:
     out = []
     for entry in registry.commands():
-        note = " Only reads." if entry.read_only else " Changes the document; one undo step. An outside agent waits for the person to allow it in the window."
+        step = "one undo step" if entry.undoable else "kept as a record, not an undo step"
+        note = " Only reads." if entry.read_only else f" Changes the document; {step}. An outside agent waits for the person to allow it in the window."
         out.append({
             "name": tool_name(entry.name),
             "title": entry.title,

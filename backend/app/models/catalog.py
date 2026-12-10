@@ -80,6 +80,16 @@ MODELS: list[Model] = [
         "Checks whether two sentences mean the same, in 50 languages, so an answer in your own words can count as right.",
         "Apache-2.0", "https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", "onnx", recommended=True,
     ),
+    Model(
+        "gemma-4-e2b", "tutor", "Gemma 4 E2B tutor",
+        "Google's small Gemma 4 model, 4-bit, run on this computer: the Talk tutor that chats in your new language, plays scenes and explains mistakes. Needs about 4 GB of free memory.",
+        "Apache-2.0", "https://ai.google.dev/gemma/docs/gemma_4_license", "llama", languages=tuple(LANGUAGES), recommended=True,
+    ),
+    Model(
+        "gemma-4-e2b-vision", "vision", "Gemma 4 E2B image reader",
+        "Lets the Gemma 4 E2B tutor read photos and screenshots: menus, signs, pages. Adds 0.56 GB to the tutor, which it needs.",
+        "Apache-2.0", "https://ai.google.dev/gemma/docs/gemma_4_license", "llama", languages=tuple(LANGUAGES),
+    ),
 ]
 
 BY_ID = {m.id: m for m in MODELS}
@@ -89,6 +99,7 @@ KINDS = {
     "voice": "Text to speech",
     "meaning": "Meaning",
     "tutor": "Tutor",
+    "vision": "Reading images",
 }
 
 

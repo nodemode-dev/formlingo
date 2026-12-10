@@ -2,6 +2,18 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## A desktop build carries every runtime, and all of its files · 0.11.0 (freeze_backend, freeze_backend.bat, install_desktop, install_desktop.bat, ../apps/formlingo.json)
+
+Freezing 0.10.0 on Linux and running the frozen engine with real models found two gaps that the selfcheck could not. The selfcheck only imports modules.
+
+First, faster-whisper's voice-activity model (`faster_whisper/assets/silero_vad_v6.onnx`) is data, not an import, so PyInstaller left it out and every transcription failed. `--collect-data faster_whisper` fixes it. llama-cpp-python loads `libllama` and its siblings with ctypes from its own `lib` folder, which import analysis cannot see, so `--collect-all llama_cpp`. CTranslate2's shared library is collected by its hook today, but `--collect-binaries ctranslate2` makes that certain. Each flag is added only when the package is importable, so a freeze without the runtimes still works and says what is missing.
+
+Second, `install-desktop` installed only PyInstaller, so a desktop build made by following the steps would have had no translator, no Whisper, no tutor and no `fsrs`. Reviews could not be scheduled either. It now runs `install_models` as well. pip is called as `python -m pip` because a venv copied or moved keeps a `pip` script pointing at the old interpreter, which installs into the wrong place without a word.
+
+llama-cpp-python has no wheels for most platforms and compiles llama.cpp at install, so the Windows build in `apps/formlingo.json` needs `windows_msvc: true`.
+
+What was run is in `docs/desktop.md`: the freeze, the frozen engine with real models, `cargo build --release`, a `.deb` through `./formlingo desktop build --bundles deb`, installing it, and starting it under Xvfb. A rebuild while a FormLingo started from `src-tauri/target` is running fails with "Text file busy", because the bundler copies the engine there.
+
 ## The doctor says when the running engine is older than its code · 0.9.0 (doctor, doctor.bat)
 
 When something answers on the engine's port, the doctor asks its `/api/health` with the engine venv's Python and says `ok` when the engine runs the code on disk, or warns that it started before its code last changed and should be restarted (see `backend/HASHOUT_LOG.md`). It is a warning, not a failure: the app works, only with the old code. Nothing is said when no engine answers or the answer is another app's. Checked: `./formdemo doctor` in an app made by `new`, with its engine running on a lane port and one engine file touched, printed the warning and still ended "ready". The `.bat` twin does the same through `for /f`; not run, as no Windows is available here.

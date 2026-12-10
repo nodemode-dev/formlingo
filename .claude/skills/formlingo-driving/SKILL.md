@@ -1,6 +1,6 @@
 ---
 name: formlingo-driving
-description: "Operates a running FormLingo through its MCP server (./formlingo mcp, or the engine's /mcp route from a dock tab) to read the phrasebook, decks, words and lessons, save or remove phrases, manage local models, undo and redo, and run any command of the catalogue by name. Use when asked to save a phrase, list or tidy the phrasebook, download or check a model, run a FormLingo command, register the formlingo MCP server with an agent program, or work from a tab of FormLingo's agent dock. Covers the first call (formlingo_status), the six fixed tools and the cmd_ tool made for each command, the person's approval of changes, results and refusals. Not for changing FormLingo's source code, installing or building it (formlingo-harness)."
+description: "Use when asked to translate offline, save or tidy phrases, read or clear translation history, hear or transcribe speech, read and translate text in a photo, sign or menu, run a lesson or review, make lessons from your own text or files, start a role play with the local tutor, check today's quests or formai.quest, or download, check or remove models (Whisper, Gemma, OPUS-MT) in FormLingo, through its MCP server (./formlingo mcp, or the engine's /mcp route from a dock tab). Operates a running FormLingo: the first call (formlingo_status), the fixed tools and the cmd_ tool made for each catalogue command, the person's approval of changes, results and refusals, and one sub-skill per area. Also for registering the formlingo MCP server with Claude Code, Codex, Cursor or Antigravity, or working from a tab of FormLingo's agent dock. Not for changing FormLingo's source code, installing or building it (formlingo-harness)."
 license: Apache-2.0
 metadata:
   product: FormLingo
@@ -18,6 +18,14 @@ FormLingo keeps one document of collections (phrasebook, history, decks, words, 
 | --- | --- |
 | Registering the server, the first call, the person's approval, results and refusals | `sub-skills/connect-and-status/SUB-SKILL.md` |
 | Saving, listing and removing phrases, running a command by name, undo and redo | `sub-skills/phrasebook-and-commands/SUB-SKILL.md` |
+| Translating text, words and documents, detecting a language, reading or clearing History | `sub-skills/translate-and-history/SUB-SKILL.md` |
+| Listing, downloading (with the licence accepted), checking and removing models; missing runtimes | `sub-skills/models/SUB-SKILL.md` |
+| Writing down recordings, spoken turns, the speech model, voices and Kokoro | `sub-skills/speech/SUB-SKILL.md` |
+| Courses, lessons, review, progress, goals and streaks, writing a course | `sub-skills/learning/SUB-SKILL.md` |
+| The Talk tutor, scenes, explanations, Ollama, and pronunciation checks | `sub-skills/talk/SUB-SKILL.md` |
+| Reading and translating the text in a photo or screenshot | `sub-skills/images/SUB-SKILL.md` |
+| Lessons from the person's own text, files, recordings or photos; writing, adding, sharing and removing lesson packs | `sub-skills/own-lessons/SUB-SKILL.md` |
+| Daily quests, and formai.quest (consent, rounds, sending answers) | `sub-skills/quests/SUB-SKILL.md` |
 | Working from a tab of the agent dock, beside a person in the open window | `sub-skills/agent-dock/SUB-SKILL.md` |
 
 ## Core loop
@@ -37,8 +45,10 @@ FormLingo keeps one document of collections (phrasebook, history, decks, words, 
 | `formlingo_list_commands` | The command catalogue: name, title, summary, typed parameters, read-only flag and the `cmd_` tool. Read only. |
 | `formlingo_get_doc` | The collections and the revision. Read only. |
 | `formlingo_execute` | Runs any command by name: `{command: "phrase.save", params: {source, target, from, to}}`. |
-| `formlingo_undo`, `formlingo_redo` | Take back or put back changes, one step per command; optional `steps`. |
+| `formlingo_undo`, `formlingo_redo` | Take back or put back edits, one step per command; optional `steps`. Translations, lessons, models, made courses and quests are records that undo leaves alone. |
 | `cmd_*` | One tool per command, its parameters as the schema, for example `cmd_phrase_save`, `cmd_models_list`. |
+
+The server also lists resources and prompts. Each resource `formlingo://guide/[area]` is this skill's sub-skill for that area, served by the engine for clients that read resources rather than skills. The three prompts are practice-today, lesson-from-text (text, title) and translate-and-keep (text, to).
 
 ## Traps
 
@@ -50,4 +60,4 @@ FormLingo keeps one document of collections (phrasebook, history, decks, words, 
 
 ## Scripts and reference
 
-`scripts/list_tools.py` starts the server and prints each tool with a read or write tag and its arguments (exit 2 when the launcher is not found). `references/command-catalogue.md` is written from the catalogue by `./formlingo agents sync`; never edit it by hand.
+`scripts/list_tools.py` starts the server and prints each tool with a read or write tag and its arguments (exit 2 when the launcher is not found). `references/command-catalogue.md` is written from the catalogue by `./formlingo agents sync`; never edit it by hand. `evals/evals.json` holds this skill's evaluations and trigger set, for whoever changes it.

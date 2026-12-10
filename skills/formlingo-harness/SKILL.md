@@ -1,6 +1,6 @@
 ---
 name: formlingo-harness
-description: "Use when asked to install, boot, verify, debug or extend the FormLingo repository (the formlingo launcher, formlingo_engine.py, the learning and translation engine, local models). Works on the checkout itself as a developer agent: the ./formlingo dispatcher and setup scripts, ports 5360, 5361 and 8360, the engine selfcheck, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens only, no emoji, HASHOUT logs, one commit identity), and the three places a feature is added: a command, a router and a pane. Not for saving phrases or managing models in a running FormLingo through MCP; that is the formlingo-driving skill."
+description: "Use when asked to install, set up, boot, verify, debug or extend the FormLingo repository on macOS, Linux or Windows (the formlingo launcher, formlingo_engine.py, the learning and translation engine, local models), or to run its verification checks before a pull request, or to wire a new command into the catalogue and MCP. Works on the checkout itself as a developer agent: the ./formlingo dispatcher and setup scripts, ports 5360, 5361 and 8360, the engine selfcheck, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens only, no emoji, HASHOUT logs, one commit identity), and the three places a feature is added: a command, a router and a pane. Not for saving phrases or managing models in a running FormLingo through MCP; that is the formlingo-driving skill."
 license: Apache-2.0
 metadata:
   product: FormLingo
@@ -61,4 +61,4 @@ Run them, do not read them into context. Both use the Python standard library on
 
 ## Reference
 
-`references/ports-and-env.md` holds the port table, every `FORMLINGO_*` variable with who reads it, and what the engine keeps in its data folder. Load it when you need an exact variable or path.
+`references/ports-and-env.md` holds the port table, every `FORMLINGO_*` variable with who reads it, and what the engine keeps in its data folder. Load it when you need an exact variable or path. `evals/evals.json` holds this skill's evaluations and trigger set, for whoever changes it.

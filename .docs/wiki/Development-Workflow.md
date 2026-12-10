@@ -1,0 +1,44 @@
+# Development Workflow
+
+How changes are made, checked and released. The branch model is in `.docs/BRANCHING.md`; the laws for code are in `CLAUDE.md` and `CONTRIBUTING.md`.
+
+## Making a change
+
+1. Branch from `main` (names in `.docs/BRANCHING.md`).
+2. Read the area's `HASHOUT_LOG.md` (`backend/`, `frontend/`, `src-tauri/`) before changing code: it says why things are the way they are.
+3. Edit by hand, one region at a time. No scripted rewrites, `sed` sweeps or applied patches. Keep comments out of code: decisions go in the HASHOUT log in the same commit.
+4. Add features as a command, a router or a pane; `skills/formlingo-harness` walks through each.
+5. Every new dependency gets its licence row in `NOTICE.md` first. GPL and AGPL never ship.
+
+## Checking it
+
+| Check | Command |
+| --- | --- |
+| Toolchain and ports | `./formlingo doctor` |
+| Engine compiles and every router imports | `cd backend && venv/bin/python -m compileall -q app && venv/bin/python formlingo_engine.py --selfcheck` |
+| Window types and build | `cd frontend && npm run typecheck && npm run build` |
+| MCP end to end | `python3 skills/formlingo-harness/scripts/mcp_smoke.py --root .` |
+| Skills, mirrors and manifest | `./formlingo agents sync --check` |
+| The family's app contract | `python3 -I [kit]/tools/formapp.py validate .` |
+| Layout shift | Reload under 4x CPU and network throttling and watch the change happen; the shift must stay 0 |
+
+CI (`.github/workflows/ci.yml`) runs the window build, the engine selfcheck, the agents drift check and the text checks on every pull request.
+
+There are no unit tests yet, by the owner's decision. Verification is the checks above, run for real, with what they printed reported in the pull request.
+
+## Commits and pull requests
+
+- **Commits:** `type(scope): what changed (x.y.z)`, for example `feat(images): ... (0.8.0)`. The release commit `chore(release): version x.y.z (x.y.z)` comes last and moves every version site.
+- **Version sites:**
+  - `frontend/package.json`, and `frontend/package-lock.json` (twice);
+  - `frontend/src/version.ts`;
+  - `backend/app/__init__.py`;
+  - `src-tauri/tauri.conf.json`, `Cargo.toml` and `Cargo.lock`;
+  - the README badge and status line;
+  - the first heading of `CHANGELOG.md`.
+- **Pull requests:** everything reaches `main` through a pull request, merged with a merge commit, never squashed. The body has a summary, the commits, the version, the checks run, and a "Not run" list.
+- **Text:** no emoji anywhere, and no em dashes in markdown.
+
+## Releasing
+
+formcompiler builds and publishes desktop releases from `apps/formlingo.json` once a version is on `main`; see `docs/RELEASE.md`. This repository never publishes releases itself.

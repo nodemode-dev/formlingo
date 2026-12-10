@@ -126,6 +126,7 @@
       "sub_skills": [
         "agent-dock",
         "connect-and-status",
+        "images",
         "learning",
         "phrasebook-and-commands",
         "speech",

@@ -59,6 +59,14 @@
 .fl-stat-value { color: var(--text-primary); font-size: 22px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 .fl-stat-note { color: var(--text-muted); font-size: var(--fs-12); }
 .fl-empty-box { display: grid; place-items: center; min-height: 140px; padding: var(--space-6); border: var(--line-w) dashed var(--line-2); border-radius: var(--radius-xl); color: var(--text-muted); font-size: var(--fs-13); text-align: center; }
+.fl-recent { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); min-height: 140px; }
+.fl-recent[hidden], .fl-recent-empty[hidden] { display: none; }
+.fl-recent-card { display: grid; grid-template-rows: auto auto 1fr; align-content: start; gap: var(--space-2); height: 140px; padding: var(--space-4); overflow: hidden; border: var(--line-w) solid var(--line-1); border-radius: var(--radius-lg); background: var(--surface-2); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fl-recent-card:hover { border-color: var(--accent-line); }
+.fl-recent-langs { color: var(--text-muted); font-family: var(--font-mono); font-size: var(--fs-10); letter-spacing: 0.08em; }
+.fl-recent-src, .fl-recent-tgt { display: -webkit-box; overflow: hidden; font-size: var(--fs-13); line-height: 1.4; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.fl-recent-src { color: var(--text-secondary); }
+.fl-recent-tgt { color: var(--text-primary); }
 @media (max-width: 900px) { .fl-hero { grid-template-columns: minmax(0, 1fr); } .fl-stats { grid-template-columns: minmax(0, 1fr); } .fl-home-inner { padding: var(--space-6) var(--space-4); } }
 
 .fl-planned { display: grid; place-items: center; height: 100%; padding: var(--space-6); overflow-y: auto; }

@@ -1,5 +1,7 @@
 import { models } from '../io/models';
-import { el, q, setText } from './dom';
+import { docStore } from './doc-store';
+import { el, patchList, q, setHidden, setText } from './dom';
+import { openInTranslate } from './translate-panel';
 import { icon } from './icons';
 import type { Panel } from './panel-dock';
 import { registerPanel } from './workspaces';
@@ -41,7 +43,8 @@ function makeHome(): Panel {
       </section>
       <section class="fl-home-sec">
         <div class="fl-home-sec-head"><h2>Recent translations</h2><button class="fl-see" type="button" data-cmd="workspace.translate">Translate</button></div>
-        <div class="fl-empty-box">No translations yet. Open Translate, type or drop a file, and it stays here for next time.</div>
+        <div class="fl-recent" role="list" hidden></div>
+        <div class="fl-empty-box fl-recent-empty">No translations yet. Open Translate, type or drop a file, and it stays here for next time.</div>
       </section>
     </div>
   </div>`);
@@ -54,11 +57,35 @@ function makeHome(): Panel {
     list.appendChild(b);
   }
   const hello = q(node, '.fl-home-hello');
+  const recent = q(node, '.fl-recent');
+  const recentEmpty = q(node, '.fl-recent-empty');
+  const paintRecent = (rows: Array<{ id: string; source: string; target: string; from: string; to: string }>): void => {
+    const top = rows.slice(0, 3);
+    patchList(recent, top, {
+      key: (r) => r.id,
+      create: (r) => {
+        const card = el<HTMLButtonElement>('<button class="fl-recent-card" type="button" role="listitem"><span class="fl-recent-langs"></span><span class="fl-recent-src"></span><span class="fl-recent-tgt"></span></button>');
+        card.addEventListener('click', () => {
+          const cur = (docStore.doc.data.history as unknown as typeof rows).find((x) => x.id === r.id);
+          if (cur) openInTranslate(cur.source, cur.from, cur.to);
+        });
+        return card;
+      },
+      update: (n, r) => {
+        setText(q(n, '.fl-recent-langs'), `${r.from.toUpperCase()} to ${r.to.toUpperCase()}`);
+        setText(q(n, '.fl-recent-src'), r.source);
+        setText(q(n, '.fl-recent-tgt'), r.target);
+      },
+    });
+    setHidden(recent, !top.length);
+    setHidden(recentEmpty, !!top.length);
+  };
+  docStore.onChange(({ doc, changed }) => { if (changed.has('history')) paintRecent(doc.data.history as unknown as Parameters<typeof paintRecent>[0]); });
   const ready = q(node, '.fl-link-text');
   models.onList(() => {
     const n = models.rows.filter((r) => r.installed).length;
     const translate = models.rows.some((r) => r.installed && r.kind === 'translate');
-    setText(ready, !n ? 'Models for offline use' : translate ? `Offline translation ready · ${n} installed` : `${n} installed · add a translator`);
+    setText(ready, !n ? 'Models for offline use' : translate ? 'Offline translation ready' : 'Add a translation model');
   });
   return { id: 'home', title: 'Home', el: node, shown: () => setText(hello, greeting()) };
 }

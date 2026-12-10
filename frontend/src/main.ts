@@ -10,6 +10,7 @@ import './ui/learn-panels';
 import './ui/words-panels';
 import './ui/talk-panels';
 import './ui/image-panel';
+import './ui/make-panel';
 import './ui/prefs';
 import './ui/language-prefs';
 import './ui/speech-prefs';

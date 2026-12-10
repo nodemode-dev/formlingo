@@ -1,0 +1,319 @@
+import { commands } from './commands';
+import { confirmAction, Dialog } from './dialogs';
+import { el, escapeHtml, q, setChecked, setClass, setHidden, setText, setValue } from './dom';
+import { icon } from './icons';
+import { readChoice, setAccent, setIntensity, setTheme, STORAGE_KEY, THEMES } from './themes';
+
+export interface PrefSection {
+  name: string;
+  icon: string;
+  fill(body: HTMLElement, group: (title: string) => HTMLElement): (() => void) | void;
+}
+
+const RAIL_KEY = 'formlingo.prefsRailCollapsed';
+const KEY_PREFIX = 'formlingo.';
+export const HOME_KEY = 'formlingo.home';
+
+const slug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const extra: PrefSection[] = [];
+
+export function addPrefSection(s: PrefSection): void {
+  extra.push(s);
+}
+
+export function homePref(key: 'autoShowHome'): boolean {
+  try {
+    const v = JSON.parse(localStorage.getItem(HOME_KEY) || '{}')[key];
+    return v === undefined ? true : !!v;
+  } catch {
+    return true;
+  }
+}
+
+function setHomePref(key: 'autoShowHome', on: boolean): void {
+  try {
+    const s = JSON.parse(localStorage.getItem(HOME_KEY) || '{}');
+    s[key] = on;
+    localStorage.setItem(HOME_KEY, JSON.stringify(s));
+  } catch {
+    return;
+  }
+}
+
+export class Preferences {
+  private dialog: Dialog | null = null;
+  private readonly nav = el('<nav class="fx-prefs-nav" role="tablist" aria-label="Sections"></nav>');
+  private readonly sections = new Map<string, HTMLElement>();
+  private readonly bodies = new Map<string, HTMLElement>();
+  private readonly tabs = new Map<string, HTMLElement>();
+  private readonly syncs: Array<() => void> = [];
+  private pages!: HTMLElement;
+  private shell: { frame: HTMLElement; rail: HTMLElement; port: HTMLElement; shade: SVGPathElement; line: SVGPathElement } | null = null;
+  private current = '';
+  private spyRaf = 0;
+  private wireRaf = 0;
+  private spyMuted = 0;
+  private wireD = '';
+  private portY = -1;
+
+  open(section = 'General'): void {
+    if (!this.dialog) this.build();
+    const d = this.dialog as Dialog;
+    const target = this.sections.has(section) ? section : 'General';
+    d.open(this.tabs.get(this.current || target) ?? null);
+    this.markSection(this.current || 'General');
+    for (const s of this.syncs) s();
+    this.queueWire();
+    if (section !== 'General') this.showSection(target, 'auto');
+  }
+
+  private build(): void {
+    const d = new Dialog('Preferences', 840);
+    d.scrim.dataset.automationId = 'preferences';
+    const box = el('<div class="fx-prefs"><div class="fx-prefs-pages"></div></div>');
+    d.body.appendChild(box);
+    this.pages = q(box, '.fx-prefs-pages');
+    const all: PrefSection[] = [
+      { name: 'General', icon: 'pfGeneral', fill: (b, g) => this.fillGeneral(b, g) },
+      { name: 'Appearance', icon: 'pfInterface', fill: (b, g) => this.fillAppearance(b, g) },
+      ...extra,
+      { name: 'Network', icon: 'pfNetwork', fill: (b, g) => this.fillNetwork(b, g) },
+    ];
+    for (const s of all) {
+      this.addSection(s.name, s.icon);
+      const sync = s.fill(this.bodies.get(s.name) as HTMLElement, (t) => this.groupEl(t));
+      if (sync) this.syncs.push(sync);
+    }
+    d.button('Done', 'primary', () => d.close());
+    this.dialog = d;
+    this.buildShell(d);
+  }
+
+  private addSection(name: string, ic: string): void {
+    const tab = el<HTMLButtonElement>(`<button class="fx-prefs-railtab" type="button" role="tab"><span class="fx-prefs-tabicon">${icon(ic, 18)}</span><span class="fx-prefs-tablabel"></span></button>`);
+    tab.dataset.section = name;
+    tab.dataset.automationId = `preferences.${slug(name)}`;
+    setText(q(tab, '.fx-prefs-tablabel'), name);
+    tab.title = name;
+    tab.addEventListener('click', () => this.showSection(name, 'smooth'));
+    this.nav.appendChild(tab);
+    this.tabs.set(name, tab);
+    const sec = el(`<section class="fx-prefs-sec" role="tabpanel"><button class="fx-prefs-sechead" type="button" aria-expanded="true"><span class="fx-prefs-secicon">${icon(ic, 16)}</span><span class="fx-prefs-seclabel"></span><span class="fx-prefs-chev">${icon('chevronDown', 16)}</span></button><div class="fx-prefs-secbody"></div></section>`);
+    sec.dataset.section = name;
+    setText(q(sec, '.fx-prefs-seclabel'), name);
+    q(sec, '.fx-prefs-sechead').addEventListener('click', () => this.foldSection(name));
+    this.pages.appendChild(sec);
+    this.sections.set(name, sec);
+    this.bodies.set(name, q(sec, '.fx-prefs-secbody'));
+  }
+
+  private groupEl(title: string): HTMLElement {
+    const g = el('<section class="fx-prefs-group"><h3 class="fx-prefs-gtitle"></h3><div class="fx-prefs-rows"></div></section>');
+    setText(q(g, '.fx-prefs-gtitle'), title);
+    return g;
+  }
+
+  private buildShell(d: Dialog): void {
+    const frame = q<HTMLElement>(d.scrim, '.cv-dialog');
+    frame.classList.add('fx-prefs-dlg');
+    q<HTMLElement>(d.scrim, '.cv-dialog-head').prepend(el(`<span class="fx-prefs-headicon">${icon('settings', 16)}</span>`));
+    let collapsed = false;
+    try { collapsed = localStorage.getItem(RAIL_KEY) === '1'; } catch { collapsed = false; }
+    const fold = el<HTMLButtonElement>(`<button class="fx-prefs-fold" type="button">${icon('pfFold', 16)}</button>`);
+    const paintRail = (): void => {
+      setClass(frame, 'is-rail-collapsed', collapsed);
+      const label = collapsed ? 'Expand tabs' : 'Collapse tabs';
+      if (fold.title !== label) fold.title = label;
+      fold.setAttribute('aria-label', label);
+      fold.setAttribute('aria-expanded', String(!collapsed));
+    };
+    fold.addEventListener('click', () => {
+      collapsed = !collapsed;
+      try { localStorage.setItem(RAIL_KEY, collapsed ? '1' : '0'); } catch { return paintRail(); }
+      paintRail();
+      this.queueWire();
+    });
+    paintRail();
+    const rail = el('<div class="fx-prefs-rail"></div>');
+    rail.append(this.nav, fold);
+    const wire = el<HTMLElement>('<svg class="fx-prefs-wire" aria-hidden="true"><path class="fx-prefs-wire-shade"></path><path class="fx-prefs-wire-line"></path></svg>');
+    const port = el('<span class="fx-prefs-port" aria-hidden="true"></span>');
+    frame.append(rail, wire, port);
+    this.shell = { frame, rail, port, shade: q<SVGPathElement>(wire, '.fx-prefs-wire-shade'), line: q<SVGPathElement>(wire, '.fx-prefs-wire-line') };
+    this.pages.addEventListener('scroll', () => this.queueSpy(), { passive: true });
+    new ResizeObserver(() => this.queueWire()).observe(frame);
+    window.addEventListener('resize', () => this.queueWire());
+  }
+
+  private showSection(name: string, scroll: ScrollBehavior | null = null): void {
+    if (!this.sections.has(name)) return;
+    this.markSection(name);
+    if (scroll) this.scrollToSection(name, scroll);
+  }
+
+  private markSection(name: string): void {
+    if (this.current === name) return;
+    this.current = name;
+    for (const [n, sec] of this.sections) setClass(sec, 'is-current', n === name);
+    for (const [n, tab] of this.tabs) {
+      setClass(tab, 'is-active', n === name);
+      tab.setAttribute('aria-selected', String(n === name));
+    }
+    this.queueWire();
+  }
+
+  private scrollToSection(name: string, behavior: ScrollBehavior): void {
+    const sec = this.sections.get(name);
+    if (!sec || sec.hidden) return;
+    if (sec.classList.contains('is-folded')) this.foldSection(name);
+    const top = sec.getBoundingClientRect().top - this.pages.getBoundingClientRect().top + this.pages.scrollTop - 12;
+    this.spyMuted = performance.now() + 700;
+    this.pages.scrollTo({ top, behavior });
+  }
+
+  private foldSection(name: string): void {
+    const sec = this.sections.get(name);
+    if (!sec) return;
+    const folded = !sec.classList.contains('is-folded');
+    setClass(sec, 'is-folded', folded);
+    setHidden(this.bodies.get(name) as HTMLElement, folded);
+    q(sec, '.fx-prefs-sechead').setAttribute('aria-expanded', String(!folded));
+    this.queueWire();
+    this.queueSpy();
+  }
+
+  private queueSpy(): void {
+    if (this.spyRaf) return;
+    this.spyRaf = requestAnimationFrame(() => {
+      this.spyRaf = 0;
+      const pages = this.pages;
+      if (!pages.clientHeight || performance.now() < this.spyMuted) return;
+      const edge = pages.getBoundingClientRect().top + 24;
+      const shown = Array.from(this.sections).filter(([, s]) => !s.hidden);
+      let best = '';
+      let bestD = Infinity;
+      if (pages.scrollHeight > pages.clientHeight + 4 && pages.scrollTop + pages.clientHeight >= pages.scrollHeight - 2) best = shown[shown.length - 1]?.[0] ?? '';
+      else for (const [n, sec] of shown) {
+        const top = sec.getBoundingClientRect().top;
+        const d = top <= edge ? edge - top : top - edge + 100000;
+        if (d < bestD) { bestD = d; best = n; }
+      }
+      if (best) this.markSection(best);
+    });
+  }
+
+  private queueWire(): void {
+    if (this.wireRaf) return;
+    this.wireRaf = requestAnimationFrame(() => { this.wireRaf = 0; this.drawWire(); });
+  }
+
+  private drawWire(): void {
+    const s = this.shell;
+    if (!s || !this.dialog?.isOpen) return;
+    const F = s.frame.getBoundingClientRect();
+    const tab = this.nav.querySelector<HTMLElement>('.fx-prefs-railtab.is-active');
+    const head = s.frame.querySelector<HTMLElement>('.cv-dialog-head');
+    if (!F.width || !tab || !head) return;
+    const N = this.nav.getBoundingClientRect();
+    let T = tab.getBoundingClientRect();
+    if (T.top < N.top || T.bottom > N.bottom) {
+      this.nav.scrollTop += T.top < N.top ? T.top - N.top - 6 : T.bottom - N.bottom + 6;
+      T = tab.getBoundingClientRect();
+    }
+    const R = s.rail.getBoundingClientRect();
+    const H = head.getBoundingClientRect();
+    const portY = Math.round(H.bottom - F.top);
+    const sx = Math.round(T.right - F.left);
+    const ty = Math.round(T.top - F.top + T.height / 2);
+    const rr = R.right - F.left;
+    const trunk = Math.round(rr - rr * 0.45);
+    const dy = portY - ty;
+    const r = 10;
+    const dir = dy > 0 ? 1 : -1;
+    const d = Math.abs(dy) < 2 * r ? `M ${sx} ${ty} H ${trunk} V ${portY} H -7` : `M ${sx} ${ty} H ${trunk - r} a ${r} ${r} 0 0 ${dir > 0 ? 1 : 0} ${r} ${dir * r} V ${portY - dir * r} a ${r} ${r} 0 0 ${dir > 0 ? 0 : 1} ${r} ${dir * r} H -7`;
+    if (d !== this.wireD) { this.wireD = d; s.shade.setAttribute('d', d); s.line.setAttribute('d', d); }
+    if (portY !== this.portY) { this.portY = portY; s.port.style.transform = `translateY(${portY}px)`; }
+  }
+
+  private fillGeneral(body: HTMLElement, groupEl: (t: string) => HTMLElement): () => void {
+    const home = groupEl('Home');
+    const row = el<HTMLLabelElement>('<label class="fx-prefs-row"><span class="fx-prefs-label">Show Home when FormLingo starts</span><span class="fx-prefs-ctl"><input type="checkbox" class="fx-check" data-automation-id="preferences.autoShowHome"></span></label>');
+    const box = q<HTMLInputElement>(row, 'input');
+    box.checked = homePref('autoShowHome');
+    box.addEventListener('change', () => setHomePref('autoShowHome', box.checked));
+    q(home, '.fx-prefs-rows').appendChild(row);
+    const reset = groupEl('Reset');
+    const btn = el<HTMLButtonElement>('<button class="cv-btn cv-btn-danger fx-prefs-reset" type="button" data-automation-id="preferences.resetAll">Reset All Preferences...</button>');
+    q(reset, '.fx-prefs-rows').append(btn, el('<p class="fx-note fx-prefs-note">Clears the appearance, the panel layout, Home choices and every other setting this window keeps. Your courses, words, history and downloaded models are not touched.</p>'));
+    btn.addEventListener('click', () => void confirmAction('Reset all preferences?', 'The appearance, panel layout and every setting kept in this window go back to how FormLingo comes; your learning and your models are kept. FormLingo reloads.', 'Reset', true).then((ok) => {
+      if (!ok) return;
+      try {
+        for (const k of Object.keys(localStorage)) if (k.startsWith(KEY_PREFIX) || k === STORAGE_KEY) localStorage.removeItem(k);
+      } catch { return; }
+      location.reload();
+    }));
+    body.append(home, reset);
+    return () => setChecked(box, homePref('autoShowHome'));
+  }
+
+  private fillAppearance(body: HTMLElement, groupEl: (t: string) => HTMLElement): () => void {
+    const choice = readChoice();
+    const theme = groupEl('Theme');
+    const grid = el('<div class="fx-prefs-themes"></div>');
+    const chips = new Map<string, HTMLElement>();
+    for (const [id, th] of Object.entries(THEMES)) {
+      const b = el<HTMLButtonElement>(`<button class="fx-theme-chip" type="button"><span class="fx-theme-sw"></span><span>${escapeHtml(th.label)}</span></button>`);
+      (b.querySelector('.fx-theme-sw') as HTMLElement).style.background = th.vars['--bg-secondary'];
+      setClass(b, 'is-active', id === choice.theme);
+      b.dataset.automationId = `preferences.theme.${id}`;
+      b.addEventListener('click', () => {
+        setTheme(id);
+        for (const [cid, x] of chips) setClass(x, 'is-active', cid === id);
+      });
+      chips.set(id, b);
+      grid.appendChild(b);
+    }
+    const accent = el<HTMLLabelElement>('<label class="fx-prefs-row"><span class="fx-prefs-label">Accent</span><span class="fx-prefs-ctl"><input type="color" class="fx-color" aria-label="Accent colour"></span></label>');
+    const ai = q<HTMLInputElement>(accent, 'input');
+    ai.value = choice.accentColor;
+    ai.addEventListener('input', () => setAccent(ai.value));
+    const inten = el<HTMLLabelElement>('<label class="fx-prefs-row"><span class="fx-prefs-label">Accent strength</span><span class="fx-prefs-ctl"><input type="range" min="0" max="1.5" step="0.05" aria-label="Accent strength"></span></label>');
+    const ii = q<HTMLInputElement>(inten, 'input');
+    ii.value = String(choice.intensity ?? 1);
+    ii.addEventListener('input', () => setIntensity(Number(ii.value)));
+    q(theme, '.fx-prefs-rows').append(grid, accent, inten);
+    body.append(theme);
+    return () => {
+      const c = readChoice();
+      for (const [cid, x] of chips) setClass(x, 'is-active', cid === c.theme);
+      setValue(ai, c.accentColor);
+      setValue(ii, String(c.intensity ?? 1));
+    };
+  }
+
+  private fillNetwork(body: HTMLElement, groupEl: (t: string) => HTMLElement): void {
+    const g = groupEl('What FormLingo sends');
+    q(g, '.fx-prefs-rows').append(
+      el('<p class="fx-note fx-prefs-note">Nothing, unless you ask. Lessons, reviews, translations, speech and your words stay on this computer. FormLingo talks only to its own engine on 127.0.0.1.</p>'),
+      el('<p class="fx-note fx-prefs-note">The network is used only when you press Download in Models: each file comes from the address shown beside it and is checked against its pinned SHA-256 before it is used.</p>'),
+    );
+    body.append(g);
+  }
+}
+
+let prefs: Preferences | null = null;
+
+export function openPreferences(section?: string): void {
+  prefs ??= new Preferences();
+  prefs.open(section);
+}
+
+commands.add({
+  id: 'window.preferences',
+  title: 'Preferences...',
+  summary: 'Open Preferences: appearance, Home, learning, speech, models and network choices.',
+  icon: 'settings',
+  group: 'Window',
+  keys: 'Mod+,',
+  run: () => openPreferences(),
+});

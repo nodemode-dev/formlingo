@@ -26,7 +26,7 @@ SKILL = "formlingo-driving"
 SKIP_FILES = {".DS_Store"}
 TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity"}
 NOTE = ("You are running in a tab of the agent dock inside FormLingo, the app open on this computer. "
-        "The formlingo_tab MCP server is that window's engine: its formlingo_* tools act on the notes shown there, and the person sees every change. "
+        "The formlingo_tab MCP server is that window's engine: its formlingo_* tools act on the phrasebook, decks, words and lessons shown there, and the person sees every change. "
         "Use the formlingo-driving skill when it is available.")
 _cache: dict = {"at": 0.0, "value": None}
 _open_lock = threading.Lock()

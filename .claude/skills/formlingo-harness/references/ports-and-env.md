@@ -39,7 +39,8 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 
 | File | Purpose |
 | --- | --- |
-| `notes.json` | The document: format `formlingo-notes`, its revision, the next id and the notes. Written whole and moved into place, so a crash never leaves half a file. |
+| `formlingo.json` | The document: format `formlingo-doc`, its revision, the next id and the collections. Written whole and moved into place, so a crash never leaves half a file. `undo.json` beside it keeps the undo history. |
+| `models/` | Downloaded models, one folder per model id, with `licences.json` recording each accepted licence. `FORMLINGO_MODELS_DIR` moves it. |
 | `session.token` | The window key of this start, mode 0600; sent as the header `x-formlingo-token`. |
 | `engine.lock` | The pid of the engine that holds the folder, so a second engine on the same folder refuses to start. |
 | `engine.port` | The running engine's pid and port; the stdio MCP server and `cli` read it to bridge to that engine. |

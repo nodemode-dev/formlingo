@@ -1,16 +1,19 @@
-import { api, type Note, type NotesDoc } from '../io/api';
+import { api, type Collection, type DocData, type LingoDoc } from '../io/api';
 import { live } from '../io/live';
 
-export interface DocChange { doc: NotesDoc; changed: Set<string>; removed: Set<string> }
+export interface DocChange { doc: LingoDoc; changed: Set<Collection> }
+
+const EMPTY: DocData = { phrasebook: [], history: [], decks: [], words: [], courses: [], lessons: [], progress: {}, settings: {} };
 
 export class DocStore {
-  private current: NotesDoc = { notes: [], revision: -1 };
+  private current: LingoDoc = { data: EMPTY, revision: -1 };
+  private readonly seen = new Map<Collection, string>();
   private loading = false;
   private again = false;
   private readonly listeners = new Set<(change: DocChange) => void>();
   private readonly failures = new Set<(err: unknown) => void>();
 
-  get doc(): NotesDoc { return this.current; }
+  get doc(): LingoDoc { return this.current; }
 
   onChange(fn: (change: DocChange) => void): () => void {
     this.listeners.add(fn);
@@ -34,7 +37,7 @@ export class DocStore {
     try {
       do {
         this.again = false;
-        let next: NotesDoc;
+        let next: LingoDoc;
         try {
           next = await api.doc();
         } catch (err) {
@@ -48,17 +51,16 @@ export class DocStore {
     }
   }
 
-  private apply(next: NotesDoc): void {
-    const before = new Map<string, Note>(this.current.notes.map((n) => [n.id, n]));
-    const changed = new Set<string>();
-    for (const n of next.notes) if (before.get(n.id)?.text !== n.text) changed.add(n.id);
-    const removed = new Set<string>();
-    const after = new Set(next.notes.map((n) => n.id));
-    for (const id of before.keys()) if (!after.has(id)) removed.add(id);
-    const reordered = next.notes.some((n, i) => this.current.notes[i]?.id !== n.id);
-    if (next.revision === this.current.revision && !changed.size && !removed.size && !reordered) return;
-    this.current = { notes: next.notes.slice(), revision: next.revision };
-    for (const fn of this.listeners) fn({ doc: this.current, changed, removed });
+  private apply(next: LingoDoc): void {
+    const data = { ...EMPTY, ...next.data };
+    const changed = new Set<Collection>();
+    for (const name of Object.keys(EMPTY) as Collection[]) {
+      const text = JSON.stringify(data[name]);
+      if (this.seen.get(name) !== text) { this.seen.set(name, text); changed.add(name); }
+    }
+    if (next.revision === this.current.revision && !changed.size) return;
+    this.current = { data, revision: next.revision };
+    for (const fn of this.listeners) fn({ doc: this.current, changed });
   }
 }
 

@@ -4,27 +4,43 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 
 ## Contents
 
-- MCP tools: the 9 tools an agent sees, each with whether it only reads.
-- Commands: the 3 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 17 tools an agent sees, each with whether it only reads.
+- Commands: the 11 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
 | Tool | Reads only | What it does |
 | --- | --- | --- |
-| `formlingo_execute` | no | Run any command by name with a JSON object of its parameters, for example {command: 'note.add', params: {text: 'Buy milk'}}. formlingo_list_commands gives the names and parameters. Returns {ok, command, result, revision}. |
-| `formlingo_get_doc` | yes | Read the document: {notes: [{id, text}], revision}. The revision rises by one with every change, undo and redo included. |
+| `formlingo_execute` | no | Run any command by name with a JSON object of its parameters, for example {command: 'phrase.save', params: {source: 'thank you', target: 'gracias', from: 'en', to: 'es'}}. formlingo_list_commands gives the names and parameters. Returns {ok, command, result, revision}. |
+| `formlingo_get_doc` | yes | Read the document: {data: {phrasebook, history, decks, words, courses, progress, lessons, settings}, revision}. The revision rises by one with every change, undo and redo included. |
 | `formlingo_list_commands` | yes | List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the cmd_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word. |
 | `formlingo_redo` | no | Redo changes that formlingo_undo took back, one step each. A new change after an undo empties what can be redone. Returns {revision, labels, label}. |
-| `formlingo_status` | yes | Read what this FormLingo is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first. |
+| `formlingo_status` | yes | Read what this FormLingo is: its version, the document's revision and the size of each collection, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first. |
 | `formlingo_undo` | no | Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list. |
-| `cmd_note_add` | no | Add a note with the given text to the end of the list. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
-| `cmd_note_clear` | no | Remove every note from the list. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
-| `cmd_note_remove` | no | Remove the note with the given id from the list. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_languages_list` | yes | List the languages FormLingo offers, and the first courses. Only reads. |
+| `cmd_models_cancel` | no | Stop a model's download. What arrived is kept, so the next download goes on from there. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_models_download` | no | Download a model from the address the catalogue pins, check every file against its SHA-256, and install it. Its licence must be accepted first. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_models_list` | yes | List every model FormLingo can use: what it does, its size, its licence, and whether it is installed. Only reads. |
+| `cmd_models_remove` | no | Delete a model's files from this computer. It can be downloaded again later. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_models_verify` | yes | Check every file of an installed model against its pinned SHA-256. Only reads. |
+| `cmd_phrase_clear` | no | Remove every phrase from the phrasebook. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_phrase_list` | yes | List the phrasebook, optionally only rows that contain some text. Only reads. |
+| `cmd_phrase_remove` | no | Remove a phrase from the phrasebook by its id. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_phrase_save` | no | Save a phrase and its translation to the phrasebook. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_runtimes_list` | yes | List the model runtimes (translation, speech, voice, meaning) and which Python packages each still needs. Only reads. |
 
 ## Commands
 
 | Command | Title | Reads only | Parameters | What it does |
 | --- | --- | --- | --- | --- |
-| `note.add` | Add Note | no | `text` (string) | Add a note with the given text to the end of the list. |
-| `note.clear` | Clear Notes | no | none | Remove every note from the list. |
-| `note.remove` | Remove Note | no | `id` (string) | Remove the note with the given id from the list. |
+| `languages.list` | List Languages | yes | none | List the languages FormLingo offers, and the first courses. |
+| `models.cancel` | Stop Download | no | `id` (string) | Stop a model's download. What arrived is kept, so the next download goes on from there. |
+| `models.download` | Download Model | no | `id` (string), `acceptLicence` (boolean, optional) | Download a model from the address the catalogue pins, check every file against its SHA-256, and install it. Its licence must be accepted first. |
+| `models.list` | List Models | yes | none | List every model FormLingo can use: what it does, its size, its licence, and whether it is installed. |
+| `models.remove` | Remove Model | no | `id` (string) | Delete a model's files from this computer. It can be downloaded again later. |
+| `models.verify` | Check Model | yes | `id` (string) | Check every file of an installed model against its pinned SHA-256. |
+| `phrase.clear` | Clear Phrasebook | no | none | Remove every phrase from the phrasebook. |
+| `phrase.list` | List Phrases | yes | `filter` (string, optional) | List the phrasebook, optionally only rows that contain some text. |
+| `phrase.remove` | Remove Phrase | no | `id` (string) | Remove a phrase from the phrasebook by its id. |
+| `phrase.save` | Save Phrase | no | `source` (string), `target` (string), `from` (string), `to` (string) | Save a phrase and its translation to the phrasebook. |
+| `runtimes.list` | List Runtimes | yes | none | List the model runtimes (translation, speech, voice, meaning) and which Python packages each still needs. |

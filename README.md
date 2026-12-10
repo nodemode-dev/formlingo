@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-eef0f4?style=flat-square">
+  <img alt="version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
@@ -40,7 +40,7 @@ FormLingo is two things in one window, both running on your own computer once th
   </tr>
 </table>
 
-This version (0.2.0) is the app's frame in the Form family's look: Home, the eight workspaces and their panels, thirty appearances, Preferences, menus, Help and the file picker. Translation, speech, lessons and the tutor land in the versions that follow, and this page says what each version really does.
+This version (0.3.0) adds Models to the app's frame: FormLingo lists the open translation, speech, voice and meaning models it can run, shows each licence before downloading, checks every file against a pinned fingerprint, and keeps them in its data folder. Translation, speech, lessons and the tutor land in the versions that follow, and this page says what each version really does.
 
 ## Quick start
 
@@ -53,7 +53,7 @@ cd formlingo
 ./formlingo               # the window at http://localhost:5360
 ```
 
-On Windows use `formlingo_oc_install.bat` and `formlingo.bat`. `./formlingo doctor` checks the toolchain, the installs and the ports.
+On Windows use `formlingo_oc_install.bat` and `formlingo.bat`. `./formlingo doctor` checks the toolchain, the installs and the ports. `./formlingo install-models` adds the optional runtimes that translation, speech and voices need; the models themselves are downloaded from Models in the app.
 
 | Service | Address | Notes |
 | --- | --- | --- |
@@ -72,11 +72,11 @@ The desktop app: `./formlingo install-desktop`, then `./formlingo desktop dev` t
 ./formlingo agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
 ```
 
-A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)) and Codex ([`.codex/config.toml`](.codex/config.toml)). Two skill packs live in [`skills/`](skills): `formlingo-harness`, for changing this code, and `formlingo-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal and the agent programs beside the notes, each tab connected to this engine.
+A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)) and Codex ([`.codex/config.toml`](.codex/config.toml)). Two skill packs live in [`skills/`](skills): `formlingo-harness`, for changing this code, and `formlingo-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal and the agent programs beside your lessons and phrasebook, each tab connected to this engine.
 
 ## What FormLingo sends over the network
 
-Nothing. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. When an agent program is missing, the dock shows the line that installs it and never runs it.
+Nothing, until you press Download in Models: then it fetches that model's files from Hugging Face at a pinned revision, and only those. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. When an agent program is missing, the dock shows the line that installs it and never runs it.
 
 ## Under the hood
 
@@ -100,7 +100,7 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.2.0, pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux; desktop builds come from formcompiler once the app is in its registry. Releases are made by the family's compiler from [`apps/formlingo.json`](apps/formlingo.json), never by this repository.
+0.3.0, pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux; desktop builds come from formcompiler once the app is in its registry. Releases are made by the family's compiler from [`apps/formlingo.json`](apps/formlingo.json), never by this repository.
 
 ## Licensing
 

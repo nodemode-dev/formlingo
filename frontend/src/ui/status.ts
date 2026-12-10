@@ -2,8 +2,10 @@ import { onShellMounted } from '../app';
 import { api } from '../io/api';
 import { live, type LinkState } from '../io/live';
 import { VERSION } from '../version';
+import { models } from '../io/models';
+import { commands } from './commands';
 import { docStore } from './doc-store';
-import { q, setAttr, setText } from './dom';
+import { q, setAttr, setHidden, setText } from './dom';
 import { onNotice, type Tone } from './notice';
 
 const LINK: Record<LinkState, string> = { idle: 'Starting', connecting: 'Connecting to the engine', open: 'Engine connected', closed: 'Engine not reachable' };
@@ -13,7 +15,7 @@ const RESTART = 'The engine is running older code than is on disk: restart the a
 
 onShellMounted(({ hosts }) => {
   const bar = hosts.status;
-  bar.innerHTML = '<span class="ui-status-link" data-state="idle"><span class="ui-status-dot"></span><span class="ui-status-link-text"></span></span><span class="ui-status-message" role="status" aria-live="polite"></span><span class="ui-status-rev"></span><span class="ui-status-version"></span>';
+  bar.innerHTML = '<span class="ui-status-link" data-state="idle"><span class="ui-status-dot"></span><span class="ui-status-link-text"></span></span><span class="ui-status-message" role="status" aria-live="polite"></span><button class="fl-status-dl" type="button" hidden title="Open Models"></button><span class="ui-status-rev"></span><span class="ui-status-version"></span>';
   const link = q(bar, '.ui-status-link');
   const linkText = q(bar, '.ui-status-link-text');
   const message = q(bar, '.ui-status-message');
@@ -28,6 +30,19 @@ onShellMounted(({ hosts }) => {
   live.onState(paintLink);
 
   docStore.onChange(({ doc }) => setText(rev, `Revision ${doc.revision}`));
+
+  const dl = q<HTMLButtonElement>(bar, '.fl-status-dl');
+  dl.addEventListener('click', () => { commands.run('workspace.models'); });
+  const paintDownloads = (): void => {
+    const jobs = models.downloads();
+    setHidden(dl, !jobs.length);
+    if (!jobs.length) return;
+    const done = jobs.reduce((n, j) => n + j.done, 0), total = jobs.reduce((n, j) => n + j.total, 0);
+    setText(dl, `Downloading ${jobs.length === 1 ? models.get(jobs[0].id)?.title ?? 'a model' : `${jobs.length} models`} ${total ? Math.floor((done / total) * 100) : 0}%`);
+  };
+  models.onList(paintDownloads);
+  models.onRow(paintDownloads);
+  live.onState((s) => { if (s === 'open') void models.ensure().catch(() => undefined); });
 
   let timer = 0;
   let stale = false;

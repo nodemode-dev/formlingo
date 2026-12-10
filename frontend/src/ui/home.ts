@@ -1,3 +1,4 @@
+import { models } from '../io/models';
 import { el, q, setText } from './dom';
 import { icon } from './icons';
 import type { Panel } from './panel-dock';
@@ -27,7 +28,7 @@ function makeHome(): Panel {
           <button class="fl-cta" type="button" data-cmd="workspace.learn">${icon('learn', 16)}<span>Start Learning</span></button>
           <button class="fl-cta-2" type="button" data-cmd="workspace.translate">${icon('translate', 16)}<span>Translate</span></button>
           <button class="fl-cta-2" type="button" data-cmd="workspace.conversation">${icon('conversation', 16)}<span>Conversation</span></button>
-          <button class="fl-link" type="button" data-cmd="workspace.models"><span>Models for offline use</span>${icon('chevronRight', 14)}</button>
+          <button class="fl-link" type="button" data-cmd="workspace.models"><span class="fl-link-text">Models for offline use</span>${icon('chevronRight', 14)}</button>
         </div>
       </section>
       <section class="fl-home-sec">
@@ -53,6 +54,12 @@ function makeHome(): Panel {
     list.appendChild(b);
   }
   const hello = q(node, '.fl-home-hello');
+  const ready = q(node, '.fl-link-text');
+  models.onList(() => {
+    const n = models.rows.filter((r) => r.installed).length;
+    const translate = models.rows.some((r) => r.installed && r.kind === 'translate');
+    setText(ready, !n ? 'Models for offline use' : translate ? `Offline translation ready · ${n} installed` : `${n} installed · add a translator`);
+  });
   return { id: 'home', title: 'Home', el: node, shown: () => setText(hello, greeting()) };
 }
 
@@ -80,7 +87,6 @@ const PLANNED: Planned[] = [
   { id: 'talk', title: 'Talk', icon: 'talk', what: 'Talk with the local tutor by voice or by text. It answers in your new language and corrects you gently.', when: 'FormLingo 0.7.0', needs: 'The tutor model and a speech model, from Models.' },
   { id: 'decks', title: 'Decks', icon: 'layers', what: 'Your words in decks: from lessons, from your phrasebook, or made from your own files.', when: 'FormLingo 0.6.0' },
   { id: 'words', title: 'Words', icon: 'words', what: 'Every word you have met, with its meaning, an example and when it comes back.', when: 'FormLingo 0.6.0' },
-  { id: 'models', title: 'Models', icon: 'models', what: 'Download, check and remove the open models that run on this computer: translation, speech to text, text to speech and the tutor.', when: 'FormLingo 0.3.0' },
 ];
 
 export function plannedPanel(p: Planned): Panel {

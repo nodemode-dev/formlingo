@@ -5,6 +5,7 @@ import { el, patchList, q, setAttr, setDisabled, setStyleVar, setText, stored, s
 import { pickFiles } from './file-dialog';
 import { icon } from './icons';
 import { setting } from './language-prefs';
+import { makeLessonFrom } from './make-panel';
 import { noticeError } from './notice';
 import type { Panel } from './panel-dock';
 import { toast } from './toast';
@@ -134,7 +135,7 @@ function makeConversation(): Panel {
 
 function makeTranscript(): Panel {
   const node = el(`<div class="fl-list fl-ts" data-automation-id="transcript">
-    <div class="fl-list-bar"><span class="fl-ts-count"></span><button class="cv-btn cv-btn-ghost fl-ts-copy" type="button">Copy</button><button class="cv-btn cv-btn-ghost fl-ts-save" type="button">Save</button></div>
+    <div class="fl-list-bar"><span class="fl-ts-count"></span><button class="cv-btn cv-btn-ghost fl-ts-copy" type="button">Copy</button><button class="cv-btn cv-btn-ghost fl-ts-save" type="button">Save</button><button class="cv-btn cv-btn-ghost fl-ts-lesson" type="button" title="Make a lesson from what was said in the language you are learning">Make a Lesson</button></div>
     <div class="fl-list-rows fl-ts-rows" role="list"></div>
     <p class="fl-list-empty">Both sides of the conversation appear here as you talk. They are kept until FormLingo closes; Save writes them to a text file.</p>
   </div>`);
@@ -158,6 +159,12 @@ function makeTranscript(): Panel {
   q(node, '.fl-ts-copy').addEventListener('click', () => {
     if (!turns.length) return;
     void navigator.clipboard.writeText(transcriptText()).then(() => toast('Copied the transcript.'), () => toast('The clipboard is not available here.', 'error'));
+  });
+  q(node, '.fl-ts-lesson').addEventListener('click', () => {
+    const target = setting('target');
+    const lines = turns.map((t) => (t.from === target ? t.heard : t.to === target ? t.said : '')).filter(Boolean);
+    if (!lines.length) { toast(`Nothing was said in ${languageName(target)} yet.`, 'error'); return; }
+    makeLessonFrom(lines.join('\n'), `Conversation, ${new Date().toLocaleDateString([], { day: 'numeric', month: 'short' })}`);
   });
   q(node, '.fl-ts-save').addEventListener('click', () => {
     if (!turns.length) return;

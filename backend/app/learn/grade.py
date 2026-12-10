@@ -28,13 +28,17 @@ def distance(a: str, b: str) -> int:
     return prev[-1]
 
 
-def check(answer: str, accepted: list[str]) -> dict:
+def check(answer: str, accepted: list[str], others: list[str] | None = None) -> dict:
     given = plain(answer)
     if not given:
         return {"correct": False, "almost": False, "note": "No answer was given.", "expected": accepted[0]}
     for want in accepted:
         if given == plain(want):
             return {"correct": True, "almost": False, "note": "", "expected": want}
+    wanted = {bare(w) for w in accepted}
+    for other in others or []:
+        if bare(other) == bare(answer) and bare(other) not in wanted:
+            return {"correct": False, "almost": False, "note": f"That is {other}, a different word.", "expected": accepted[0]}
     for want in accepted:
         if bare(answer) == bare(want):
             return {"correct": True, "almost": True, "note": f"Watch the accents: {want}", "expected": want}

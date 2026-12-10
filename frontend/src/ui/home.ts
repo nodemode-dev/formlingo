@@ -32,6 +32,7 @@ function makeHome(): Panel {
           <button class="fl-cta" type="button" data-cmd="learn.continue">${icon('learn', 16)}<span>Continue Learning</span></button>
           <button class="fl-cta-2" type="button" data-cmd="workspace.translate">${icon('translate', 16)}<span>Translate</span></button>
           <button class="fl-cta-2" type="button" data-cmd="workspace.conversation">${icon('conversation', 16)}<span>Conversation</span></button>
+          <button class="fl-cta-2" type="button" data-cmd="learn.make">${icon('note', 16)}<span>Make a Lesson</span></button>
           <button class="fl-link" type="button" data-cmd="workspace.models"><span class="fl-link-text">Models for offline use</span>${icon('chevronRight', 14)}</button>
         </div>
       </section>
@@ -64,7 +65,7 @@ function makeHome(): Panel {
     setText(q(node, '[data-k="goal"]'), `${p.today} / ${p.goal} XP`);
     setText(q(node, '[data-n="goal"]'), p.goalToday ? 'Goal reached today. Anything more is a bonus.' : p.today ? `${p.goal - p.today} XP to go today.` : 'Starts with your first lesson.');
     setText(q(node, '[data-k="streak"]'), `${p.streak} day${p.streak === 1 ? '' : 's'}`);
-    setText(q(node, '[data-n="streak"]'), p.pausedUntil ? `Paused until ${p.pausedUntil}.` : p.freezes ? `${p.freezes} freeze${p.freezes === 1 ? '' : 's'} saved. Best: ${p.best} days.` : p.best ? `Best: ${p.best} days.` : 'A day counts when you reach your goal.');
+    setText(q(node, '[data-n="streak"]'), p.pausedUntil ? `Paused until ${p.pausedUntil}.` : p.freezes ? `${p.freezes} freeze${p.freezes === 1 ? '' : 's'} saved. Best: ${p.best} day${p.best === 1 ? '' : 's'}.` : p.best ? `Best: ${p.best} day${p.best === 1 ? '' : 's'}.` : 'A day counts when you reach your goal.');
     setText(q(node, '[data-k="due"]'), String(p.due));
     setText(q(node, '[data-n="due"]'), p.due ? 'Press to review them now.' : p.words ? `${p.words} words learned; none due right now.` : 'Words come back here just before you forget them.');
   };

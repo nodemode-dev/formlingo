@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## Grok is the fifth arm · 0.12.0 (agent_launch.py, grok, grok.bat, ../formlingo, ../formlingo.bat, agents.py)
+
+`./formlingo grok` (and `formlingo.bat grok`) starts Grok Build (`grok`, `FORMLINGO_GROK_BIN`) in the caller's folder the way the Cursor and Antigravity arms start theirs: Grok reads a project's `.mcp.json` in Claude Code's format, so the arm adds `formlingo` there when it is missing and keeps every other entry; this checkout's own `.mcp.json` already names it. Grok's documentation names no first-prompt option this arm could rely on, so a first message is not passed: the arm says to type it once Grok is ready. `grok.bat` is in the word-carrier check with the other arms. `agents check` now writes and removes a Grok tab's `.mcp.json` entry beside Antigravity's and holds both to mode 0600 and to taking out only their own entry.
+
 ## A desktop build carries every runtime, and all of its files · 0.11.0 (freeze_backend, freeze_backend.bat, install_desktop, install_desktop.bat, ../apps/formlingo.json)
 
 Freezing 0.10.0 on Linux and running the frozen engine with real models found two gaps that the selfcheck could not. The selfcheck only imports modules.

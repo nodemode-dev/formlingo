@@ -456,20 +456,22 @@ def check_tab_files(problems):
         return
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
-        path = tabs.antigravity_file(root)
-        path.parent.mkdir(parents=True)
-        path.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}), encoding="utf-8")
-        tabs.write_antigravity(root, 8360, "check-token")
-        data = json.loads(path.read_text(encoding="utf-8"))
-        entry = data["mcpServers"].get(tabs.SERVER) or {}
-        if os.name != "nt" and (path.stat().st_mode & 0o777) != 0o600:
-            problems.append("an Antigravity tab's .agents/mcp_config.json is not mode 0600")
-        if entry.get("serverUrl") != tabs.mcp_url(8360) or (entry.get("headers") or {}).get(tabs.HEADER) != "check-token" or "other" not in data["mcpServers"]:
-            problems.append("an Antigravity tab's entry does not carry the address and its token beside the entries already there")
-        tabs.remove_antigravity(root, "check-token")
-        data = json.loads(path.read_text(encoding="utf-8"))
-        if tabs.SERVER in data["mcpServers"] or "other" not in data["mcpServers"]:
-            problems.append("closing an Antigravity tab does not take out only its own entry")
+        for kind, url_key in (("antigravity", "serverUrl"), ("grok", "url")):
+            title, rel = tabs.TITLES[kind], "/".join(tabs.TAB_FILES[kind])
+            path = tabs.tab_file(kind, root)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}), encoding="utf-8")
+            tabs.write_tab_file(kind, root, 8360, "check-token")
+            data = json.loads(path.read_text(encoding="utf-8"))
+            entry = data["mcpServers"].get(tabs.SERVER) or {}
+            if os.name != "nt" and (path.stat().st_mode & 0o777) != 0o600:
+                problems.append(f"a {title} tab's {rel} is not mode 0600")
+            if entry.get(url_key) != tabs.mcp_url(8360) or (entry.get("headers") or {}).get(tabs.HEADER) != "check-token" or "other" not in data["mcpServers"]:
+                problems.append(f"a {title} tab's entry does not carry the address and its token beside the entries already there")
+            tabs.remove_tab_file(kind, root, "check-token")
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if tabs.SERVER in data["mcpServers"] or "other" not in data["mcpServers"]:
+                problems.append(f"closing a {title} tab does not take out only its own entry")
         tabs.write_cursor(root)
         text = (root / ".cursor" / "mcp.json").read_text(encoding="utf-8")
         if "check-token" in text or tabs.TOKEN_VAR not in text:
@@ -503,7 +505,7 @@ def check_agent_files(problems):
             problems.append(".claude/settings.json must keep attribution off (commit and pr empty, sessionUrl false)")
 
 
-WORD_CARRIERS = (f"{LAUNCHER}.bat", "setup/claude.bat", "setup/codex.bat", "setup/cursor.bat", "setup/antigravity.bat", "setup/cli.bat", "setup/mcp.bat", "setup/agents.bat")
+WORD_CARRIERS = (f"{LAUNCHER}.bat", "setup/claude.bat", "setup/codex.bat", "setup/cursor.bat", "setup/antigravity.bat", "setup/grok.bat", "setup/cli.bat", "setup/mcp.bat", "setup/agents.bat")
 REREAD = re.compile(r"^\s*@?\s*(?:call|set|for|if|shift|echo)\b.*%\*", re.IGNORECASE)
 
 

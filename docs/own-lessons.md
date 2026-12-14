@@ -37,6 +37,6 @@ A `.flpack` is the course format in a file of its own. Opening or dropping one, 
 
 ## With an agent
 
-In the agent dock, Claude Code, Codex, Cursor or Antigravity can call `lesson.make` and `lesson.make_file`. With `save: false`, they get a draft to correct before `course.import`. They can also write a pack by hand in the format of [courses.md](courses.md), with meanings in context and readings, and add it with `course.import` or `course.import_file`. The driving skill's own-lessons sub-skill tells them how.
+In the agent dock, Claude Code, Codex, Cursor, Antigravity or Grok can call `lesson.make` and `lesson.make_file`. With `save: false`, they get a draft to correct before `course.import`. They can also write a pack by hand in the format of [courses.md](courses.md), with meanings in context and readings, and add it with `course.import` or `course.import_file`. The driving skill's own-lessons sub-skill tells them how.
 
 From the shell: `./formlingo cli lesson FILE [TITLE]`.

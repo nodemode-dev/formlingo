@@ -1,6 +1,6 @@
 # Agents, MCP and Skills
 
-Agents work with FormLingo the same way the window does: through the command catalogue. There are three ways in. The MCP server serves agent programs. The CLI serves the shell. The agent dock runs Claude Code, Codex, Cursor or Antigravity in a tab beside the window.
+Agents work with FormLingo the same way the window does: through the command catalogue. There are three ways in. The MCP server serves agent programs. The CLI serves the shell. The agent dock runs Claude Code, Codex, Cursor, Antigravity or Grok in a tab beside the window.
 
 | Path | What lives there |
 | --- | --- |

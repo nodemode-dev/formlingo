@@ -31,7 +31,7 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | `FORMLINGO_API_DOCS` | engine | `1` turns on the generated API pages. |
 | `FORMLINGO_LOG_LEVEL`, `FORMLINGO_LOG_BYTES` | engine | The log's level and size before it rotates. |
 | `FORMLINGO_WINDOW_KEY_STDOUT` | engine guard | Set by the desktop shell: the window key is handed over on standard output instead of in the page. |
-| `FORMLINGO_CLAUDE_BIN`, `FORMLINGO_CODEX_BIN`, `FORMLINGO_CURSOR_BIN`, `FORMLINGO_ANTIGRAVITY_BIN` | the dock's agent programs | A program path to use instead of the one found on `PATH`. |
+| `FORMLINGO_CLAUDE_BIN`, `FORMLINGO_CODEX_BIN`, `FORMLINGO_CURSOR_BIN`, `FORMLINGO_ANTIGRAVITY_BIN`, `FORMLINGO_GROK_BIN` | the dock's agent programs | A program path to use instead of the one found on `PATH`. |
 | `FORMLINGO_ENGINE_URL`, `FORMLINGO_MCP_URL`, `FORMLINGO_TAB_TOKEN`, `FORMLINGO_TERMINAL`, `FORMLINGO_TERMINAL_DIR` | set by the engine in a dock tab | How a program in a dock tab reaches this engine; not set by hand. |
 | `FORMLINGO_PYI_ARCH`, `FORMLINGO_RUST_TOOLCHAIN` | `setup/freeze_backend`, `setup/lib.sh` | Build only: PyInstaller's architecture, the Rust toolchain. |
 

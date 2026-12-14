@@ -21,25 +21,26 @@ function greeting(): string {
 function makeHome(): Panel {
   const node = el(`<div class="fl-home" data-automation-id="home">
     <div class="fl-home-inner">
-      <div class="fl-home-brand"><img class="fl-home-brand-mark" src="/brand-mark.png" width="26" height="26" alt="">FormLingo <span translate="no">by nodemode.ai</span></div>
-      <h1 class="fl-home-hello"></h1>
-      <p class="fl-home-lead">Learn a language and translate on your own computer. Lessons, review, speaking and an offline translator, with no account and nothing sent anywhere unless you join formai.quest.</p>
+      <div class="fl-home-head">
+        <div><h1 class="fl-home-hello"></h1><p class="fl-home-lead">Learn a language and translate on your own computer, with no account and nothing sent anywhere.</p></div>
+        <div class="fl-home-head-actions"><button class="cv-btn fl-home-btn" type="button" data-cmd="translate.document">${icon('file', 14)}<span>Translate a Document</span></button><button class="cv-btn fl-home-btn" type="button" data-cmd="learn.make">${icon('note', 14)}<span>Make a Lesson</span></button></div>
+      </div>
       <section class="fl-hero">
+        <span class="fl-hero-icon">${icon('learn', 26)}</span>
         <div class="fl-hero-text">
-          <h2 class="fl-hero-title">Learn a language <span class="fl-hero-meta">6 courses · one owl</span></h2>
+          <h2 class="fl-hero-title">Learn a language</h2>
           <p class="fl-hero-sub">Short lessons that mix reading, listening and speaking, review timed to your memory, and a tutor you can talk to. Pick a course to begin, or make lessons from your own texts and recordings.</p>
           <div class="fl-courses" role="list"></div>
         </div>
         <div class="fl-hero-actions">
-          <button class="fl-cta" type="button" data-cmd="learn.continue">${icon('learn', 16)}<span>Continue Learning</span></button>
-          <button class="fl-cta-2" type="button" data-cmd="workspace.translate">${icon('translate', 16)}<span>Translate</span></button>
-          <button class="fl-cta-2" type="button" data-cmd="workspace.conversation">${icon('conversation', 16)}<span>Conversation</span></button>
-          <button class="fl-cta-2" type="button" data-cmd="learn.make">${icon('note', 16)}<span>Make a Lesson</span></button>
-          <button class="fl-link" type="button" data-cmd="workspace.models"><span class="fl-link-text">Models for offline use</span>${icon('chevronRight', 14)}</button>
+          <button class="fl-cta" type="button" data-cmd="learn.continue">${icon('learn', 14)}<span>Continue Learning</span></button>
+          <button class="fl-cta-2" type="button" data-cmd="workspace.translate">${icon('translate', 14)}<span>Translate</span></button>
+          <button class="fl-cta-2" type="button" data-cmd="workspace.conversation">${icon('conversation', 14)}<span>Conversation</span></button>
+          <button class="fl-link" type="button" data-cmd="workspace.models">${icon('models', 14)}<span class="fl-link-text">Models for offline use</span></button>
         </div>
       </section>
       <section class="fl-home-sec">
-        <div class="fl-home-sec-head"><h2>Today</h2></div>
+        <div class="fl-home-sec-head"><h2>Today</h2><span class="fl-home-sec-meta">Your goal, streak, review and quests</span></div>
         <div class="fl-stats">
           <div class="fl-stat"><span class="fl-stat-label">Daily goal</span><span class="fl-stat-value" data-k="goal">0 / 20 XP</span><span class="fl-stat-note" data-n="goal">Starts with your first lesson.</span></div>
           <div class="fl-stat"><span class="fl-stat-label">Streak</span><span class="fl-stat-value" data-k="streak">0 days</span><span class="fl-stat-note" data-n="streak">A day counts when you reach your goal.</span></div>
@@ -48,9 +49,9 @@ function makeHome(): Panel {
         </div>
       </section>
       <section class="fl-home-sec">
-        <div class="fl-home-sec-head"><h2>Recent translations</h2><button class="fl-see" type="button" data-cmd="workspace.translate">Translate</button></div>
+        <div class="fl-home-sec-head"><h2>Recent translations</h2><button class="fl-see" type="button" data-cmd="workspace.translate">See all</button></div>
         <div class="fl-recent" role="list" hidden></div>
-        <div class="fl-empty-box fl-recent-empty">No translations yet. Open Translate, type or drop a file, and it stays here for next time.</div>
+        <div class="fl-recent fl-recent-empty"><button class="fl-recent-card is-empty" type="button" data-cmd="workspace.translate"><span class="fl-recent-blank">${icon('translate', 26)}</span><span class="fl-recent-src">No translations yet</span><span class="fl-recent-langs">Type or drop a file in Translate</span></button></div>
       </section>
     </div>
   </div>`);

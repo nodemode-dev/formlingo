@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Home is FormDeck's Home: the greeting with actions, a hero card with its icon, and sections of cards · 0.13.0 (src/ui/home.ts, src/styles/formlingo.css)
+
+Home takes FormDeck's Start page layout and sizes. The head has the greeting (26px, weight 500) and one line under it, with Translate a Document and Make a Lesson at the right. The hero is FormDeck's dashed card: a 56px icon tile, the title, the text, the six courses as small chips (code and name) where FormDeck lists its file formats, and at the right Continue Learning (the one filled button), Translate, Conversation and Models for offline use. Today's four figures and the recent translations are cards in FormDeck's grid (at least 208px, 16px apart), lifted on hover; with no translations the grid shows one empty card that opens Translate, as FormDeck shows "No decks yet". The brand line at the top is gone, since the side panel carries it. The hooks the script paints (`data-k`, `data-n`, `.fl-courses`, the first `.fl-recent`, `.fl-recent-empty`, `.fl-link-text`) are unchanged, so nothing but text and the two lists' visibility is written after the first paint; the hover lift is off for reduced motion and narrow windows.
+
 ## The workspaces move from a tab row under the menu bar to a side panel that folds to a minirail · 0.13.0 (src/app.ts, src/ui/workspaces.ts, src/ui/prefs.ts, src/styles/formlingo.css, src/styles/tokens.css, index.html)
 
 The tab row sat right under the menu bar, so two rows of words stacked at the top and the workspaces read as more menus. The workspaces are now FormDeck's Home side panel at the left, in the shell's panel column (`--panel-w`, 232px): the brand (mark, FormLingo, by nodemode.ai), Home, Translate and Conversation, a Learn group (Learn, Review, Talk, Words), a This computer group (Models), and at the foot Local only (Preferences at Network) and Preferences. Review and Words carry counts (words due, words learned) from `learn.progress()`, refreshed when progress or words change; a zero hides its badge. The current workspace has `aria-current="page"` and the family's raised look.

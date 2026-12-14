@@ -16,8 +16,9 @@
   /* Native controls (checkboxes, dropdowns, scrollbars) in the dark, as the target's; the light profiles set light. */
   color-scheme: dark;
   /* ── accent (settings-driven in the app; --accent-color-dim is accent + 33 alpha); the target's lavender ── */
-  --accent-color: #f97316;
-  --accent-color-dim: #f9731633;
+  --accent-color: #9af04c;
+  --accent-contrast: #000000;
+  --accent-color-dim: #9af04c33;
   --accent-color-hover: color-mix(in srgb, var(--accent-color) 82%, #ffffff);
 
   /* ── surfaces (theme-owned; the Studio Dark profile's values, measured from the target: UI_SPEC.md) ── */
@@ -110,7 +111,7 @@
   --bg-input: var(--bg-tertiary);
   --bg-hover: rgba(255, 255, 255, 0.06);
   --bg-scrim: rgba(0, 0, 0, 0.6);
-  --text-on-accent: #fff;
+  --text-on-accent: var(--accent-contrast);
   --text-on-cta: #000;          /* the homepage New Flow button: black on accent */
   --border-soft: rgba(255, 255, 255, 0.08);
   --accent-tint: color-mix(in srgb, var(--accent-color) 6%, transparent);
@@ -189,6 +190,7 @@
   --bg-hover: rgba(255, 255, 255, 0.1);
   --border-soft: rgba(255, 255, 255, 0.12);
   --surface-1: var(--bg-primary);
+  --surface-raised: var(--bg-primary);
   --line-0: var(--border-color);
 }
 
@@ -311,7 +313,7 @@ body.theme-light .cv-menu, body.theme-light .cv-dialog, body.theme-light .cv-toa
   --fl-mask-solid: #000;
   --fl-menu-bg: rgba(40, 39, 44, 0.86);
   --fl-menu-keys: rgba(235, 235, 245, 0.45);
-  --fl-on-accent: #fff;
+  --fl-on-accent: var(--accent-contrast);
   --fl-scrim: rgba(8, 6, 14, 0.45);
   --fl-dialog-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
   --fl-float-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);

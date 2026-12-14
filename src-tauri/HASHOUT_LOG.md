@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The AppImage uses the system's Wayland libraries · 0.12.0 (src/system_wayland.rs, src/main.rs)
+
+The Linux release ships an AppImage (`bundle.targets` is `all`, with `bundle.linux.appimage` set, and formcompiler's default artifacts release it), and an AppImage carries libwayland from the machine it was built on. On a newer desktop the system's Mesa EGL driver, which loads libwayland-client on X11 too, then fails with "Could not create default EGL display: EGL_BAD_PARAMETER" before the window shows (FormVis issue #47). `system_wayland.rs` is FormVis 2.10.1's file with FormLingo's names: inside an AppImage it finds the system's libwayland copies and starts the shell once more with them in `LD_PRELOAD`, which the web view's processes and the engine inherit; it is the first thing `main()` does on Linux, before the launch mark, so nothing runs twice. `FORMLINGO_BUNDLED_WAYLAND=1` keeps the AppImage's own copies. The deb and rpm use the system's libraries already and are not affected. Not run on a real Wayland desktop.
+
 ## The Windows installer ends a running engine first · 0.12.0 (windows/hooks.nsh, tauri.conf.json)
 
 The engine is not a Tauri sidecar here (`externalBin`) but the frozen one-folder program in the `engine` resource, `formlingo-engine.exe`, which the shell starts and the installer replaces all the same. Installing over a running copy, or uninstalling it, met that file in use and stopped with "Error opening file for writing". `windows/hooks.nsh` gives NSIS a `NSIS_HOOK_PREINSTALL` and a `NSIS_HOOK_PREUNINSTALL` that run `"$SYSDIR\taskkill.exe" /F /T /IM formlingo-engine.exe` (the full path, so no other `taskkill` on the PATH is used), drop its exit code (`Pop $0`; nothing running is not an error) and wait 800 ms for Windows to let go of the files; `bundle.windows.nsis.installerHooks` names the file. This is what FormBlocks, FormDepth and FormCAD, whose engines are resource folders too, ship. The MSI is not changed. Not run on Windows.

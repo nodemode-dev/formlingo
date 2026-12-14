@@ -10,7 +10,7 @@ from pathlib import Path
 from app.core import config, guard
 from app.services import agent_lookup, batch_words, terminal
 
-CONTRACT = "2.2.1"
+CONTRACT = "2.3.1"
 KINDS = ("claude", "codex", "cursor", "antigravity")
 OVERRIDES = {"claude": ("FORMLINGO_CLAUDE_BIN",), "codex": ("FORMLINGO_CODEX_BIN",), "cursor": ("FORMLINGO_CURSOR_BIN",), "antigravity": ("FORMLINGO_ANTIGRAVITY_BIN",)}
 SHELL_WAIT = 10.0

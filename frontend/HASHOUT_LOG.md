@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The shared dock is 2.3.1 · 0.12.0 (src/dock/)
+
+The family's dock module is copied whole at 2.3.1, `MANIFEST.json` and `CONTRACT.md` included, and checked by `./formlingo agents check` against its hashes as before. 2.3.0 adds Grok to the module's own list, an Install button for a missing program when the adapter gives `install`, and Claude Code as the tab the dock opens on when there is no tab and Chat was not last; 2.3.1 gives both Install buttons the base button class, so they draw as buttons here too (`ui-btn ui-btn-primary`). The engine says `2.3.1` on the contract routes and `setup/agents.py` lists `grok` among the dock's tabs. An adapter written for 2.2.x behaves as before apart from the first tab, so this commit changes nothing else in the window; Grok and the Install buttons are wired in the commits that follow. The window has no translation tables (the adapter's `t` returns the module's English), so the module's new and changed sentences need nothing here.
+
 ## Quests: today's three, and the formai.quest panel · 0.10.0 (src/io/quests.ts, src/ui/quest-panel.ts, src/ui/learn-panels.ts, src/ui/home.ts, src/ui/help.ts, src/ui/prefs.ts, src/ui/panel-dock.ts, src/ui/menus.ts, src/main.ts, src/styles/formlingo.css)
 
 Today's quests sit in Progress between the week chart and the goal. Their list has three fixed 44 px rows (`grid-template-rows: repeat(3, 44px)`), so the goal and pause controls below never move when quests load. The progress bar is a `scaleX` transform (no layout), and it stops animating under reduced motion. Home gained a fourth "Today" card whose initial text ("0 of 3") already takes its final shape. A `daily` live event toasts each finished quest and reloads Progress.

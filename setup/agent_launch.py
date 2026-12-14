@@ -84,7 +84,7 @@ def entry() -> dict:
 def note() -> str:
     skill = Path(agents.SOURCE) / SKILL / "SKILL.md"
     return (f"FormLingo, the app on this computer, is attached as the MCP server {agents.SERVER}: its formlingo_* and cmd_* tools "
-            f"act on the notes open in its window, and the person answers in that window before a change is made. "
+            f"act on the phrasebook, decks, words and lessons open in its window, and the person answers in that window before a change is made. "
             f"Read {skill} before the first change; it routes to the right sub-skill for each task.")
 
 

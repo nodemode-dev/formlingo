@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The arms' note names what FormLingo holds · 0.12.0 (agent_launch.py)
+
+The note `./formlingo claude` and `codex` give the program said FormLingo's tools act on "the notes open in its window", the template's example app, not this one. It now says the phrasebook, decks, words and lessons, as the dock's own note does.
+
 ## The window moves to 5430 and 5431 and the engine to 8430 · 0.12.0 (lib.sh, the boot, doctor and serve scripts, ../backend, ../frontend/vite.config.ts, ci.yml, the skills, the docs)
 
 The family's rule is that no two Form apps share a port. FormLingo was made from the template with 5360, 5361 and 8360, which FormTools took when the sprint moved it off FormWeb's ports, so the two could not run from source at the same time. FormLingo moves, since FormTools' move came first and is already released: the window to 5430, its preview to 5431, the engine to 8430, numbers no family app uses (checked across every app's engine config, Vite config, Tauri `devUrl` and env examples). Every place the numbers were written moved together: `config.py` (`FRONTEND_PORT`, `BACKEND_PORT`, and through them the CORS and origin lists), `vite.config.ts` (`server.port` and the preview, both strict, and the proxy target), `lib.sh`, `boot_backend` and the `.bat` boot, doctor and serve scripts with their clash checks, the CI workflow's boot probe, `agents check`'s tab-file check, the harness skill pack (its health probe defaults, references, sub-skills and evals), the wiki, `CLAUDE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `README.md`, `docs/NEW_APP.md` and the launcher's help. The desktop app is unchanged in practice: its engine asks for port 0 and the shell reads the chosen port. The MCP configurations name the launcher over stdio, not a port, so no saved entry needs rewriting. History (the CHANGELOG's older sections and these logs' older entries) keeps the numbers it was written with.

@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Accent-tinted words stay readable on light themes · 0.12.0 (src/styles/tokens.css, src/styles/family.css)
+
+Preferences' group titles (Home, Reset, Theme, Interface size and the rest) were drawn in the bare accent colour, and `--accent-ink`, the accent-tinted text colour badges, active tabs and pressed tools use, was 80% accent on every theme. On a light theme a light accent then gave about 2:1 against the page with the old orange and less with the new yellow green. Under `body.theme-light` `--accent-ink` now mixes 45% accent into the theme's text colour (about 5:1 on Paper with the default accent), dark themes keep 80%, and the group titles use `--accent-ink` instead of the raw accent. Accent strength still scales both. Seen in Chrome on Paper with Preferences open, before and after.
+
 ## Home opens with the FormLingo mark, its name and by nodemode.ai · 0.12.0 (src/ui/home.ts, src/styles/formlingo.css)
 
 The family's home screens start with FormDeck's brand header (`fd-home-brand`): the app's mark, its name and "by nodemode.ai". FormLingo's Home is one centred column with no side panel, so the header is the column's first row, above the greeting: `brand-mark.png` (the owl, the same picture About shows) at 26 px with its size in the markup, "FormLingo" and a muted "by nodemode.ai" marked `translate="no"`. It is in the markup from the first paint, so nothing moves in, and it holds at least 36 px and wraps instead of clipping, so the words stay whole at 150% in a narrow window. About already showed the version from `VERSION` (`src/version.ts`), so it is unchanged. Checked in Chrome at 75%, 100% and 150% at 1280 px and at 150% at 1000 px.

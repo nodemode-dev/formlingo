@@ -204,6 +204,7 @@ body.theme-light {
   --cta-bg-hover: color-mix(in srgb, var(--text-primary) 85%, var(--bg-primary));
   --cta-text: var(--bg-secondary);
   --bg-input: var(--bg-secondary);
+  --accent-ink: color-mix(in srgb, var(--accent-color) calc(45% * var(--accent-intensity)), var(--text-primary));
   --bg-hover: rgba(0, 0, 0, 0.06);
   --bg-scrim: rgba(40, 36, 28, 0.45);
   --border-soft: rgba(0, 0, 0, 0.1);

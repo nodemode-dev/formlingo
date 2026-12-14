@@ -3,9 +3,9 @@ set -e
 cd "$(dirname "$0")"
 [ -f venv/bin/activate ] || { echo "[formlingo] backend venv missing, run ./formlingo install" >&2; exit 1; }
 source venv/bin/activate
-port="${FORMLINGO_PORT:-8360}"
+port="${FORMLINGO_PORT:-8430}"
 case "$port" in
-  5360|5361) echo "[formlingo] error: FORMLINGO_PORT is $port, a port the window takes (5360 for the window, 5361 for its preview). Unset FORMLINGO_PORT to use 8360, or set it to another free port." >&2; exit 1 ;;
+  5430|5431) echo "[formlingo] error: FORMLINGO_PORT is $port, a port the window takes (5430 for the window, 5431 for its preview). Unset FORMLINGO_PORT to use 8430, or set it to another free port." >&2; exit 1 ;;
 esac
 if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
   echo "[formlingo] error: port $port, the engine's, is taken by another program, perhaps FormLingo started earlier. Stop that program, or set FORMLINGO_PORT to a free port." >&2
@@ -13,4 +13,4 @@ if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
 fi
 watch=()
 if [ "${FORMLINGO_RELOAD:-}" = 1 ] || [ "${1:-}" = --reload ]; then watch=(--reload --reload-dir app); fi
-exec uvicorn app.main:app "${watch[@]}" --host "${FORMLINGO_HOST:-127.0.0.1}" --port "${FORMLINGO_PORT:-8360}"
+exec uvicorn app.main:app "${watch[@]}" --host "${FORMLINGO_HOST:-127.0.0.1}" --port "${FORMLINGO_PORT:-8430}"

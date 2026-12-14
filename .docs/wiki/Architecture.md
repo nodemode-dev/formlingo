@@ -3,7 +3,7 @@
 FormLingo has three layers, and the engine does the work. The window renders the engine's state and dispatches commands to it. The desktop shell starts the engine and shows the window. Agents reach the same engine through MCP and the command line.
 
 ```
-window (TypeScript, Vite, :5360)  ── HTTP + websocket, window key ──▶  engine (Python, FastAPI, 127.0.0.1:8360)
+window (TypeScript, Vite, :5430)  ── HTTP + websocket, window key ──▶  engine (Python, FastAPI, 127.0.0.1:8430)
 desktop shell (Tauri 2) ── starts ──▶ frozen engine        agents ── MCP (stdio or /mcp) and CLI ──▶ engine
 ```
 

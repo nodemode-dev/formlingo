@@ -16,7 +16,7 @@ const extra: MenuDef[] = [];
 export const MENUS: MenuDef[] = [
   { title: 'File', items: ['file.open', 'file.import', '-', 'home.show', '-', 'window.preferences'] },
   { title: 'Edit', items: ['edit.undo', 'edit.redo', '-', 'palette.open'] },
-  { title: 'View', items: ['appearance.toggle', '-', 'dock.maximize'] },
+  { title: 'View', items: ['appearance.toggle', '-', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', '-', 'dock.maximize'] },
   { title: 'Learn', items: ['learn.continue', 'learn.review', 'learn.phrasebook', 'learn.make', 'learn.quests', '-', 'workspace.learn', 'workspace.review', 'workspace.talk', 'workspace.words'] },
   { title: 'Translate', items: ['workspace.translate', 'translate.document', 'translate.image', '-', 'translate.swap', 'translate.copy', 'translate.keep', 'translate.lesson', '-', 'workspace.conversation', 'conversation.speakA', 'conversation.speakB', 'conversation.stopVoice'] },
   { title: 'Window', items: () => [...WORKSPACE_ORDER.map((n) => `workspace.${n.toLowerCase()}`), '-', 'workspace.reset', 'workspace.resetAll', '-', 'dock.toggle', 'dock.terminal'] },

@@ -1,6 +1,6 @@
 # Engine and Commands
 
-The engine is a FastAPI app on 127.0.0.1:8360 that owns all state and does all work. Every capability is a registered command, run the same way whether the window, an agent or the shell asked.
+The engine is a FastAPI app on 127.0.0.1:8430 that owns all state and does all work. Every capability is a registered command, run the same way whether the window, an agent or the shell asked.
 
 | Path | What lives there |
 | --- | --- |

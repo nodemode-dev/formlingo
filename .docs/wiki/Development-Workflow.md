@@ -34,7 +34,7 @@ There are no unit tests yet, by the owner's decision. Verification is the checks
   - `frontend/src/version.ts`;
   - `backend/app/__init__.py`;
   - `src-tauri/tauri.conf.json`, `Cargo.toml` and `Cargo.lock`;
-  - the README badge and status line;
+  - the README's version badge, its status badge (`Live - vX.Y.Z`) and its Status line, and the wiki home's version line;
   - the first heading of `CHANGELOG.md`.
 - **Pull requests:** everything reaches `main` through a pull request, merged with a merge commit, never squashed. The body has a summary, the commits, the version, the checks run, and a "Not run" list.
 - **Text:** no emoji anywhere, and no em dashes in markdown.

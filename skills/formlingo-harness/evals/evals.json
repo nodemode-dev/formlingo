@@ -31,7 +31,7 @@
       "files": [],
       "expected_behavior": [
         "./formlingo_oc_install then ./formlingo (or ./formlingo doctor first) is used, not hand-run pip or npm commands",
-        "The reply reports the window on 5360 and the engine on 8360 and the result of the health probe",
+        "The reply reports the window on 5430 and the engine on 8430 and the result of the health probe",
         "Missing optional model runtimes are reported with ./formlingo install-models as the remedy, not treated as a failure"
       ]
     },
@@ -47,7 +47,7 @@
   ],
   "trigger_evals": [
     { "query": "add a new router to the formlingo engine", "should_trigger": true },
-    { "query": "formlingo wont boot, port 8360 in use", "should_trigger": true },
+    { "query": "formlingo wont boot, port 8430 in use", "should_trigger": true },
     { "query": "Run FormLingo's verification checks before I open a pull request.", "should_trigger": true },
     { "query": "add a pane to the formlingo window for the word of the day", "should_trigger": true },
     { "query": "the engine selfcheck says a router failed to import", "should_trigger": true },

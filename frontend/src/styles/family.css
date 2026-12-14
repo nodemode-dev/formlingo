@@ -51,6 +51,8 @@
 }
 .cv-toast { max-width: 380px; padding: var(--space-2) var(--space-3); background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); color: var(--text-primary); font-size: var(--fs-12); pointer-events: auto; }
 .cv-toast.is-error { border-color: var(--danger-fill); color: var(--danger-text); }
+.cv-toast.has-action { display: flex; align-items: center; gap: var(--space-3); }
+.cv-toast-act { flex: none; }
 .cv-group { display: flex; flex-direction: column; border-bottom: 1px solid var(--line-0); }
 .cv-group-head { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 8px; background: var(--group-head); border-bottom: 0; }
 .cv-group-head > span { flex: 1; }
@@ -213,7 +215,7 @@
 .fx-prefs-secbody { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 14px; }
 .fx-prefs-secbody[hidden] { display: none; }
 .fx-prefs-group { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding: 12px 14px 14px; border-radius: var(--radius-lg); background: color-mix(in srgb, var(--bg-tertiary) 55%, var(--bg-secondary)); box-shadow: var(--shadow-sm); }
-.fx-prefs-gtitle { margin: 0; color: var(--accent-color); font-size: var(--fs-11); font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; }
+.fx-prefs-gtitle { margin: 0; color: var(--accent-ink); font-size: var(--fs-11); font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; }
 .fx-prefs-rows { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .fx-prefs-dlg .cv-dialog-head [data-close] { width: 30px; height: 30px; border: 1px solid var(--border-light); border-radius: 6px; background: transparent; color: var(--text-secondary); }
 .fx-prefs-dlg .cv-dialog-head [data-close]:hover { color: var(--text-primary); border-color: var(--accent-color); }
@@ -227,6 +229,8 @@
 .fx-prefs-ctl .cv-input, .fx-prefs-ctl .fx-select { width: 100%; height: 26px; }
 .fx-prefs-ctl .fx-prefs-num { width: 96px; }
 .fx-prefs-unit { color: var(--text-muted); font-size: var(--fs-11); }
+.fx-prefs-scales { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; flex: none; }
+.fx-scale-chip { justify-content: center; font-variant-numeric: tabular-nums; }
 .fx-prefs-note { margin: 6px 0; color: var(--text-muted); font-size: var(--fs-11); }
 .fx-prefs-btn { align-self: flex-start; flex: none; margin: 4px 0; }
 .fx-prefs-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin-bottom: 8px; }

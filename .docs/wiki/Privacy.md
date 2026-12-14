@@ -23,7 +23,7 @@ Leaving Quests stops both fetching and sending. `quest.leave` with `forget` also
 
 ## Agents
 
-Agents you run (Claude Code, Codex, Cursor, Antigravity) reach FormLingo's data through its MCP server. What they do with it is up to them and their makers. A change asked for by an agent outside the window waits until you allow it there. You can block outside agents altogether.
+Agents you run (Claude Code, Codex, Cursor, Antigravity, Grok) reach FormLingo's data through its MCP server. What they do with it is up to them and their makers. A change asked for by an agent outside the window waits until you allow it there. You can block outside agents altogether.
 
 ## Where the data is
 

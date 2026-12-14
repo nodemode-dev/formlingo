@@ -2,6 +2,29 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.12.0
+
+The FormAI suite release: Grok as the fifth agent, Install buttons, safe program starts on Windows, the AppImage on Wayland and in the applications menu, interface size, and 26 themes with FORM-DARK.
+
+For the person using it:
+
+- **Agents:** Grok (xAI's `grok`, Grok Build) is the fifth program in the agent dock, beside Claude Code, Codex, Cursor and Antigravity, with FormLingo connected through its own `.mcp.json` for each tab. The dock opens on Claude Code when it is installed. A program that is not installed has an Install button that runs its maker's install command in a dock tab, where you see it, and opens the program when it is done; the command palette has Install Claude Code, Codex, Cursor, Antigravity and Grok too.
+- **Themes:** 26 themes, with FORM-DARK, a true black AMOLED Black (every background and panel `#000000`), and 13 light themes including the new Paper, Mist, Sage and Blossom. New people start on FORM-DARK with a yellow green accent (`#9af04c`). If you already chose a theme or an accent, you keep it, even a theme that is no longer in the list (Ember, Violet Haze, Slate, Mono Ink, Deep Ocean, Rose Noir, Terminal Green, High Contrast), and you can switch to any of the new ones in Preferences, Appearance. Text on the accent colour turns black or white by contrast, so it stays readable whatever accent you pick, and accent-tinted words are darker on light themes.
+- **Interface size:** Preferences, Appearance has presets of 75, 90, 100, 110, 125 and 150% and a custom size from 50 to 200%. The View menu has Zoom In, Zoom Out and Actual Size, with Ctrl or Cmd and `+`, `-` and `0`. The desktop app keeps the size and uses the window's own zoom, so text stays sharp and it opens at your size.
+- **Home:** Home starts with the FormLingo mark, its name and "by nodemode.ai". About shows the version.
+- **Linux:** the AppImage adds itself to your applications menu with its icon the first time it starts, and says so once with a Remove button; Preferences, General has "Add to the applications menu (AppImage)" to turn it off or on at any time.
+- Fixed: Linux AppImage no longer crashes at start on Wayland desktops; it uses the system's Wayland libraries when present; FORMLINGO_BUNDLED_WAYLAND=1 keeps the AppImage's own copies; deb, rpm and Flatpak are not affected.
+- Fixed: on Windows, installing or uninstalling over a running FormLingo no longer stops at "Error opening file for writing": the installer ends `formlingo-engine.exe` first.
+- Fixed: on Windows, closing FormLingo and starting it again no longer refuses with "already running (engine process ...)". The engine now ends with its window, and a start takes over an engine whose window has closed.
+- Fixed: on Windows, Claude Code, Codex, Cursor, Antigravity and Grok start from the dock and Chat without the command interpreter changing or refusing their words: connection settings and FormLingo's note go in private files, a first message the interpreter would change is typed into the tab once it is ready, and paths with spaces use their short names. The terminal tab starts your own shell (or PowerShell) in its folder.
+
+For developers:
+
+- **Shared code:** the family finder `agent_lookup.py` 1.2.0 (byte for byte; `batch_words.py` is gone, as 1.2.0 does its job) and the shared dock 2.3.1; the engine's contract version is 2.3.1. `POST /api/agents/install {kind, cols, rows}` opens an install tab. `./formlingo grok` starts Grok in the current folder, and `./formlingo agents install` registers FormLingo's server for Grok in `~/.grok/config.toml`, as for the other four.
+- **Desktop shell:** `src-tauri/windows/hooks.nsh`, `system_wayland.rs`, `desktop_entry.rs` (`desktop_entry_status`, `desktop_entry_set`) and `ui_scale.rs` (`ui_scale_get`, `ui_scale_set`), each allowed in the capability; `engine.lock` records the engine's and the shell's creation times.
+- **README:** the family's green `Live - v0.12.0` status badge, now one of the release's version sites with the Status line and the wiki home's version.
+- Changed: the window now serves on 5430 (its preview on 5431), was 5360 and 5361, and the engine listens on 8430, was 8360, so FormLingo and FormTools can run at the same time. The desktop app picks a free port at start and is not affected; `FORMLINGO_PORT` still moves the engine. FormLingo's MCP entries run `./formlingo mcp` over stdio and name no port, so nothing saved by `agents install` needs rewriting.
+
 ## 0.11.1
 
 - Fixed: the engine failed to start where the optional model runtimes are not installed, which is how CI builds it. `fsrs` and `numpy` were imported when the engine loaded. They now load when a review or a recording first needs them, and a missing `fsrs` says to run `./formlingo install-models`. The backend selfcheck and the agents check pass again.

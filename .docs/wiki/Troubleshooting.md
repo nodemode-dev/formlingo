@@ -9,8 +9,8 @@ Problems seen while building and testing FormLingo, and what fixes them. Start w
 | Review or a lesson's end fails in a source checkout | `fsrs` is one of those runtimes | Same: `./formlingo install-models` |
 | Translate says a model is missing | No translation model covers the pair | Models: download M2M100, or the OPUS-MT pair |
 | The first tutor reply or image read takes 15 to 30 seconds | The model loads on first use; a 2-core CPU is slow | Later replies are faster; a current laptop is several times faster |
-| "The FormLingo engine at 127.0.0.1:8360 serves another data folder" | Another FormLingo runs with a different data folder | Stop it, or give this one its own port with `FORMLINGO_PORT` |
-| Port 5360 or 8360 in use | Another program, or a FormLingo left running | `./formlingo doctor` names the port; stop the other program |
+| "The FormLingo engine at 127.0.0.1:8430 serves another data folder" | Another FormLingo runs with a different data folder | Stop it, or give this one its own port with `FORMLINGO_PORT` |
+| Port 5430 or 8430 in use | Another program, or a FormLingo left running | `./formlingo doctor` names the port; stop the other program |
 | A panel added in a new version is missing | A layout saved by a version before 0.9.0 | Window, Reset This Workspace (0.9.0 and later add new panels automatically) |
 | The desktop bundle fails with "Text file busy" | A FormLingo started from `src-tauri/target` is still running | Close it and build again |
 | `cargo build` fails on Linux for missing libraries | WebKitGTK and its development files are not installed | `sudo apt install build-essential pkg-config libwebkit2gtk-4.1-dev libdbus-1-dev` |

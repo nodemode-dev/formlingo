@@ -11,16 +11,16 @@ git clone https://github.com/nodemode-dev/formlingo.git
 cd formlingo
 ./formlingo_oc_install      # the engine's venv and the window's packages
 ./formlingo install-models  # optional runtimes: translation, speech, the tutor, review scheduling
-./formlingo                 # the window at http://localhost:5360
+./formlingo                 # the window at http://localhost:5430
 ```
 
 On Windows use `formlingo_oc_install.bat`, `formlingo.bat install-models` and `formlingo.bat`. `./formlingo doctor` checks the toolchain, the installs and the ports when something does not start.
 
 | Service | Address |
 | --- | --- |
-| Window (Vite, this computer only) | http://localhost:5360 |
-| Window preview | http://localhost:5361 |
-| Engine (FastAPI) | http://127.0.0.1:8360 |
+| Window (Vite, this computer only) | http://localhost:5430 |
+| Window preview | http://localhost:5431 |
+| Engine (FastAPI) | http://127.0.0.1:8430 |
 
 ## First steps in the window
 

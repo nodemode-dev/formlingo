@@ -10,7 +10,7 @@ Thank you for helping. FormLingo is a Form family desktop app for learning a lan
 
 ## Setting up
 
-Clone the repository and run `./formlingo_oc_install`, then `./formlingo` (on Windows, `formlingo_oc_install.bat`, then `formlingo.bat`). The first installs the engine's Python environment and the window's packages; the second starts the engine on 127.0.0.1:8360 and the window at http://localhost:5360. `./formlingo doctor` checks the toolchain, the installs and the ports, and `./formlingo desktop dev` opens the desktop window after `./formlingo install-desktop`.
+Clone the repository and run `./formlingo_oc_install`, then `./formlingo` (on Windows, `formlingo_oc_install.bat`, then `formlingo.bat`). The first installs the engine's Python environment and the window's packages; the second starts the engine on 127.0.0.1:8430 and the window at http://localhost:5430. `./formlingo doctor` checks the toolchain, the installs and the ports, and `./formlingo desktop dev` opens the desktop window after `./formlingo install-desktop`.
 
 | Folder | What is there |
 | --- | --- |

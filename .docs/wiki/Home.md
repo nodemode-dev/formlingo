@@ -2,7 +2,7 @@
 
 FormLingo is a language learner and an offline translator that run on your own computer. You get courses, short lessons, review timed by FSRS, a role-play tutor and pronunciation feedback. It translates text, documents, speech and images, and makes lessons from your own material. Everything runs on open models you download once, with no account. The only network use is model downloads and, only if you join, formai.quest. It belongs to the FormAI family of apps and is free under Apache-2.0.
 
-Version 0.11.0 · TypeScript and Vite window, Python and FastAPI engine, Tauri 2 desktop shell · built by NodeAgentc, Inc.
+Version 0.12.0 · TypeScript and Vite window, Python and FastAPI engine, Tauri 2 desktop shell · built by NodeAgentc, Inc.
 
 ## Status at a glance
 
@@ -16,7 +16,7 @@ Version 0.11.0 · TypeScript and Vite window, Python and FastAPI engine, Tauri 2
 | Your own lessons | In testing; meanings are machine-made and shown for checking |
 | Daily quests | In testing |
 | formai.quest client | Built and run against a local server; no public relay yet |
-| Desktop app | Linux .deb built, installed and launched; macOS and Windows not yet built |
+| Desktop app | Built and released for macOS, Windows and Linux (deb, rpm, AppImage) |
 | Agents (MCP, skills, CLI) | Stable in testing |
 
 ## Where to go

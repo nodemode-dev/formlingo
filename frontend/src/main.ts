@@ -1,3 +1,4 @@
+import './ui/boot-scale';
 import { startApp } from './app';
 import './ui/themes';
 import './ui/workspaces';
@@ -13,12 +14,14 @@ import './ui/image-panel';
 import './ui/make-panel';
 import './ui/quest-panel';
 import './ui/prefs';
+import './ui/interface-size';
 import './ui/language-prefs';
 import './ui/speech-prefs';
 import './ui/models-prefs';
 import './ui/help';
 import './ui/topbar';
 import './ui/status';
+import './ui/desktop-entry';
 import './ui/drop';
 import './dock-adapter';
 

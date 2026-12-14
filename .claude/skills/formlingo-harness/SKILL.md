@@ -1,6 +1,6 @@
 ---
 name: formlingo-harness
-description: "Use when asked to install, set up, boot, verify, debug or extend the FormLingo repository on macOS, Linux or Windows (the formlingo launcher, formlingo_engine.py, the learning and translation engine, local models), or to run its verification checks before a pull request, or to wire a new command into the catalogue and MCP. Works on the checkout itself as a developer agent: the ./formlingo dispatcher and setup scripts, ports 5360, 5361 and 8360, the engine selfcheck, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens only, no emoji, HASHOUT logs, one commit identity), and the three places a feature is added: a command, a router and a pane. Not for saving phrases or managing models in a running FormLingo through MCP; that is the formlingo-driving skill."
+description: "Use when asked to install, set up, boot, verify, debug or extend the FormLingo repository on macOS, Linux or Windows (the formlingo launcher, formlingo_engine.py, the learning and translation engine, local models), or to run its verification checks before a pull request, or to wire a new command into the catalogue and MCP. Works on the checkout itself as a developer agent: the ./formlingo dispatcher and setup scripts, ports 5430, 5431 and 8430, the engine selfcheck, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens only, no emoji, HASHOUT logs, one commit identity), and the three places a feature is added: a command, a router and a pane. Not for saving phrases or managing models in a running FormLingo through MCP; that is the formlingo-driving skill."
 license: Apache-2.0
 metadata:
   product: FormLingo
@@ -31,10 +31,10 @@ For any task that edits files, load `laws-and-logs` as well as the specialist. I
 
 Run these from the repository root, in this order, and stop at the first failure.
 
-1. `./formlingo doctor` prints ok, warn or FAIL for Node 22, npm, Python 3.12, the engine venv, Rust, and ports 5360 and 8360. Exit 0 means no FAIL line.
+1. `./formlingo doctor` prints ok, warn or FAIL for Node 22, npm, Python 3.12, the engine venv, Rust, and ports 5430 and 8430. Exit 0 means no FAIL line.
 2. `./formlingo version` prints the version from `frontend/src/version.ts`.
 3. `backend/venv/bin/python backend/formlingo_engine.py --selfcheck` prints one JSON object and exits 0 when the engine imports and its routers mount. On Windows the interpreter is `backend\venv\Scripts\python.exe`.
-4. `./formlingo` boots the engine on 127.0.0.1:8360 and the window on localhost:5360. `python3 skills/formlingo-harness/scripts/health_probe.py --wait 30` confirms the engine answers `GET /api/health`.
+4. `./formlingo` boots the engine on 127.0.0.1:8430 and the window on localhost:5430. `python3 skills/formlingo-harness/scripts/health_probe.py --wait 30` confirms the engine answers `GET /api/health`.
 5. `python3 skills/formlingo-harness/scripts/mcp_smoke.py --root .` starts the MCP server on stdio, saves a phrase, undoes it and exits 0.
 
 ## Hard stops

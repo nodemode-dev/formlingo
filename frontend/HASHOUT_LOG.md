@@ -2,6 +2,26 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Models says once which runtimes are missing, and the package describes this app · 0.14.0 (src/ui/models-panel.ts, package.json)
+
+In a checkout without `install-models`, Models opened under five warnings, one per runtime, each ending in the same "Run ./formlingo install-models, then restart FormLingo.", which pushed the first model below the middle of the window. The runtimes that lack packages are now named in one notice with their packages listed once ("The translation, speech, meaning, voice and tutor runtimes need packages that are not installed (...)."). A runtime the engine reports with a sentence of its own (a blocked one) keeps its own line, as before.
+
+`package.json` still described the template: "the smallest real Form app, a list of notes". It carries the app's own summary.
+
+Removed lines, quoted:
+
+```
+    patchList(runtimes, missing, {
+      key: (r) => r.id,
+      create: () => el(`<p class="fl-models-runtime">${icon('warning', 14)}<span class="fl-models-runtime-text"></span></p>`),
+      update: (n, r) => setText(q(n, '.fl-models-runtime-text'), r.missing.some((m) => m.includes(' ')) ? r.missing.join(' ') : `${r.title} needs ${r.missing.join(', ')}. Run ./formlingo install-models, then restart FormLingo.`),
+    });
+```
+
+```
+  "description": "FormLingo · the smallest real Form app, a list of notes",
+```
+
 ## Talk's scenes speak to the person, and its two text boxes say what they are for · 0.14.0 (src/ui/talk-panels.ts, src/io/tutor.ts, src/styles/formlingo.css)
 
 Each scene's button showed the engine's `setting`, the clause the tutor's instructions are built from: "the learner orders a drink and something to eat, then asks for the bill". The person reading it is the learner. The engine now sends `about` beside it, a sentence written to the person ("Order a drink and something to eat, then ask for the bill."), and the button shows that, falling back to `setting` for an engine that sends none.

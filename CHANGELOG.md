@@ -2,6 +2,19 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.12.1
+
+A fix for lessons on FORM-DARK, and the README shows the app.
+
+For the person using it:
+
+- **Lessons:** after a right answer the Continue button no longer disappears on FORM-DARK. Any button under the pointer kept its black text on a near-black background; it now keeps the theme's text colour.
+
+For developers:
+
+- **README:** screens taken from the window: a Spanish lesson as the hero, and Translate, Words, Home and Models below it (`docs/images/`).
+- **Registry:** `apps/formlingo.json` says `live` and `apps/products-row.json` says `available`, with the kind `language` instead of the template's `starter`.
+
 ## 0.12.0
 
 The FormAI suite release: Grok as the fifth agent, Install buttons, safe program starts on Windows, the AppImage on Wayland and in the applications menu, interface size, and 26 themes with FORM-DARK.

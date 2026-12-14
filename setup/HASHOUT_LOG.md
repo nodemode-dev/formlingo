@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## agents install registers Grok for the user too · 0.12.0 (agents.py, ../formlingo)
+
+`./formlingo agents install` wrote FormLingo's MCP server for Claude Code, Codex, Cursor and Antigravity but not Grok, a gap twelve family apps shipped with. Grok reads user-wide servers from `~/.grok/config.toml` under `[mcp_servers.<name>]`, the same TOML shape as Codex's file, so the Codex writer is now `install_toml(label, cfg, ...)` and both call it: the same block (the launcher, `mcp`, the two timeouts), the same backup before a change, every other table kept, and an entry of the same name that FormLingo did not write left alone. Grok gets no user skills copy (no documented user skills folder); its dock tab and this checkout have the driving pack. `agents status` reports Grok with its user file and this checkout's `.mcp.json`, and `install` with no names now does all five, as FormMCP 0.16.0 and FormPortal 0.80.0 do. Checked in a throwaway home with an existing `[mcp_servers.other]`: kept, backup written, a second run says it is already there.
+
 ## Grok is the fifth arm · 0.12.0 (agent_launch.py, grok, grok.bat, ../formlingo, ../formlingo.bat, agents.py)
 
 `./formlingo grok` (and `formlingo.bat grok`) starts Grok Build (`grok`, `FORMLINGO_GROK_BIN`) in the caller's folder the way the Cursor and Antigravity arms start theirs: Grok reads a project's `.mcp.json` in Claude Code's format, so the arm adds `formlingo` there when it is missing and keeps every other entry; this checkout's own `.mcp.json` already names it. Grok's documentation names no first-prompt option this arm could rely on, so a first message is not passed: the arm says to type it once Grok is ready. `grok.bat` is in the word-carrier check with the other arms. `agents check` now writes and removes a Grok tab's `.mcp.json` entry beside Antigravity's and holds both to mode 0600 and to taking out only their own entry.

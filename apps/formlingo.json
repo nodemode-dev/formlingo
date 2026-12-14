@@ -54,11 +54,11 @@
   "catalog": {
     "id": "formlingo",
     "name": "FormLingo",
-    "kind": "starter",
+    "kind": "language",
     "summary": "Local first language learning and translator: lessons, review, speaking and an offline translator, no account.",
     "identifier": "ai.nodemode.formlingo",
     "licence": "Apache-2.0",
-    "state": "prelaunch",
+    "state": "live",
     "project_extensions": [],
     "minimum_os": {
       "macos": "macOS 14",

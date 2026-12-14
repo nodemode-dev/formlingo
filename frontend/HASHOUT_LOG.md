@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The sheens and the button glow are tokens · 0.13.0 (src/styles/tokens.css, src/styles/formlingo.css)
+
+The side panel's current item, the hero's icon tile and Continue Learning carry FormDeck's faint white top edge and glow. Written as raw `rgba()` in `formlingo.css` they broke contract clause 4.16 (no raw colour outside a custom property); they are `--fl-sheen`, `--fl-sheen-tile` and `--fl-cta-glow` in `tokens.css`, with the same values.
+
 ## Home is FormDeck's Home: the greeting with actions, a hero card with its icon, and sections of cards · 0.13.0 (src/ui/home.ts, src/styles/formlingo.css)
 
 Home takes FormDeck's Start page layout and sizes. The head has the greeting (26px, weight 500) and one line under it, with Translate a Document and Make a Lesson at the right. The hero is FormDeck's dashed card: a 56px icon tile, the title, the text, the six courses as small chips (code and name) where FormDeck lists its file formats, and at the right Continue Learning (the one filled button), Translate, Conversation and Models for offline use. Today's four figures and the recent translations are cards in FormDeck's grid (at least 208px, 16px apart), lifted on hover; with no translations the grid shows one empty card that opens Translate, as FormDeck shows "No decks yet". The brand line at the top is gone, since the side panel carries it. The hooks the script paints (`data-k`, `data-n`, `.fl-courses`, the first `.fl-recent`, `.fl-recent-empty`, `.fl-link-text`) are unchanged, so nothing but text and the two lists' visibility is written after the first paint; the hover lift is off for reduced motion and narrow windows.

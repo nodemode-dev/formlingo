@@ -1,4 +1,5 @@
 import { commands } from './commands';
+import { entryKnown, setEntry } from './desktop-entry';
 import { confirmAction, Dialog } from './dialogs';
 import { el, escapeHtml, q, setChecked, setClass, setHidden, setText, setValue } from './dom';
 import { icon } from './icons';
@@ -242,6 +243,16 @@ export class Preferences {
     box.checked = homePref('autoShowHome');
     box.addEventListener('change', () => setHomePref('autoShowHome', box.checked));
     q(home, '.fx-prefs-rows').appendChild(row);
+    const entry = entryKnown();
+    let entryBox: HTMLInputElement | null = null;
+    if (entry?.appimage) {
+      const entryRow = el<HTMLLabelElement>('<label class="fx-prefs-row"><span class="fx-prefs-label">Add to the applications menu (AppImage)</span><span class="fx-prefs-ctl"><input type="checkbox" class="fx-check" data-automation-id="preferences.desktopEntry"></span></label>');
+      const eb = q<HTMLInputElement>(entryRow, 'input');
+      eb.checked = entry.enabled;
+      eb.addEventListener('change', () => void setEntry(eb.checked).then((s) => setChecked(eb, s?.enabled ?? eb.checked)));
+      q(home, '.fx-prefs-rows').appendChild(entryRow);
+      entryBox = eb;
+    }
     const reset = groupEl('Reset');
     const btn = el<HTMLButtonElement>('<button class="cv-btn cv-btn-danger fx-prefs-reset" type="button" data-automation-id="preferences.resetAll">Reset All Preferences...</button>');
     q(reset, '.fx-prefs-rows').append(btn, el('<p class="fx-note fx-prefs-note">Clears the appearance, the panel layout, Home choices and every other setting this window keeps. Your courses, words, history and downloaded models are not touched.</p>'));
@@ -253,7 +264,10 @@ export class Preferences {
       location.reload();
     }));
     body.append(home, reset);
-    return () => setChecked(box, homePref('autoShowHome'));
+    return () => {
+      setChecked(box, homePref('autoShowHome'));
+      if (entryBox) setChecked(entryBox, entryKnown()?.enabled ?? entryBox.checked);
+    };
   }
 
   private fillAppearance(body: HTMLElement, groupEl: (t: string) => HTMLElement): () => void {

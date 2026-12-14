@@ -19,6 +19,7 @@ import './ui/models-prefs';
 import './ui/help';
 import './ui/topbar';
 import './ui/status';
+import './ui/desktop-entry';
 import './ui/drop';
 import './dock-adapter';
 

@@ -20,6 +20,8 @@
     "dialog:allow-save",
     "core:menu:default",
     "allow-app-ready",
-    "allow-set-window-title"
+    "allow-set-window-title",
+    "allow-desktop-entry-status",
+    "allow-desktop-entry-set"
   ]
 }

@@ -32,6 +32,9 @@
 .fl-home { height: 100%; overflow-y: auto; scrollbar-gutter: stable; background: var(--bg-primary); }
 .fl-models, .fl-path-units, .fl-play-stage, .fl-prog, .fl-list-rows, .fl-tr-out { scrollbar-gutter: stable; }
 .fl-home-inner { box-sizing: border-box; width: 100%; max-width: 1120px; margin: 0 auto; padding: var(--space-8) var(--space-8) var(--space-8); }
+.fl-home-brand { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; min-height: 36px; margin: 0 0 var(--space-4); color: var(--text-primary); font-size: var(--fs-16); font-weight: var(--fw-bold); letter-spacing: -0.005em; }
+.fl-home-brand span { color: var(--text-muted); font-size: var(--fs-12); font-weight: var(--fw-regular); letter-spacing: 0; }
+.fl-home-brand-mark { flex: none; width: 26px; height: 26px; border-radius: var(--radius-sm); }
 .fl-home-hello { margin: 0 0 var(--space-2); font-size: 26px; font-weight: var(--fw-bold); color: var(--text-primary); min-height: 36px; }
 .fl-home-lead { max-width: 640px; margin: 0 0 var(--space-6); color: var(--text-secondary); font-size: var(--fs-14); line-height: 1.5; }
 .fl-hero { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: var(--space-6); padding: var(--space-6) var(--space-6); border: var(--line-w) dashed var(--line-2); border-radius: var(--radius-xl); background: linear-gradient(135deg, var(--surface-2), var(--surface-1)); }

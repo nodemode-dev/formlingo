@@ -21,6 +21,7 @@ function greeting(): string {
 function makeHome(): Panel {
   const node = el(`<div class="fl-home" data-automation-id="home">
     <div class="fl-home-inner">
+      <div class="fl-home-brand"><img class="fl-home-brand-mark" src="/brand-mark.png" width="26" height="26" alt="">FormLingo <span translate="no">by nodemode.ai</span></div>
       <h1 class="fl-home-hello"></h1>
       <p class="fl-home-lead">Learn a language and translate on your own computer. Lessons, review, speaking and an offline translator, with no account and nothing sent anywhere unless you join formai.quest.</p>
       <section class="fl-hero">

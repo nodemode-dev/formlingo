@@ -24,7 +24,7 @@ It began as the Form family's app template, so every law below holds from its fi
 
 ## Layout notes
 
-- Ports: the window on http://localhost:5360 (Vite, `server.host` false, `strictPort`), its preview on 5361, the engine on http://127.0.0.1:8360 (`FORMLINGO_PORT`). Identifier `ai.nodemode.formlingo`.
+- Ports: the window on http://localhost:5430 (Vite, `server.host` false, `strictPort`), its preview on 5431, the engine on http://127.0.0.1:8430 (`FORMLINGO_PORT`). Identifier `ai.nodemode.formlingo`.
 - `./formlingo` (and `formlingo.bat`) dispatches to `setup/`; `./formlingo help` lists every command. `formlingo_oc_install` is the one-step install, `build_app` the desktop build for a person, `./formlingo desktop build --config <file>` the step formcompiler runs.
 - `backend/formlingo_engine.py` is the engine's entry: `--selfcheck`, `mcp` (the MCP server on stdio, `./formlingo mcp`) and the command line (`./formlingo cli`). `setup/freeze_backend` freezes it into `src-tauri/engine/`.
 - `skills/` holds the packs (`formlingo-harness` for changing this code, `formlingo-driving` for using the running app); `./formlingo agents sync` mirrors them into `.claude/skills` and `.agents/skills` and writes `agents/manifest.json`. Never edit the mirrors or the manifest by hand.

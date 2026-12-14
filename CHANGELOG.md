@@ -2,6 +2,10 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.12.0
+
+- Changed: the window now serves on 5430 (its preview on 5431), was 5360 and 5361, and the engine listens on 8430, was 8360, so FormLingo and FormTools can run at the same time. The desktop app picks a free port at start and is not affected; `FORMLINGO_PORT` still moves the engine. FormLingo's MCP entries run `./formlingo mcp` over stdio and name no port, so nothing saved by `agents install` needs rewriting.
+
 ## 0.11.1
 
 - Fixed: the engine failed to start where the optional model runtimes are not installed, which is how CI builds it. `fsrs` and `numpy` were imported when the engine loaded. They now load when a review or a recording first needs them, and a missing `fsrs` says to run `./formlingo install-models`. The backend selfcheck and the agents check pass again.

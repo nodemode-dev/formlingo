@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 FORMLINGO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-FORMLINGO_WINDOW_PORT=5360
-FORMLINGO_PREVIEW_PORT=5361
-FORMLINGO_PORT="${FORMLINGO_PORT:-8360}"
+FORMLINGO_WINDOW_PORT=5430
+FORMLINGO_PREVIEW_PORT=5431
+FORMLINGO_PORT="${FORMLINGO_PORT:-8430}"
 export FORMLINGO_ROOT FORMLINGO_PORT
 app_say() { printf '[formlingo] %s\n' "$*"; }
 app_die() { printf '[formlingo] error: %s\n' "$*" >&2; exit 1; }
@@ -51,12 +51,12 @@ app_rust_env() {
 app_port_busy() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 app_engine_port_clash() {
   case "$FORMLINGO_PORT" in
-    ''|0*|*[!0-9]*) echo "FORMLINGO_PORT is \"$FORMLINGO_PORT\", which is not a port number. Unset FORMLINGO_PORT to use 8360, or set it to a free port from 1024 to 65535." ;;
+    ''|0*|*[!0-9]*) echo "FORMLINGO_PORT is \"$FORMLINGO_PORT\", which is not a port number. Unset FORMLINGO_PORT to use 8430, or set it to a free port from 1024 to 65535." ;;
     *)
       if [ "$FORMLINGO_PORT" -lt 1024 ] || [ "$FORMLINGO_PORT" -gt 65535 ]; then
-        echo "FORMLINGO_PORT is $FORMLINGO_PORT, outside 1024 to 65535. Unset FORMLINGO_PORT to use 8360, or set it to a free port in that range."
+        echo "FORMLINGO_PORT is $FORMLINGO_PORT, outside 1024 to 65535. Unset FORMLINGO_PORT to use 8430, or set it to a free port in that range."
       elif [ "$FORMLINGO_PORT" = "$FORMLINGO_WINDOW_PORT" ] || [ "$FORMLINGO_PORT" = "$FORMLINGO_PREVIEW_PORT" ]; then
-        echo "FORMLINGO_PORT is $FORMLINGO_PORT, a port the window takes ($FORMLINGO_WINDOW_PORT for the window, $FORMLINGO_PREVIEW_PORT for its preview), so the window would send its engine requests to itself. Unset FORMLINGO_PORT to use 8360, or set it to another free port."
+        echo "FORMLINGO_PORT is $FORMLINGO_PORT, a port the window takes ($FORMLINGO_WINDOW_PORT for the window, $FORMLINGO_PREVIEW_PORT for its preview), so the window would send its engine requests to itself. Unset FORMLINGO_PORT to use 8430, or set it to another free port."
       fi ;;
   esac
 }

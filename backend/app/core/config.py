@@ -7,8 +7,8 @@ from app import __version__
 APP_ID = "formlingo"
 APP_NAME = "FormLingo"
 VERSION = __version__
-FRONTEND_PORT = 5360
-BACKEND_PORT = 8360
+FRONTEND_PORT = 5430
+BACKEND_PORT = 8430
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_DIR = BACKEND_DIR.parent
 PACKS_DIR = Path(getattr(sys, "_MEIPASS", BACKEND_DIR)) / "skills" if getattr(sys, "frozen", False) else REPO_DIR / "skills"

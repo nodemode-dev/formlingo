@@ -6,7 +6,7 @@ set "FORMLINGO_DIST=%cd%\frontend\dist"
 cd backend
 if not exist venv\Scripts\activate.bat ( echo [formlingo] engine venv missing, run formlingo.bat install & exit /b 1 )
 call venv\Scripts\activate.bat
-if not defined FORMLINGO_PORT set "FORMLINGO_PORT=8360"
+if not defined FORMLINGO_PORT set "FORMLINGO_PORT=8430"
 python -c "import socket; socket.socket().bind(('127.0.0.1', int('%FORMLINGO_PORT%')))" 2>nul || goto :taken
 echo [formlingo] serving http://127.0.0.1:%FORMLINGO_PORT%
 python -m uvicorn app.main:app --host 127.0.0.1 --port %FORMLINGO_PORT%

@@ -63,16 +63,16 @@ Models lists every open model FormLingo can run. It shows each licence before do
 git clone https://github.com/nodemode-dev/formlingo.git
 cd formlingo
 ./formlingo_oc_install    # the engine's venv and the window's packages
-./formlingo               # the window at http://localhost:5360
+./formlingo               # the window at http://localhost:5430
 ```
 
 On Windows use `formlingo_oc_install.bat` and `formlingo.bat`. `./formlingo doctor` checks the toolchain, the installs and the ports. `./formlingo install-models` adds the optional runtimes that translation, speech and voices need; the models themselves are downloaded from Models in the app.
 
 | Service | Address | Notes |
 | --- | --- | --- |
-| Window | http://localhost:5360 | Vite, this computer only; `./formlingo frontend` alone |
-| Window preview | http://localhost:5361 | `npm run preview` in `frontend/` after a build |
-| Engine | http://127.0.0.1:8360 | `FORMLINGO_PORT` moves it; `./formlingo backend` alone |
+| Window | http://localhost:5430 | Vite, this computer only; `./formlingo frontend` alone |
+| Window preview | http://localhost:5431 | `npm run preview` in `frontend/` after a build |
+| Engine | http://127.0.0.1:8430 | `FORMLINGO_PORT` moves it; `./formlingo backend` alone |
 
 The desktop app: `./formlingo install-desktop`, then `./formlingo desktop dev` to run it or `./build_app` to build and install it. The icons in `src-tauri/icons` are made from `assets/app-icon/source/formlingo_icon_dark.png` with `npx tauri icon`.
 
@@ -108,7 +108,7 @@ Nothing, until you press Download in Models: then it fetches that model's files 
 | Command | What it does |
 | --- | --- |
 | `./formlingo build` | production build of the window into `frontend/dist` |
-| `./formlingo serve` | the built window served by the engine on 127.0.0.1:8360 |
+| `./formlingo serve` | the built window served by the engine on 127.0.0.1:8430 |
 | `./formlingo freeze` | the engine frozen into `src-tauri/engine` |
 | `./formlingo install-desktop` | PyInstaller, the model runtimes, and a check of Rust and the Tauri toolchain |
 | `./formlingo desktop build [--bundles deb]` | the desktop bundle; formcompiler passes `--config [file]` ([docs/desktop.md](docs/desktop.md)) |

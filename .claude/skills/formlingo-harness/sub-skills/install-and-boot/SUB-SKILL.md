@@ -24,10 +24,10 @@ Windows uses the `.bat` twins: `formlingo_oc_install.bat`, `formlingo.bat`, `bui
 
 | Command | Starts |
 | --- | --- |
-| `./formlingo` (also `boot`, `dev`) | The engine on 127.0.0.1:8360 and the window's Vite server on localhost:5360; Ctrl-C stops both. The engine reloads on a change under `backend/app` only with `FORMLINGO_RELOAD=1`, since a reload drops what it holds and writes a new window key. |
+| `./formlingo` (also `boot`, `dev`) | The engine on 127.0.0.1:8430 and the window's Vite server on localhost:5430; Ctrl-C stops both. The engine reloads on a change under `backend/app` only with `FORMLINGO_RELOAD=1`, since a reload drops what it holds and writes a new window key. |
 | `./formlingo backend` | The engine only; `./formlingo backend --reload` watches `backend/app`. |
 | `./formlingo frontend` | The window only; it proxies `/api` to the engine's port. |
-| `./formlingo build` then `./formlingo serve` | The window built into `frontend/dist`, served by the engine on 8360. |
+| `./formlingo build` then `./formlingo serve` | The window built into `frontend/dist`, served by the engine on 8430. |
 | `./formlingo desktop dev` | The Tauri shell with the frozen engine beside it (freezes once if there is none). |
 | `./formlingo mcp` | The MCP server on stdio (the formlingo-driving pack). |
 | `./formlingo cli [command] [args]` | One catalogue command from the shell. |

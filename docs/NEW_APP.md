@@ -12,7 +12,7 @@ Every name of the app is spelled one way everywhere, so each is a plain substitu
 | Display name | `FormLingo` | `FormDemo` |
 | Environment prefix | `FORMLINGO_` | `FORMDEMO_` |
 | Identifier | `ai.nodemode.formlingo` | `ai.nodemode.formdemo` |
-| Window, preview and engine ports | 5360, 5361, 8360 | the new app's three |
+| Window, preview and engine ports | 5430, 5431, 8430 | the new app's three |
 | Kind and summary | `starter` and its one sentence | the new app's |
 | Licence | `Apache-2.0` | the SPDX id chosen with `--licence`, such as `MIT` |
 

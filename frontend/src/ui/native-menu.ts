@@ -115,6 +115,7 @@ export class NativeMenus {
       }
       const menu = await api.Menu.new({ items: top as never[] });
       await menu.setAsAppMenu();
+      document.documentElement.classList.add('has-native-menus');
     } catch {
       document.documentElement.classList.remove('has-native-menus');
     } finally {

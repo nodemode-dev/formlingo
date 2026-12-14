@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## Interface size is the web view's own zoom · 0.12.0 (src/ui_scale.rs, src/main.rs, build.rs, capabilities/default.json)
+
+`ui_scale.rs` is the family's file: the scale (0.5 to 2) is kept in `ui-scale.json` in the config folder and applied with the web view's page zoom from the main window's `on_page_load`, before its other work there, so a start or a reload draws at the kept size from the first frame and text stays sharp, with each monitor's own scaling still applied on top. `ui_scale_get` and `ui_scale_set` are app commands, so they are in `build.rs`'s manifest and allowed in the capability with `core:webview:allow-set-webview-zoom`. The minimum window size stays 720 by 480 logical pixels whatever the scale (the family's known limit).
+
 ## The AppImage adds itself to the applications menu · 0.12.0 (src/desktop_entry.rs, src/main.rs, build.rs, capabilities/default.json)
 
 An AppImage is one file with no installer, so it never appeared in the desktop's applications menu. `desktop_entry.rs` is the family's file, copied whole: on Linux, inside an AppImage only (`APPIMAGE` set), `sync` writes `~/.local/share/applications/ai.nodemode.formlingo.desktop` with `Exec` and `TryExec` at the AppImage, the hicolor icons copied out of it, `Categories=Education;Languages;` and `StartupWMClass` set to the program's name, and rewrites it when the AppImage has moved. It runs in `setup`, after the Wayland restart in `main()`, and remembers what it did for the window. The file `desktop-entry-off` in the config folder turns it off. `desktop_entry_status` and `desktop_entry_set(on)` are registered in `invoke_handler`, listed in `build.rs` `APP_COMMANDS` and allowed in the main window's capability; on macOS and Windows the two commands answer `{ "outcome": "none", "appimage": false, "enabled": false, "path": "" }`. The deb and rpm have their own entry from the package, and this does nothing there. Not run inside a real AppImage here.

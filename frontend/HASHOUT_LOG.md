@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Interface size: the family's scale module, booted first · 0.12.0 (src/ui/ui-scale.ts, src/ui/boot-scale.ts, src/main.ts)
+
+`ui-scale.ts` is the family's module, unchanged. `boot-scale.ts` calls `bootScale()` and is the entry's first import, so in a browser the kept scale is set as CSS `zoom` on the root before any other module runs or anything paints; in the desktop app it does nothing, since the shell's page zoom is already on. FormLingo had no size setting of its own, so there is nothing to carry over.
+
 ## The applications menu notice and its switch · 0.12.0 (src/ui/desktop-entry.ts, src/ui/toast.ts, src/ui/prefs.ts, src/main.ts, src/styles/family.css)
 
 When the window starts in the desktop app it asks the shell `desktop_entry_status`; when the outcome is `added` (the AppImage has just put itself in the applications menu) it shows one toast, "FormLingo was added to your applications menu. You can remove it now or turn this off at any time in Settings.", with a Remove button that calls `desktop_entry_set(false)`. The toast is FormLingo's own (FormVFX's toast with its optional action, the same 12 s and the same `has-action` row), appended to `#toast-root` like every toast, which is not hidden from assistive technology; no new overlay. Preferences, General, Home gets a switch "Add to the applications menu (AppImage)" only when the status says the window runs from an AppImage. `desktop_entry_set` answers an outcome on Linux and a status elsewhere, so after a change the window asks the status again instead of keeping that answer; a failed change says so in an error toast. In a browser tab nothing is asked.

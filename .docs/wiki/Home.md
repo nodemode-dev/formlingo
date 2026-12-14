@@ -16,7 +16,7 @@ Version 0.11.0 · TypeScript and Vite window, Python and FastAPI engine, Tauri 2
 | Your own lessons | In testing; meanings are machine-made and shown for checking |
 | Daily quests | In testing |
 | formai.quest client | Built and run against a local server; no public relay yet |
-| Desktop app | Linux .deb built, installed and launched; macOS and Windows not yet built |
+| Desktop app | Built and released for macOS, Windows and Linux (deb, rpm, AppImage) |
 | Agents (MCP, skills, CLI) | Stable in testing |
 
 ## Where to go

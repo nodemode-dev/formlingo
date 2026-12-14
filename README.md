@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>FormLingo - instead of DuoLingo & Google Translate: the local first language learning & translator from the FormAI family of apps.</b><br>
-  Desktop version first w/ iOS & Android to follow. Runs on your own computer & mobile, no account.<br>
+  Built and released for macOS, Windows and Linux. Runs on your own computer, no account.<br>
   Free & open-source under Apache-2.0.
 </p>
 
@@ -16,7 +16,7 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-d69e2e?style=flat-square">
+  <img alt="Status: Live - v0.12.0" src="https://img.shields.io/badge/status-Live%20--%20v0.12.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -36,7 +36,7 @@ FormLingo is two things in one window, both running on your own computer once th
   <tr>
     <td width="33%" valign="top"><h3>Learn</h3>A course path of short, varied lessons, review timed to your memory, stories, speaking and a conversation partner that runs locally. No lives, no energy, no paywall.</td>
     <td width="33%" valign="top"><h3>Translate</h3>Text, documents, voice, conversation and images, offline, with small open translation models and a local Gemma model for the hard cases.</td>
-    <td width="33%" valign="top"><h3>Make your own</h3>Turn your own texts, conversations and audio clips into lessons, in the app or through Claude Code, Codex, Cursor or Antigravity in the agent dock.</td>
+    <td width="33%" valign="top"><h3>Make your own</h3>Turn your own texts, conversations and audio clips into lessons, in the app or through Claude Code, Codex, Cursor, Antigravity or Grok in the agent dock.</td>
   </tr>
 </table>
 
@@ -51,7 +51,7 @@ FormLingo is two things in one window, both running on your own computer once th
 | **Read images** | Photograph or paste a menu, sign, page or screenshot. FormLingo reads it line by line and translates each line beside the original. [docs/images.md](docs/images.md) |
 | **Make your own** | Turn a text, document, subtitles, web page, voice memo, photo or conversation into a lesson pack, and correct its meanings before it goes on your path. Share packs as .flpack files. [docs/own-lessons.md](docs/own-lessons.md) |
 | **formai.quest** | Only if you join: rate, choose or correct translations of real texts people asked for, as practice. The results go into an open, credited corpus. [docs/quests.md](docs/quests.md) |
-| **Agents** | An MCP server, a command line and two skill packs let Claude Code, Codex, Cursor and Antigravity drive or develop FormLingo, including from tabs inside its window. |
+| **Agents** | An MCP server, a command line and two skill packs let Claude Code, Codex, Cursor, Antigravity and Grok drive or develop FormLingo, including from tabs inside its window, where a missing program has an Install button. |
 
 Models lists every open model FormLingo can run. It shows each licence before downloading and checks every file against a pinned fingerprint. How every part works, and what a change to it must keep true, is in the wiki (source in [.docs/wiki](.docs/wiki/Home.md)).
 
@@ -86,21 +86,22 @@ The desktop app: `./formlingo install-desktop`, then `./formlingo desktop dev` t
 ./formlingo cli read menu.jpg en       # read the text in an image and translate each line
 ./formlingo cli lesson story.docx      # make a lesson pack from a file
 ./formlingo cli quests                 # today's three quests
-./formlingo agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor and Antigravity
+./formlingo agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor, Antigravity and Grok
+./formlingo claude | codex | cursor | antigravity | grok   # start that program here with FormLingo attached
 ./formlingo agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
 ```
 
-A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)) and Codex ([`.codex/config.toml`](.codex/config.toml)). Two skill packs live in [`skills/`](skills): `formlingo-harness`, for changing this code, and `formlingo-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal and the agent programs beside your lessons and phrasebook, each tab connected to this engine.
+A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)); Grok reads the same `.mcp.json` as Claude Code. Two skill packs live in [`skills/`](skills): `formlingo-harness`, for changing this code, and `formlingo-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal, Chat for Claude Code and a tab for each of Claude Code, Codex, Cursor, Antigravity and Grok beside your lessons and phrasebook, each tab connected to this engine with a token of its own.
 
 ## What FormLingo sends over the network
 
-Nothing, until you press Download in Models: then it fetches that model's files from Hugging Face at a pinned revision, and only those. If you join formai.quest, it also fetches signed sentence packs at most once an hour and sends the answers you give, with an anonymous key. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. The wiki's Privacy page lists exactly what. When an agent program is missing, the dock shows the line that installs it and never runs it.
+Nothing, until you press Download in Models: then it fetches that model's files from Hugging Face at a pinned revision, and only those. If you join formai.quest, it also fetches signed sentence packs at most once an hour and sends the answers you give, with an anonymous key. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. The wiki's Privacy page lists exactly what. When an agent program is missing, the dock shows its maker's install line and runs it in a visible tab only when you press Install.
 
 ## Under the hood
 
-- **Window:** vanilla TypeScript and Vite, no framework; colours, spacing and layers from one tokens file, dark by default.
+- **Window:** vanilla TypeScript and Vite, no framework; colours, spacing and layers from one tokens file; 26 themes with FORM-DARK by default, an accent colour, and an interface size from 50% to 200%.
 - **Engine:** Python and FastAPI, bound to 127.0.0.1; every route that changes something needs the window's key.
-- **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
+- **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window and ends it with the window. The Linux AppImage adds itself to the applications menu, which you can turn off in Preferences.
 - **Commands:** a registry in `backend/app/cmd/`; a command is a module that registers itself.
 
 ## Development
@@ -119,7 +120,7 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.11.1, pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux. A Linux desktop build has been made, installed and started ([docs/desktop.md](docs/desktop.md)); macOS and Windows builds come from formcompiler once the app is in its registry. Releases are made by the family's compiler from [`apps/formlingo.json`](apps/formlingo.json), never by this repository.
+Live, 0.12.0. Built and released for macOS, Windows and Linux, and it runs from source on all three ([docs/desktop.md](docs/desktop.md)). Releases are made by the family's compiler from [`apps/formlingo.json`](apps/formlingo.json), never by this repository.
 
 ## Licensing
 

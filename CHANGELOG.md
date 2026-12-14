@@ -2,6 +2,18 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.13.1
+
+The Intel Mac build again.
+
+For the person using it:
+
+- **Intel Macs:** FormLingo 0.13.0 has no Intel Mac download, because its build stopped while installing the model runtimes. 0.13.1 is built for Intel Macs as well, with onnxruntime 1.31.0 there (the meaning matcher and the voices work as on other computers).
+
+For developers:
+
+- `backend/requirements_models.txt` pins onnxruntime with environment markers: 1.31.0 on `darwin` `x86_64`, where PyPI has no wheel and formcompiler's Intel wheel set carries 1.31.0 for Python 3.14, and 1.32.0 everywhere else.
+
 ## 0.13.0
 
 The family's Home, a side panel and the family's Preferences.

@@ -1,7 +1,8 @@
 ctranslate2==4.9.2   # runs the translation and speech models on the CPU (int8); MIT
 sentencepiece==0.2.3   # the translation models' tokenizers; Apache-2.0
 faster-whisper==1.2.1   # speech to text on CTranslate2; MIT (its av dependency carries FFmpeg's LGPL libraries as separate shared files)
-onnxruntime==1.32.0   # the meaning matcher and the voices; MIT
+onnxruntime==1.32.0; sys_platform != "darwin" or platform_machine != "x86_64"   # the meaning matcher and the voices; MIT
+onnxruntime==1.31.0; sys_platform == "darwin" and platform_machine == "x86_64"   # Intel Macs: onnxruntime publishes no macOS x86_64 wheel; 1.31.0 is the one formcompiler's Intel wheel set carries; MIT
 tokenizers==0.23.3   # the meaning matcher's tokenizer; Apache-2.0
 numpy==2.5.5   # arrays for audio and embeddings; BSD-3-Clause
 fsrs==6.3.4   # review scheduling (FSRS-6); MIT

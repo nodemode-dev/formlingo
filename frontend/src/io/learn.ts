@@ -21,8 +21,8 @@ export interface Exercise {
 }
 
 export interface Session { session: string; exercises: Exercise[]; language?: string; from?: string; course?: string; lesson?: { id: string; title: string }; said?: string; due?: number }
-export interface Checked { correct: boolean; almost: boolean; note: string; expected: string; score?: number; missed?: string[] }
-export interface Finished { right: number; total: number; perfect: boolean; xp: number; combo: number; today: number; goal: number; reached: boolean; streak: number; events: string[] }
+export interface Checked { correct: boolean; almost: boolean; note: string; expected: string; score?: number; missed?: string[]; skipped?: boolean }
+export interface Finished { right: number; total: number; perfect: boolean; xp: number; combo: number; today: number; goal: number; reached: boolean; streak: number; events: string[]; skipped?: number }
 export interface Progress { goal: number; today: number; xp: number; streak: number; best: number; freezes: number; pausedUntil: string; goalToday: boolean; week: Array<{ day: string; xp: number }>; active: string; due: number; words: number; mistakes: number }
 
 async function run<T>(name: string, params: Record<string, unknown> = {}): Promise<T> {
@@ -35,7 +35,7 @@ export const learn = {
   startCourse: (course: string) => run<CoursePath>('course.start', { course }),
   lesson: (lesson: string) => run<Session>('lesson.start', { lesson }),
   review: (course = '') => run<Session>('review.start', course ? { course } : {}),
-  answer: (session: string, index: number, answer: string, ms: number) => run<Checked>('lesson.answer', { session, index, answer, ms }),
+  answer: (session: string, index: number, answer: string, ms: number, skipped = false) => run<Checked>('lesson.answer', skipped ? { session, index, answer, ms, skipped } : { session, index, answer, ms }),
   finish: (session: string) => run<Finished>('lesson.finish', { session }),
   progress: () => run<Progress>('progress.get'),
   goal: (xp: number) => run<Progress>('goal.set', { xp }),

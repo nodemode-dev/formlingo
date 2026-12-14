@@ -31,7 +31,8 @@ export async function openReview(course = ''): Promise<void> {
     const s = await learn.review(course);
     if (!s.session) { toast(s.said ?? 'Nothing is due.'); return; }
     showWorkspace('Review');
-    reviewPlayer?.play(s, `Review · ${s.exercises.length} words`);
+    showPanel('review');
+    reviewPlayer?.play(s, `Review · ${s.exercises.length} word${s.exercises.length === 1 ? '' : 's'}`);
   } catch (err) {
     noticeError(err);
   }
@@ -96,6 +97,7 @@ function makePath(): Panel {
         },
       });
       if (activeCourse) paintPath(await learn.path(activeCourse));
+      node.classList.add('is-ready');
     } catch (err) {
       noticeError(err);
     }
@@ -203,10 +205,15 @@ function makeReview(): Panel {
   reviewPlayer = makePlayer({
     id: 'review', title: 'Review',
     idle: 'Words come back here just before you would forget them. FormLingo times each one with FSRS.',
+    idleIcon: 'review',
     idleAction: { label: 'Start Review', run: () => void openReview() },
   });
   return reviewPlayer;
 }
+
+const MISTAKE_KINDS: Record<string, string> = {
+  choose: 'Meaning', choose_back: 'How to say', type: 'Written', build: 'Sentence', match: 'Pairs', listen: 'Heard', speak: 'Spoken',
+};
 
 function makeMistakes(): Panel {
   const node = el(`<div class="fl-list" data-automation-id="mistakes"><div class="fl-list-rows" role="list"></div><p class="fl-list-empty">Your recent wrong answers appear here, so you can see what to practise.</p></div>`);
@@ -217,8 +224,8 @@ function makeMistakes(): Panel {
         key: (m) => m.k,
         create: () => el('<div class="fl-entry"><div class="fl-entry-head"><span class="fl-entry-langs"></span></div><p class="fl-entry-src"></p><p class="fl-entry-tgt"></p></div>'),
         update: (n, m) => {
-          setText(q(n, '.fl-entry-langs'), `${m.kind.replace('_', ' ')} · ${m.prompt}`);
-          setText(q(n, '.fl-entry-src'), m.given ? `You: ${m.given}` : 'Skipped');
+          setText(q(n, '.fl-entry-langs'), m.prompt ? `${MISTAKE_KINDS[m.kind] ?? m.kind} · ${m.prompt}` : MISTAKE_KINDS[m.kind] ?? m.kind);
+          setText(q(n, '.fl-entry-src'), m.given ? `You: ${m.kind === 'match' ? m.given.split('\n').map((pair) => pair.replace('=', ' = ')).join('; ') : m.given}` : 'No answer');
           setText(q(n, '.fl-entry-tgt'), `Answer: ${m.expected}`);
         },
       });

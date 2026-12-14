@@ -2,6 +2,53 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A lesson plays from the keyboard, pairs can be undone, and nothing moves at the verdict · 0.14.0 (src/ui/lesson-player.ts, src/ui/learn-panels.ts, src/io/learn.ts, src/styles/formlingo.css)
+
+Found by playing lessons in a headless browser at 1200 by 800, the window's default size, with the keyboard and then the mouse.
+
+- **Keys.** Each choice shows a number, but the digit keys did nothing after a lesson was started from the path: the player listens for keys on its own node, and focus was still on the path's lesson button. After Check the focus went to the footer button, which the next exercise disabled, and from then on no key reached the player at all. Enter never checked a choice, since only the text box listened for it. Now each exercise that has no text box puts the focus on the stage (`tabindex="-1"`, no outline, and never while the person is typing in a field outside the lesson or while the panel is hidden), digits 1 to 9 pick a choice, and Enter anywhere inside the stage presses Check when it is enabled. Space still activates a focused tile or pair. Digits and Enter with Ctrl, Cmd or Alt are left to the window's own shortcuts (Mod with 1 to 8 switches workspace). A sentence tile is moved between its two rows with `appendChild`, which drops the focus; the tile takes it back, so Enter after building a sentence checks it.
+- **Match.** A pair once made could not be undone: both buttons went to 35 percent and ignored clicks, so one slip cost the exercise, and all eight looked the same, with nothing to say which went with which. A made pair now carries the same number on both buttons (a `::before` badge reading `data-pair`, absolutely placed in padding the button always has, so text does not shift), keeps full contrast, and is undone by choosing either of its buttons again. After Check each pair is marked right or wrong from the engine's `missed`, and the footer names only the pairs that were wrong, with what they go with.
+- **The verdict moved the exercise.** The footer had `min-height: 84px` and grew when the verdict had a second line, and the stage centres its content, so the question and the choices jumped up by about 11 pixels at the moment the answer was judged. The footer is 108 pixels tall whatever it says; a long note (the tutor's Why) scrolls inside three lines. Why, Skip and the main button each have their own column, so the main button no longer moves by 12 or 24 pixels as the other two hide and show. Measured: the button's left edge is the same in every state of a sixteen-exercise lesson.
+- **Skip.** A skip is sent as `skipped`, shown in the idle tone as "Skipped", does not end the run of right answers and is not read aloud. The finish line says how many were skipped and that they were not counted (see the engine's log).
+- **Small things.** The progress bar is hidden while no lesson is open (the head keeps its height); it carries `aria-valuenow`. Review's empty state shows Review's icon, not Learn's. A recording that produced no audio says so instead of leaving "Listening..." on screen, and the line shown after the microphone stops says what is happening ("Checking what you said..."). The finish screen says "A streak starts at your goal" where it said "0 day streak". Start Review opens the Review panel as well as the workspace, so it works after the panel was closed. Mistakes names the kind of exercise in words (Meaning, How to say, Written, Sentence, Pairs, Heard, Spoken) where it showed the engine's names (`choose back`), and writes a match answer as pairs. The path's head and lessons, and the course chips' row, stay hidden until the first answer arrives, so the lesson list no longer drops as the title fills in.
+
+Removed lines, quoted:
+
+```
+  node.addEventListener('keydown', (e) => {
+    if (!session || checked || !/^[1-4]$/.test(e.key) || (e.target as HTMLElement).tagName === 'INPUT') return;
+    (stage.querySelectorAll<HTMLButtonElement>('.fl-ex-choice')[Number(e.key) - 1])?.click();
+  });
+```
+
+```
+          if (checked || b.classList.contains('is-made')) return;
+          if (side === 'l') {
+            left = text;
+            for (const x of Array.from(L.children)) setAttr(x, 'aria-pressed', String(x === b));
+            speak(text, lang);
+            return;
+          }
+          if (!left) return;
+          made.set(left, text);
+          const lb = Array.from(L.children).find((x) => (x as HTMLElement).dataset.v === left) as HTMLElement;
+          lb.classList.add('is-made'); b.classList.add('is-made');
+          setAttr(lb, 'aria-pressed', 'false');
+          left = '';
+          refreshGo();
+```
+
+```
+.fl-ex-pair.is-made { opacity: 0.35; cursor: default; }
+```
+
+```
+          setText(q(n, '.fl-entry-langs'), `${m.kind.replace('_', ' ')} · ${m.prompt}`);
+          setText(q(n, '.fl-entry-src'), m.given ? `You: ${m.given}` : 'Skipped');
+```
+
+Verified under throttling: the production build through `vite preview`, the processor slowed four times and the network to 400 kbit/s with 150 ms latency, a hard load, then a whole lesson played with the keyboard only (digits and Enter, Skip for the speaking exercise). No layout shift is reported at first paint or when the lesson starts; the exercise's box and the footer have the same rectangle before and after every verdict; the lesson ends on "Lesson complete". The same run on 0.13.1 stopped at the last exercise with "Not saved" (the engine's log says why).
+
 ## The sheens and the button glow are tokens · 0.13.0 (src/styles/tokens.css, src/styles/formlingo.css)
 
 The side panel's current item, the hero's icon tile and Continue Learning carry FormDeck's faint white top edge and glow. Written as raw `rgba()` in `formlingo.css` they broke contract clause 4.16 (no raw colour outside a custom property); they are `--fl-sheen`, `--fl-sheen-tile` and `--fl-cta-glow` in `tokens.css`, with the same values.

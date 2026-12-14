@@ -2,6 +2,56 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A scene has a line written to the person · 0.14.0 (app/tutor/scenes.py, app/cmd/commands/talk.py)
+
+A scene's `setting` is a clause for the tutor's instructions, in the third person: "the learner checks in, gives their name, and asks about breakfast and Wi-Fi". `talk.scenes` sent it as the scene's description, and the window showed it to the learner. `scenes.ABOUT` holds one sentence per built-in scene addressed to the person, and `talk.scenes` returns it as `about` beside `setting`. The instructions the tutor gets are unchanged: `setting`, `role` and `opening` are as they were, so nothing about how a scene plays moves. A custom scene has no `about`; its description is the person's own words.
+
+## A skipped speaking or listening exercise is not counted, and a match answer names its wrong pairs · 0.14.0 (app/cmd/commands/learn.py)
+
+Every lesson has one speaking and one listening exercise, and the window offers Skip on those two only, for a person with no microphone or in a quiet room. Skip sent an empty answer, which the speaking branch graded as "FormLingo heard 0 percent of the words" and the listening branch as "No answer was given": a wrong answer each. So a skip broke the run of right answers, took Perfect out of reach, lowered the XP and put two rows in Mistakes for sentences the person never tried.
+
+`lesson.answer` takes an optional boolean, `skipped`. For a `speak` or `listen` exercise it answers `{"correct": false, "skipped": true, "note": "Skipped, so it is not counted.", "expected": ...}`, records the result once and writes no mistake; for any other kind it is refused ("Only a speaking or listening exercise can be skipped."), so a skip cannot be used to pass a word. `_finish` leaves skipped exercises out of `right`, `total`, `perfect` and the best run, and returns how many were skipped. A lesson with every counted answer right is perfect whether or not its two voice exercises were done; a session with nothing counted is never perfect.
+
+The match branch now also returns `missed`, the left side of each pair that was wrong, so the window can mark the pairs on the board. `expected` is unchanged.
+
+Removed lines, quoted:
+
+```
+    right = sum(1 for i in range(len(exs)) if res.get(i, {}).get("correct"))
+    perfect = right == len(exs)
+    combo = run = 0
+    for i in range(len(exs)):
+```
+
+```
+    return {"right": right, "total": len(exs), "perfect": perfect, "combo": combo}
+```
+
+The catalogue gained a parameter, so `agents sync` rewrote `skills/formlingo-driving/references/command-catalogue.md` and its two mirrors; `agents check` passes. Checked through the engine's routes on a scratch data folder: a lesson with both voice exercises skipped and every other answer wrong finishes with `total` 14, `skipped` 2 and fourteen mistakes, none of kind speak or listen; a match answer with every pair wrong lists four lefts in `missed`.
+
+## A lesson finishes with the engine's own install, and a stopped command answers in a sentence · 0.14.0 (requirements.txt, requirements_models.txt, app/learn/review.py, app/routers/commands.py)
+
+Found by playing the first Spanish lesson to its end in a checkout installed with `./formlingo install` and nothing else: after the sixteenth exercise the window said "Not saved · Internal Server Error", the lesson was not marked done, no XP was added and no word reached Review. Words listed nothing for the same reason. `lesson.finish` calls `review.add`, `words.list` calls `review.strength`, and both need `fsrs`, which was pinned in `requirements_models.txt` beside CTranslate2 and llama.cpp. So the one thing every lesson needs sat behind the optional install, and the desktop app only had it because `install-desktop` runs `install_models`.
+
+Two changes.
+
+- `fsrs==6.3.4` moves to `requirements.txt`. It is pure Python, MIT, and pulls only typing-extensions, which pydantic already brings. `review._fsrs()` keeps its lazy import and its sentence (now naming `./formlingo install`) for a venv made before this version. CI installs `requirements.txt` alone, so its selfcheck now imports the scheduler too.
+- `POST /api/commands/run` caught `LookupError` and `CommandError` and let anything else become FastAPI's bare 500. A `RuntimeError` from a command now answers 503 with its own sentence as `detail`, which the window's `ApiError` already shows, and the traceback goes to the engine log through `logging.exception`. The engine's RuntimeErrors are all sentences written for a person (the scheduler's, Chat's).
+
+Removed lines, quoted:
+
+```
+fsrs==6.3.4   # review scheduling (FSRS-6); MIT
+```
+
+(from `requirements_models.txt`) and
+
+```
+            raise RuntimeError("Reviews need the fsrs runtime, which is not installed: run ./formlingo install-models, then start FormLingo again.") from None
+```
+
+Checked in a venv made from `requirements.txt` alone, through the engine's own routes on a scratch data folder: `course.start`, `lesson.start`, sixteen `lesson.answer` calls and `lesson.finish` answer 200, six words are scheduled and `words.list` returns them; the selfcheck passes (11 routers, 62 commands). With a stand-in `fsrs` that fails to import put first on the path, `lesson.finish` answers 503 with the sentence above instead of 500.
+
 ## Intel Macs install onnxruntime 1.31.0 · 0.13.1 (requirements_models.txt)
 
 The 0.13.0 release built on every platform but macos-x64, which stopped in `./formlingo install-desktop` at `onnxruntime==1.32.0`: "from versions: 1.31.0". onnxruntime publishes no macOS x86_64 wheel on PyPI (1.31.0 and 1.32.0 have arm64 only), and an sdist build is not offered either; the one version pip saw came from formcompiler's Intel wheel set (`deps-macos-x64.json`, downloaded into `$RUNNER_TEMP/intel-wheels` and passed as `PIP_FIND_LINKS`), which carries `onnxruntime-1.31.0-cp314-cp314-macosx_14_0_x86_64.whl`. The pin is now two lines with environment markers, as FormLit's `requirements_macos.txt` does it: 1.31.0 where `sys_platform == "darwin" and platform_machine == "x86_64"`, 1.32.0 everywhere else. The engine imports no onnxruntime API of its own (`runtimes.py` only names the package for the meaning and voice runtimes; faster-whisper loads it for its voice activity filter), so nothing depends on a 1.32.0-only change. When formcompiler's set gains a newer Intel wheel, move the first line to it. Checked: the markers pick 1.31.0 for Intel Macs and 1.32.0 for Apple silicon, Windows and Linux; the whole file, with 1.31.0 from that set (its SHA-256 matched), resolves to binary wheels for macOS 14 x86_64 and Python 3.14, sentencepiece and llama-cpp-python aside, which build from source on the runner as before.

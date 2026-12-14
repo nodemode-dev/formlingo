@@ -2,6 +2,150 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Models says once which runtimes are missing, and the package describes this app · 0.14.0 (src/ui/models-panel.ts, package.json)
+
+In a checkout without `install-models`, Models opened under five warnings, one per runtime, each ending in the same "Run ./formlingo install-models, then restart FormLingo.", which pushed the first model below the middle of the window. The runtimes that lack packages are now named in one notice with their packages listed once ("The translation, speech, meaning, voice and tutor runtimes need packages that are not installed (...)."). A runtime the engine reports with a sentence of its own (a blocked one) keeps its own line, as before.
+
+`package.json` still described the template: "the smallest real Form app, a list of notes". It carries the app's own summary.
+
+Removed lines, quoted:
+
+```
+    patchList(runtimes, missing, {
+      key: (r) => r.id,
+      create: () => el(`<p class="fl-models-runtime">${icon('warning', 14)}<span class="fl-models-runtime-text"></span></p>`),
+      update: (n, r) => setText(q(n, '.fl-models-runtime-text'), r.missing.some((m) => m.includes(' ')) ? r.missing.join(' ') : `${r.title} needs ${r.missing.join(', ')}. Run ./formlingo install-models, then restart FormLingo.`),
+    });
+```
+
+```
+  "description": "FormLingo · the smallest real Form app, a list of notes",
+```
+
+## Talk's scenes speak to the person, and its two text boxes say what they are for · 0.14.0 (src/ui/talk-panels.ts, src/io/tutor.ts, src/styles/formlingo.css)
+
+Each scene's button showed the engine's `setting`, the clause the tutor's instructions are built from: "the learner orders a drink and something to eat, then asks for the bill". The person reading it is the learner. The engine now sends `about` beside it, a sentence written to the person ("Order a drink and something to eat, then ask for the bill."), and the button shows that, falling back to `setting` for an engine that sends none.
+
+The box for a scene of your own is a `textarea` with three rows, but it carries `.cv-input`, whose fixed height showed one row and cut its placeholder in half. It is 64 px tall at least, with its own padding and line height, and still resizes.
+
+The message box is disabled until a scene starts and was empty, beside a sentence saying "or just chat": nothing said why typing did nothing. It reads "Choose a scene to start talking" until then, and has a label for screen readers. The empty state names the Scenes panel and the Just chat scene instead of "on the left", which was only true at one layout.
+
+The custom scene box, Practise Due Words and the note under them stay hidden until the scene list has arrived, so they no longer start at the top of the panel and drop by seven rows. `.fl-scenes` and `.fl-img` got their one-column rule here (see the window-fit entry).
+
+Removed lines, quoted:
+
+```
+      update: (b, s) => { setText(q(b, 'strong'), s.title); setText(q(b, 'span'), s.setting); },
+```
+
+```
+.fl-scenes-custom textarea { resize: vertical; font: inherit; font-size: var(--fs-12); }
+```
+
+Verified under throttling (as the entries below): switching to Talk reports no layout shift inside the Scenes panel, where 0.13.1 reported one of 0.028 from the custom box and the button under it.
+
+## Every workspace keeps its main panel at any window size · 0.14.0 (src/ui/panel-dock.ts, src/ui/workspaces.ts, index.html, src/styles/formlingo.css)
+
+The dock gave its left and right areas the widths the layout names, in pixels, whatever the window's width, and the centre took what was left. The centre is where the work is: the lesson, the translation, the conversation. Measured before this change, in Learn (Path 300, Progress 300, side panel 232):
+
+| Window | Lesson panel |
+| --- | --- |
+| 1440 wide | 590 px |
+| 1200 wide, the default | about 360 px |
+| 1000 wide | about 150 px, the idle sentence one word to a line |
+| 820 wide | none; Progress ran off the right edge |
+| 720 wide, the smallest the desktop app allows | none |
+
+Translate at 820 showed the text box, and History where the translation should be.
+
+Three changes.
+
+- **The sides yield.** `fitSides(width, left, right)` in `panel-dock.ts` decides what the two areas get. While the centre has 520 px (`CENTER_MIN`) they keep their widths. Below that both shrink in proportion, no further than 220 px each (`SIDE_MIN`). When even that does not leave 520, the right area goes and the left keeps what room there is (the right when there is no left); the last side goes only when the centre would fall under 400 px (`CENTER_LEAST`). The layout's own widths, the ones the splitters set and the ones saved, are never changed: only the two CSS variables and the `no-left` and `no-right` classes are written, so widening the window brings everything back. The dock watches its own box with a `ResizeObserver` where it listened for the window's `resize`, since folding the side panel changes its width without a window resize; panels still get `resized()` from it.
+- **The side panel folds itself.** At 900 px and under, the first-paint script in `index.html` sets `data-side="rail"`, and a `matchMedia` listener in `workspaces.ts` does the same when the window crosses that width, without saving it: widening restores what the person chose. The fold button still works at any width and still saves.
+- **Panels are as wide as their group, not as their widest row.** `.fl-tr`, `.fl-cv`, `.fl-talk` (and, landed with their neighbours' commits, `.fl-play`, `.fl-path`, `.fl-scenes` and `.fl-img`) are grids with no column given, so the one implicit column took the minimum width of its widest child. Translate's bar, two 200 px selects and a button that do not wrap, is about 650 px, so in a narrower group the whole panel was 650 wide and its right side was cut off. Each now has `grid-template-columns: minmax(0, 1fr)`. Translate's bar wraps, with selects that shrink to 120 px; the list panels' bars wrap (Transcript's three buttons); and Conversation's two halves, stacked under 760 px, are each at least 300 px tall and the panel scrolls, where the first half's microphone used to sit on top of the second half's heading.
+
+- **Panels arrange themselves by their own width, not the window's.** Translate's two panes, Conversation's two halves and a lesson's two columns of choices went to one column under a window width of 760 px. But a panel's width is the window's less the side panel and the dock's side areas, so at a 1000 px window Translate's panes were 254 px each, side by side, with Save to Phrasebook cut off, and Conversation's halves were wider than their panel. `.fl-tr`, `.fl-cv` and `.fl-play` are now size containers (`container: [name] / inline-size`), and the three rules are container queries: Translate stacks under 760 px of panel, Conversation under 620, a lesson's choices under 460 and its pairs under 380. Conversation's language selects shrink to 120 px. Progress is a one-column grid like the others, and its holiday button cuts its label with an ellipsis instead of widening the panel.
+
+After, in Learn: 1200 wide gives Path 224, Lesson 504, Progress 224; 1000 gives Path 248 and Lesson 508; 720 gives the rail, Path 220 and Lesson 432. Translate at 720: the rail, both panes stacked at full width, History 220.
+
+Measured after the last change, the production build, eight workspaces at 1440 by 900, 1200 by 800, 1000 by 640, 900 by 600 and 720 by 480: in all forty no panel is wider than its group, no button, select or text box reaches past its panel's edge, the centre is at least 400 px wide (432 at the smallest), and the page has no sideways scroll. Before the container queries six of the forty failed (Translate at three sizes, Conversation at two, Progress at one).
+
+Removed lines, quoted:
+
+```
+@media (max-width: 760px) { .fl-ex-choices, .fl-ex-match { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .fl-cv-halves { grid-template-columns: minmax(0, 1fr); } .fl-cv-half[data-side="b"] { border-left: 0; border-top: var(--line-w) solid var(--line-0); } }
+@media (max-width: 760px) { .fl-tr-panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } .fl-tr-pane.is-out { border-left: 0; border-top: var(--line-w) solid var(--line-0); } }
+```
+
+Removed lines, quoted:
+
+```
+    window.addEventListener('resize', () => this.resized());
+```
+
+```
+    const l = this.groups.left.length ? this.layout.leftW : 0;
+    const r = this.groups.right.length ? this.layout.rightW : 0;
+    this.el.style.setProperty('--fx-left', `${l}px`);
+    this.el.style.setProperty('--fx-right', `${r}px`);
+    setClass(this.el, 'no-left', !l);
+    setClass(this.el, 'no-right', !r);
+```
+
+```
+  try { if (localStorage.getItem('formlingo.side') === 'rail') root.dataset.side = 'rail'; } catch (e) {}
+```
+
+Verified under throttling (processor four times slower, 400 kbit/s, the production build, hard load, at 1200 by 800): no layout shift at first paint; switching workspace reports only the dock's own areas changing, on the click. Looked at, without throttling, every workspace at 1440 by 900, 1200 by 800, 1000 by 640 and 720 by 480. Not looked at: the desktop app's own window (WebKit on macOS and Linux, WebView2 on Windows); `ResizeObserver` and `matchMedia` are in all three.
+
+## A lesson plays from the keyboard, pairs can be undone, and nothing moves at the verdict · 0.14.0 (src/ui/lesson-player.ts, src/ui/learn-panels.ts, src/io/learn.ts, src/styles/formlingo.css)
+
+Found by playing lessons in a headless browser at 1200 by 800, the window's default size, with the keyboard and then the mouse.
+
+- **Keys.** Each choice shows a number, but the digit keys did nothing after a lesson was started from the path: the player listens for keys on its own node, and focus was still on the path's lesson button. After Check the focus went to the footer button, which the next exercise disabled, and from then on no key reached the player at all. Enter never checked a choice, since only the text box listened for it. Now each exercise that has no text box puts the focus on the stage (`tabindex="-1"`, no outline, and never while the person is typing in a field outside the lesson or while the panel is hidden), digits 1 to 9 pick a choice, and Enter anywhere inside the stage presses Check when it is enabled. Space still activates a focused tile or pair. Digits and Enter with Ctrl, Cmd or Alt are left to the window's own shortcuts (Mod with 1 to 8 switches workspace). A sentence tile is moved between its two rows with `appendChild`, which drops the focus; the tile takes it back, so Enter after building a sentence checks it.
+- **Match.** A pair once made could not be undone: both buttons went to 35 percent and ignored clicks, so one slip cost the exercise, and all eight looked the same, with nothing to say which went with which. A made pair now carries the same number on both buttons (a `::before` badge reading `data-pair`, absolutely placed in padding the button always has, so text does not shift), keeps full contrast, and is undone by choosing either of its buttons again. After Check each pair is marked right or wrong from the engine's `missed`, and the footer names only the pairs that were wrong, with what they go with.
+- **The verdict moved the exercise.** The footer had `min-height: 84px` and grew when the verdict had a second line, and the stage centres its content, so the question and the choices jumped up by about 11 pixels at the moment the answer was judged. The footer is 108 pixels tall whatever it says; a long note (the tutor's Why) scrolls inside three lines. Why, Skip and the main button each have their own column, so the main button no longer moves by 12 or 24 pixels as the other two hide and show. Measured: the button's left edge is the same in every state of a sixteen-exercise lesson.
+- **Skip.** A skip is sent as `skipped`, shown in the idle tone as "Skipped", does not end the run of right answers and is not read aloud. The finish line says how many were skipped and that they were not counted (see the engine's log).
+- **Small things.** The progress bar is hidden while no lesson is open (the head keeps its height); it carries `aria-valuenow`. Review's empty state shows Review's icon, not Learn's. A recording that produced no audio says so instead of leaving "Listening..." on screen, and the line shown after the microphone stops says what is happening ("Checking what you said..."). The finish screen says "A streak starts at your goal" where it said "0 day streak". Start Review opens the Review panel as well as the workspace, so it works after the panel was closed. Mistakes names the kind of exercise in words (Meaning, How to say, Written, Sentence, Pairs, Heard, Spoken) where it showed the engine's names (`choose back`), and writes a match answer as pairs. The path's head and lessons, and the course chips' row, stay hidden until the first answer arrives, so the lesson list no longer drops as the title fills in.
+
+Removed lines, quoted:
+
+```
+  node.addEventListener('keydown', (e) => {
+    if (!session || checked || !/^[1-4]$/.test(e.key) || (e.target as HTMLElement).tagName === 'INPUT') return;
+    (stage.querySelectorAll<HTMLButtonElement>('.fl-ex-choice')[Number(e.key) - 1])?.click();
+  });
+```
+
+```
+          if (checked || b.classList.contains('is-made')) return;
+          if (side === 'l') {
+            left = text;
+            for (const x of Array.from(L.children)) setAttr(x, 'aria-pressed', String(x === b));
+            speak(text, lang);
+            return;
+          }
+          if (!left) return;
+          made.set(left, text);
+          const lb = Array.from(L.children).find((x) => (x as HTMLElement).dataset.v === left) as HTMLElement;
+          lb.classList.add('is-made'); b.classList.add('is-made');
+          setAttr(lb, 'aria-pressed', 'false');
+          left = '';
+          refreshGo();
+```
+
+```
+.fl-ex-pair.is-made { opacity: 0.35; cursor: default; }
+```
+
+```
+          setText(q(n, '.fl-entry-langs'), `${m.kind.replace('_', ' ')} · ${m.prompt}`);
+          setText(q(n, '.fl-entry-src'), m.given ? `You: ${m.given}` : 'Skipped');
+```
+
+Verified under throttling: the production build through `vite preview`, the processor slowed four times and the network to 400 kbit/s with 150 ms latency, a hard load, then a whole lesson played with the keyboard only (digits and Enter, Skip for the speaking exercise). No layout shift is reported at first paint or when the lesson starts; the exercise's box and the footer have the same rectangle before and after every verdict; the lesson ends on "Lesson complete". The same run on 0.13.1 stopped at the last exercise with "Not saved" (the engine's log says why).
+
 ## The sheens and the button glow are tokens · 0.13.0 (src/styles/tokens.css, src/styles/formlingo.css)
 
 The side panel's current item, the hero's icon tile and Continue Learning carry FormDeck's faint white top edge and glow. Written as raw `rgba()` in `formlingo.css` they broke contract clause 4.16 (no raw colour outside a custom property); they are `--fl-sheen`, `--fl-sheen-tile` and `--fl-cta-glow` in `tokens.css`, with the same values.

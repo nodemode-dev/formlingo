@@ -116,6 +116,14 @@ onShellMounted(({ hosts }) => {
     paintFold();
   });
   paintFold();
+  const narrow = window.matchMedia('(max-width: 900px)');
+  narrow.addEventListener('change', () => {
+    let kept = '';
+    try { kept = localStorage.getItem(SIDE_KEY) ?? ''; } catch { kept = ''; }
+    if (narrow.matches || kept === 'rail') document.documentElement.dataset.side = 'rail';
+    else delete document.documentElement.dataset.side;
+    paintFold();
+  });
   const paintCounts = (p: Progress): void => {
     for (const [name, n] of [['Review', p.due], ['Words', p.words]] as const) {
       const badge = badges.get(name);

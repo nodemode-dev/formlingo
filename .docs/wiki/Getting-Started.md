@@ -10,7 +10,7 @@ Requirements: Node 22.12 or newer and Python 3.12 or newer. Rust is only needed 
 git clone https://github.com/nodemode-dev/formlingo.git
 cd formlingo
 ./formlingo_oc_install      # the engine's venv and the window's packages
-./formlingo install-models  # optional runtimes: translation, speech, the tutor, review scheduling
+./formlingo install-models  # optional runtimes: translation, speech, the tutor (lessons and review work without them)
 ./formlingo                 # the window at http://localhost:5430
 ```
 

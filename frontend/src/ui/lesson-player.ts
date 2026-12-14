@@ -2,7 +2,7 @@ import { learn, learnChanged, type Checked, type Exercise, type Finished, type S
 import { languageName, loadLanguages } from '../io/translate';
 import { pronounce, tutor } from '../io/tutor';
 import { canSpeak, Recorder, speak } from '../io/voice';
-import { el, q, setAttr, setDisabled, setHidden, setStyleVar, setText } from './dom';
+import { el, q, setAttr, setClass, setDisabled, setHidden, setStyleVar, setText } from './dom';
 import { icon } from './icons';
 import type { Panel } from './panel-dock';
 
@@ -20,13 +20,14 @@ export interface PlayerOptions {
   id: string;
   title: string;
   idle: string;
+  idleIcon?: string;
   idleAction?: { label: string; run(): void };
 }
 
 export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: string): void } {
   const node = el(`<div class="fl-play" data-automation-id="${o.id}">
-    <header class="fl-play-head"><span class="fl-play-label"></span><div class="fl-play-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span></span></div><span class="fl-play-xp"></span></header>
-    <div class="fl-play-stage"></div>
+    <header class="fl-play-head"><span class="fl-play-label"></span><div class="fl-play-bar" role="progressbar" aria-label="How far through" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><span class="fl-play-xp"></span></header>
+    <div class="fl-play-stage" tabindex="-1"></div>
     <footer class="fl-play-foot" data-tone="idle"><div class="fl-play-verdict"><strong class="fl-play-title"></strong><span class="fl-play-note"></span></div><button class="cv-btn cv-btn-ghost fl-play-why" type="button" hidden>Why?</button><button class="cv-btn cv-btn-ghost fl-play-skip" type="button">Skip</button><button class="cv-btn cv-btn-primary fl-play-go" type="button">Check</button></footer>
   </div>`);
   const stage = q(node, '.fl-play-stage');
@@ -52,13 +53,23 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
     setText(go, label);
   };
   const refreshGo = (): void => { if (!checked) setDisabled(go, !ready()); };
+  const setProgress = (percent: number): void => {
+    setStyleVar(bar, '--fl-progress', `${percent}%`);
+    setAttr(bar, 'aria-valuenow', String(percent));
+  };
+  const focusStage = (): void => {
+    const a = document.activeElement as HTMLElement | null;
+    const typing = !!a && !node.contains(a) && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable);
+    if (!typing && node.offsetParent !== null) stage.focus({ preventScroll: true });
+  };
 
   const idle = (): void => {
     session = null;
+    setAttr(node, 'data-state', 'idle');
     setText(q(node, '.fl-play-label'), '');
     setText(q(node, '.fl-play-xp'), '');
-    setStyleVar(bar, '--fl-progress', '0%');
-    const box = el(`<div class="fl-play-idle"><span class="fl-play-idle-icon">${icon('learn', 28)}</span><p></p></div>`);
+    setProgress(0);
+    const box = el(`<div class="fl-play-idle"><span class="fl-play-idle-icon">${icon(o.idleIcon ?? 'learn', 28)}</span><p></p></div>`);
     setText(q(box, 'p'), o.idle);
     if (o.idleAction) {
       const b = el<HTMLButtonElement>('<button class="fl-cta" type="button"></button>');
@@ -134,6 +145,7 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
         tile.addEventListener('click', () => {
           if (checked) return;
           (tile.parentElement === bank ? line : bank).appendChild(tile);
+          tile.focus({ preventScroll: true });
           refreshGo();
         });
         bank.appendChild(tile);
@@ -146,24 +158,46 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
       const made = new Map<string, string>();
       let left = '';
       const L = q(cols, '[data-col="l"]'), R = q(cols, '[data-col="r"]');
+      const find = (col: HTMLElement, v: string): HTMLElement | undefined => (Array.from(col.children) as HTMLElement[]).find((x) => x.dataset.v === v);
+      const mark = (b: HTMLElement | undefined, n: number): void => {
+        if (!b) return;
+        setClass(b, 'is-made', n > 0);
+        if (n > 0) setAttr(b, 'data-pair', String(n));
+        else b.removeAttribute('data-pair');
+      };
+      const unpair = (l: string): void => {
+        const r = made.get(l);
+        if (r === undefined) return;
+        made.delete(l);
+        mark(find(L, l), 0);
+        mark(find(R, r), 0);
+      };
+      const pick = (l: string): void => {
+        left = l;
+        for (const x of Array.from(L.children) as HTMLElement[]) setAttr(x, 'aria-pressed', String(l !== '' && x.dataset.v === l));
+      };
       const mk = (text: string, side: 'l' | 'r'): HTMLButtonElement => {
         const b = el<HTMLButtonElement>('<button class="fl-ex-pair" type="button"></button>');
         setText(b, text);
         b.dataset.v = text;
         b.addEventListener('click', () => {
-          if (checked || b.classList.contains('is-made')) return;
+          if (checked) return;
           if (side === 'l') {
-            left = text;
-            for (const x of Array.from(L.children)) setAttr(x, 'aria-pressed', String(x === b));
+            unpair(text);
+            pick(text);
             speak(text, lang);
+            refreshGo();
             return;
           }
-          if (!left) return;
-          made.set(left, text);
-          const lb = Array.from(L.children).find((x) => (x as HTMLElement).dataset.v === left) as HTMLElement;
-          lb.classList.add('is-made'); b.classList.add('is-made');
-          setAttr(lb, 'aria-pressed', 'false');
-          left = '';
+          const owner = Array.from(made).find(([, r]) => r === text)?.[0];
+          if (owner !== undefined) unpair(owner);
+          if (left) {
+            const n = [1, 2, 3, 4, 5, 6, 7, 8].find((k) => !L.querySelector(`[data-pair="${k}"]`)) ?? made.size + 1;
+            made.set(left, text);
+            mark(find(L, left), n);
+            mark(b, n);
+            pick('');
+          }
           refreshGo();
         });
         return b;
@@ -183,9 +217,9 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
         if (checked) return;
         if (recorder.recording) {
           setAttr(mic, 'aria-pressed', 'false');
-          setText(heard, 'Listening...');
+          setText(heard, 'Checking what you said...');
           void recorder.stop().then(async (blob) => {
-            if (!blob) return;
+            if (!blob) { setText(heard, 'Nothing was recorded. Press the microphone and try again, or skip this one.'); return; }
             try {
               const r = await pronounce(blob, ex.prompt ?? '', lang);
               said = r.heard;
@@ -217,13 +251,15 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
       ready = () => !!said;
     }
     stage.replaceChildren(box);
+    setAttr(node, 'data-state', 'play');
     setHidden(foot, false);
     setFoot('idle', '', '', 'Check');
     setDisabled(go, true);
     setDisabled(skip, false);
     setHidden(skip, ex.kind !== 'speak' && ex.kind !== 'listen');
     setHidden(why, true);
-    setStyleVar(bar, '--fl-progress', `${Math.round((index / (session?.exercises.length || 1)) * 100)}%`);
+    setProgress(Math.round((index / (session?.exercises.length || 1)) * 100));
+    if (ex.kind !== 'type' && ex.kind !== 'listen') focusStage();
   };
 
   const finish = async (): Promise<void> => {
@@ -237,13 +273,14 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
       setDisabled(go, false);
       return;
     }
-    setStyleVar(bar, '--fl-progress', '100%');
+    setProgress(100);
+    setAttr(node, 'data-state', 'done');
     const box = el(`<div class="fl-play-done"><span class="fl-play-done-icon">${icon('streak', 32)}</span><h2></h2><p class="fl-play-done-score"></p><div class="fl-play-done-stats"><span class="fl-stat-pill" data-k="xp"></span><span class="fl-stat-pill" data-k="goal"></span><span class="fl-stat-pill" data-k="streak"></span></div><ul class="fl-play-events"></ul></div>`);
     setText(q(box, 'h2'), f.perfect ? 'Perfect!' : f.right / f.total >= 0.8 ? 'Well done!' : 'Lesson complete');
-    setText(q(box, '.fl-play-done-score'), `${f.right} of ${f.total} right${f.combo >= 5 ? ` · best run ${f.combo} in a row, +${Math.floor(f.combo / 5) * 2} bonus XP` : ''}`);
+    setText(q(box, '.fl-play-done-score'), `${f.right} of ${f.total} right${f.skipped ? ` · ${f.skipped} skipped, not counted` : ''}${f.combo >= 5 ? ` · best run ${f.combo} in a row, +${Math.floor(f.combo / 5) * 2} bonus XP` : ''}`);
     setText(q(box, '[data-k="xp"]'), `+${f.xp} XP`);
     setText(q(box, '[data-k="goal"]'), `${f.today} / ${f.goal} XP today`);
-    setText(q(box, '[data-k="streak"]'), `${f.streak} day streak`);
+    setText(q(box, '[data-k="streak"]'), f.streak ? `${f.streak} day streak` : 'A streak starts at your goal');
     for (const e of f.events) { const li = el('<li></li>'); setText(li, e); q(box, '.fl-play-events').appendChild(li); }
     stage.replaceChildren(box);
     setText(q(node, '.fl-play-xp'), `+${f.xp} XP`);
@@ -261,24 +298,35 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
     const answer = skipped ? '' : current();
     setDisabled(go, true);
     try {
-      checked = await learn.answer(session.session, index, answer, Math.round(performance.now() - started));
+      checked = await learn.answer(session.session, index, answer, Math.round(performance.now() - started), skipped);
     } catch (err) {
       setFoot('wrong', 'Could not check', err instanceof Error ? err.message : String(err), 'Check');
       setDisabled(go, false);
       return;
     }
+    const left = !!checked.skipped;
     if (checked.correct) right += 1;
-    combo = checked.correct ? combo + 1 : 0;
-    const tone = checked.correct ? (checked.almost ? 'almost' : 'right') : 'wrong';
+    if (!left) combo = checked.correct ? combo + 1 : 0;
+    const tone = left ? 'idle' : checked.correct ? (checked.almost ? 'almost' : 'right') : 'wrong';
     const cheer = combo >= 3 ? `${combo} in a row!` : ['Nice!', 'Correct!', 'Great!', 'Yes!'][index % 4];
-    const title = skipped ? 'Skipped' : checked.correct ? (checked.almost ? 'Almost!' : cheer) : 'Not quite';
-    const note = checked.correct ? checked.note : `${checked.note ? checked.note + ' ' : ''}Answer: ${checked.expected}`;
+    const title = left ? 'Skipped' : checked.correct ? (checked.almost ? 'Almost!' : cheer) : 'Not quite';
+    const lost = ex.kind === 'match' ? (ex.pairs ?? []).filter((p) => checked?.missed?.includes(p.left)) : [];
+    const note = checked.correct ? checked.note : lost.length ? `These go together: ${lost.map((p) => `${p.left} = ${p.right}`).join('; ')}` : `${checked.note ? checked.note + ' ' : ''}Answer: ${checked.expected}`;
     setFoot(tone, title, note, 'Continue');
     setHidden(why, checked.correct || !checked.expected);
     setDisabled(why, false);
     setText(q(node, '.fl-play-xp'), `${right} right`);
     stage.querySelector('.fl-ex')?.classList.add(`is-${tone}`);
-    if (!checked.correct || ex.kind === 'listen' || ex.kind === 'build') speak(checked.expected, session.language ?? '');
+    if (ex.kind === 'match') {
+      const missed = new Set(checked.missed ?? []);
+      for (const b of Array.from(stage.querySelectorAll<HTMLElement>('.fl-ex-col[data-col="l"] .fl-ex-pair'))) {
+        const result = missed.has(b.dataset.v ?? '') ? 'wrong' : 'right';
+        setAttr(b, 'data-result', result);
+        const mate = b.dataset.pair ? stage.querySelector<HTMLElement>(`.fl-ex-col[data-col="r"] .fl-ex-pair[data-pair="${b.dataset.pair}"]`) : null;
+        if (mate) setAttr(mate, 'data-result', result);
+      }
+    }
+    if (!left && (!checked.correct || ex.kind === 'listen' || ex.kind === 'build')) speak(checked.expected, session.language ?? '');
     setHidden(skip, true);
     setDisabled(go, false);
     go.focus();
@@ -303,8 +351,17 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
     );
   });
   node.addEventListener('keydown', (e) => {
-    if (!session || checked || !/^[1-4]$/.test(e.key) || (e.target as HTMLElement).tagName === 'INPUT') return;
-    (stage.querySelectorAll<HTMLButtonElement>('.fl-ex-choice')[Number(e.key) - 1])?.click();
+    const t = e.target as HTMLElement;
+    if (!session || e.ctrlKey || e.metaKey || e.altKey || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') return;
+    if (!checked && /^[1-9]$/.test(e.key)) {
+      const choice = stage.querySelectorAll<HTMLButtonElement>('.fl-ex-choice')[Number(e.key) - 1];
+      if (choice) { e.preventDefault(); choice.click(); }
+      return;
+    }
+    if (e.key === 'Enter' && !go.disabled && stage.contains(t)) {
+      e.preventDefault();
+      go.click();
+    }
   });
 
   idle();

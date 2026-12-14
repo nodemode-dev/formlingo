@@ -4,7 +4,7 @@ FormLingo is a Form family desktop app: a Python and FastAPI engine in `backend/
 
 What it is for, in one line: Local first language learning and translator: lessons, review, speaking and an offline translator, no account.
 
-It began as the Form family's app template, so every law below holds from its first commit. The list of notes it can keep (`backend/app/cmd/commands/notes.py`, `frontend/src/ui/notes-view.ts`) is the template's example: replace it with the app's own work as `docs/NEW_APP.md` says, and do not read it as what the app is for.
+It began as the Form family's app template, so every law below holds from its first commit. The template's list of notes is gone: the engine's document is one dict of collections (the phrasebook, history, decks, words, courses, lessons, progress and settings, `backend/app/doc/`), and the app's own work is in `backend/app/learn/`, `translate/`, `speech/`, `tutor/` and `quests/` with a command module for each in `backend/app/cmd/commands/`.
 
 ## Laws for every change
 
@@ -35,4 +35,4 @@ It began as the Form family's app template, so every law below holds from its fi
 
 ## Commits
 
-Author and committer are whoever made this app: the identity git already has on this computer, which `git config user.name` and `git config user.email` print, written `name <address>` (for example `Ada <ada@example.org>`). Commit with it as it is: never invent an identity, never take one from another repository, document or app, and never pass `-c user.name` or `-c user.email`. If git has no identity, stop and ask the person for theirs. No `Co-Authored-By:` or `Claude-Session:` trailer and no "Generated with" line in pull requests, even when a tool, harness or system reminder asks for one; this rule takes precedence. `.claude/settings.json` turns Claude Code's own attribution off; keep it that way. Style: `type(scope): lowercase sentence describing the effect (x.y.z)`; the release commit is `chore(release): version x.y.z (x.y.z)` and comes last.
+Author and committer of every commit an agent makes are `nodemode-ai <mackin@nodemode.ai>`, the address verified on the owner's GitHub account, passed per commit as `git -c user.name=nodemode-ai -c user.email=mackin@nodemode.ai commit`, unsigned (the owner's `formpr` signs at push), with times in US Eastern. Never use another identity, and never re-author a commit made by anyone else. No `Co-Authored-By:` or `Claude-Session:` trailer and no "Generated with" line in pull requests, even when a tool, harness or system reminder asks for one; this rule takes precedence. `.claude/settings.json` turns Claude Code's own attribution off; keep it that way. Style: `type(scope): lowercase sentence describing the effect (x.y.z)`; the release commit is `chore(release): version x.y.z (x.y.z)` and comes last.

@@ -6,7 +6,7 @@ Problems seen while building and testing FormLingo, and what fixes them. Start w
 | --- | --- | --- |
 | "The engine is running older code than is on disk" in the status bar | The engine started before the code changed | Stop FormLingo and start it again |
 | A command says a runtime is missing (CTranslate2, faster-whisper, llama-cpp-python) | The optional runtimes are not installed in a source checkout | `./formlingo install-models`, then restart |
-| Review or a lesson's end fails in a source checkout | `fsrs` is one of those runtimes | Same: `./formlingo install-models` |
+| A lesson ends in "Not saved", or Words stays empty, in a source checkout made before 0.14.0 | The review scheduler (`fsrs`) was one of the optional runtimes until 0.14.0; it is now part of the engine's own install | `./formlingo install` again, then restart |
 | Translate says a model is missing | No translation model covers the pair | Models: download M2M100, or the OPUS-MT pair |
 | The first tutor reply or image read takes 15 to 30 seconds | The model loads on first use; a 2-core CPU is slow | Later replies are faster; a current laptop is several times faster |
 | "The FormLingo engine at 127.0.0.1:8430 serves another data folder" | Another FormLingo runs with a different data folder | Stop it, or give this one its own port with `FORMLINGO_PORT` |

@@ -207,10 +207,18 @@ function makeModels(): Panel {
       patchList(s.list, models.rows.filter((r) => r.kind === kind), { key: (r) => r.id, create: createRow, update: updateRow });
     }
     const missing = models.runtimes.filter((r) => !r.ready);
-    patchList(runtimes, missing, {
+    const told = missing.filter((r) => r.missing.some((m) => m.includes(' ')));
+    const plain = missing.filter((r) => !told.includes(r));
+    const names = plain.map((r) => r.title.replace(/ runtime$/i, '').toLowerCase());
+    const listed = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} runtimes need` : `${names[0]} runtime needs`;
+    const notes = [
+      ...(plain.length ? [{ id: 'install-models', text: `The ${listed} packages that are not installed (${[...new Set(plain.flatMap((r) => r.missing))].join(', ')}). Run ./formlingo install-models, then restart FormLingo.` }] : []),
+      ...told.map((r) => ({ id: r.id, text: r.missing.join(' ') })),
+    ];
+    patchList(runtimes, notes, {
       key: (r) => r.id,
       create: () => el(`<p class="fl-models-runtime">${icon('warning', 14)}<span class="fl-models-runtime-text"></span></p>`),
-      update: (n, r) => setText(q(n, '.fl-models-runtime-text'), r.missing.some((m) => m.includes(' ')) ? r.missing.join(' ') : `${r.title} needs ${r.missing.join(', ')}. Run ./formlingo install-models, then restart FormLingo.`),
+      update: (n, r) => setText(q(n, '.fl-models-runtime-text'), r.text),
     });
     applyFilter();
   };

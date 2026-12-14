@@ -45,6 +45,7 @@ The courses in `backend/app/learn/courses/` (Spanish, French, German, Italian, P
 | uvicorn 0.53.0 with its standard extra (uvloop, httptools, watchfiles, websockets, python-dotenv, PyYAML) | BSD-3-Clause (uvicorn, websockets, python-dotenv), MIT OR Apache-2.0 (uvloop), MIT (httptools, watchfiles, PyYAML) | `backend/requirements.txt` |
 | ptyprocess 0.7.0 | ISC; pure Python, the agent dock's pseudo-terminals on macOS and Linux | `backend/requirements.txt` (macOS and Linux only) |
 | pywinpty 3.0.5 | MIT; the agent dock's pseudo-terminals on Windows | `backend/requirements.txt` (Windows only) |
+| fsrs 6.3.4 (with typing-extensions) | MIT (fsrs), PSF-2.0 (typing-extensions); pure Python, review scheduling, which finishing a lesson needs | `backend/requirements.txt` |
 | PyInstaller 6.22.3 | GPL-2.0-or-later with the bootloader exception | build tool only; the exception covers the bootloader inside the frozen engine |
 
 ### Model runtimes (engine, optional)
@@ -59,7 +60,7 @@ Installed by `./formlingo install-models` from `backend/requirements_models.txt`
 | av 19.0.2 (PyAV, pulled in by faster-whisper) | BSD-3-Clause; its wheels carry FFmpeg's LGPL-2.1 libraries as separate shared files, loaded at run time and replaceable, never linked into FormLingo's own code | audio decoding |
 | onnxruntime 1.32.0 (1.31.0 on Intel Macs) | MIT | the meaning matcher and the voices |
 | numpy 2.5.5, pypdf 7.3.1, soundfile 0.14.0 | BSD-3-Clause; soundfile's wheels carry libsndfile (LGPL-2.1) as a separate shared file | arrays, PDF text, WAV audio |
-| fsrs 6.3.4, python-docx 1.2.0 | MIT | review scheduling, Word files |
+| python-docx 1.2.0 | MIT | Word files |
 | llama-cpp-python 0.3.38 (with the llama.cpp and ggml sources it builds) | MIT | the Talk tutor's model on this computer |
 
 ### Models (downloaded on request, never shipped)

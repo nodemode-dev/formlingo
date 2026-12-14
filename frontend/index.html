@@ -94,7 +94,8 @@
       mo.observe(root, { childList: true });
     }
   }
-  try { if (localStorage.getItem('formlingo.side') === 'rail') root.dataset.side = 'rail'; } catch (e) {}
+  var narrow = window.innerWidth > 0 && window.innerWidth <= 900;
+  try { if (narrow || localStorage.getItem('formlingo.side') === 'rail') root.dataset.side = 'rail'; } catch (e) { if (narrow) root.dataset.side = 'rail'; }
   if ('__TAURI_INTERNALS__' in window && /^Mac/.test(navigator.platform || '')) root.dataset.shell = 'mac';
 })();
   </script>

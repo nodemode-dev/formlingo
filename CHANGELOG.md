@@ -2,6 +2,32 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.14.0
+
+Lessons you can play from the keyboard, a window that keeps the lesson in view at any size, and pairs you can take back.
+
+For the person using it:
+
+- **Window size:** the lesson, the translation and the conversation keep their room when the window is small. The panels beside them narrow first, then step aside, and come back when you widen the window; at 900 pixels and under the side panel folds to its icons by itself. Before, the lesson was a narrow strip at the window's starting size and was not shown at all in a small window.
+- **Lessons, keyboard:** press 1 to 4 to pick an answer and Enter to check it, from the first exercise to the last. Enter also checks a sentence you built or pairs you matched.
+- **Lessons, matching pairs:** each pair you make shows the same number on both sides, and choosing either side again takes the pair back. After Check, each pair is marked right or wrong, and the footer names the ones to learn.
+- **Lessons, Skip:** skipping a speaking or listening exercise, for when you cannot speak or listen right now, is no longer a wrong answer. It is left out of your score, does not end a run of right answers, and does not appear under Mistakes.
+- **Lessons:** the question no longer jumps when your answer is judged, and Check and Continue stay in one place.
+- **Translate and Conversation:** the two halves sit side by side only when there is room for both, so Save to Phrasebook and the language lists are never cut off.
+- **Talk:** each scene says what you will do ("Order a drink and something to eat, then ask for the bill."), the box for a scene of your own shows its whole hint, and the message box says to choose a scene first.
+- **Mistakes:** each row says what kind of exercise it was in plain words, and a matching answer is shown as pairs.
+- Fixed: Start Review did nothing after the Review panel had been closed.
+- Fixed: a recording with no sound left "Listening..." on screen.
+
+For developers:
+
+- **Source installs:** a lesson ended in "Not saved, Internal Server Error" in a checkout installed with `./formlingo install` alone, because the review scheduler `fsrs` was pinned with the optional model runtimes. It is in `backend/requirements.txt` now; run `./formlingo install` again in an older checkout. `setup/freeze_backend` asks for `ctranslate2` to tell whether the model runtimes are installed.
+- `POST /api/commands/run` answers a command's `RuntimeError` as 503 with its sentence, and logs the traceback, where it answered a bare 500.
+- `lesson.answer` takes an optional boolean `skipped` (speaking and listening exercises only); `lesson.finish` returns `skipped`, and `total` no longer counts skipped exercises. A match answer returns `missed`, the left side of each wrong pair. `talk.scenes` returns `about` for each scene.
+- The dock fits its side areas to its own width (`fitSides` in `ui/panel-dock.ts`) without changing the saved layout, and watches its box with a `ResizeObserver`. `.fl-tr`, `.fl-cv` and `.fl-play` are size containers; their one-column rules are container queries.
+- Models groups the runtimes that lack packages into one notice. `frontend/package.json` describes FormLingo, not the template.
+- `CLAUDE.md` names the app's own code where it named the template's notes, and states the commit identity agents use here.
+
 ## 0.13.1
 
 The Intel Mac build again.

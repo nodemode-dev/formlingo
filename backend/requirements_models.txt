@@ -5,7 +5,6 @@ onnxruntime==1.32.0; sys_platform != "darwin" or platform_machine != "x86_64"   
 onnxruntime==1.31.0; sys_platform == "darwin" and platform_machine == "x86_64"   # Intel Macs: onnxruntime publishes no macOS x86_64 wheel; 1.31.0 is the one formcompiler's Intel wheel set carries; MIT
 tokenizers==0.23.3   # the meaning matcher's tokenizer; Apache-2.0
 numpy==2.5.5   # arrays for audio and embeddings; BSD-3-Clause
-fsrs==6.3.4   # review scheduling (FSRS-6); MIT
 pypdf==7.3.1   # reading text out of PDF files to translate or learn from; BSD-3-Clause
 python-docx==1.2.0   # reading and writing Word files; MIT
 soundfile==0.14.0   # reading and writing WAV audio; BSD-3-Clause

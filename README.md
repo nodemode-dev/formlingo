@@ -11,12 +11,17 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.12.1" src="https://img.shields.io/badge/version-0.12.1-eef0f4?style=flat-square">
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
-  <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
-  <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
+  <img alt="version 0.12.2" src="https://img.shields.io/badge/version-0.12.2-eef0f4?style=flat-square">
+  <img alt="Python and FastAPI" src="https://img.shields.io/badge/engine-Python%20%2B%20FastAPI-3776AB?style=flat-square&logo=python&logoColor=white">
+  <img alt="TypeScript and Vite" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
+  <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.12.1" src="https://img.shields.io/badge/status-Live%20--%20v0.12.1-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.12.2" src="https://img.shields.io/badge/status-Live%20--%20v0.12.2-2ea043?style=flat-square">
+</p>
+
+<p align="center">
+  <a href="https://formlingo.formai.tools/"><b>Download FormLingo on formai.tools</b></a> ·
+  <a href="#run-it-from-source">Run it from source</a>
 </p>
 
 <br>
@@ -28,28 +33,30 @@
 </p>
 
 <p align="center">
-  <a href="#what-it-is">What it is</a> ·
-  <a href="#screens">Screens</a> ·
-  <a href="#quick-start">Quick start</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#everything-in-the-box">In the box</a> ·
   <a href="#built-for-agents">Agents</a> ·
   <a href="#under-the-hood">Under the hood</a> ·
-  <a href="#development">Development</a> ·
-  <a href="#licensing">Licensing</a>
+  <a href="#download">Download</a> ·
+  <a href="#run-it-from-source">Run from source</a>
 </p>
 
-## What it is
-
-FormLingo is two things in one window, both running on your own computer once their models are downloaded, with no account and nothing sent anywhere unless you join formai.quest:
+<br>
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h3>Learn</h3>A course path of short, varied lessons, review timed to your memory, stories, speaking and a conversation partner that runs locally. No lives, no energy, no paywall.</td>
-    <td width="33%" valign="top"><h3>Translate</h3>Text, documents, voice, conversation and images, offline, with small open translation models and a local Gemma model for the hard cases.</td>
-    <td width="33%" valign="top"><h3>Make your own</h3>Turn your own texts, conversations and audio clips into lessons, in the app or through Claude Code, Codex, Cursor, Antigravity or Grok in the agent dock.</td>
+    <td width="25%" valign="top"><h3>Learn</h3>A course path of short, varied lessons, review timed to your memory, stories, speaking and a conversation partner that runs locally. No lives, no energy, no paywall.</td>
+    <td width="25%" valign="top"><h3>Translate</h3>Text, documents, voice, conversation and images, offline, with small open translation models and a local Gemma model for the hard cases.</td>
+    <td width="25%" valign="top"><h3>Make your own</h3>Turn your own texts, conversations and audio clips into lessons, in the app or through Claude Code, Codex, Cursor, Antigravity or Grok in the agent dock.</td>
+    <td width="25%" valign="top"><h3>Local-first</h3>No account and nothing sent anywhere once the models are downloaded, unless you join formai.quest.</td>
   </tr>
 </table>
 
-## Screens
+<br>
+
+## Features
+
+FormLingo is two things in one window, both running on your own computer once their models are downloaded.
 
 <table>
   <tr>
@@ -82,22 +89,61 @@ FormLingo is two things in one window, both running on your own computer once th
   </tr>
 </table>
 
-## What it does
+## Everything in the box
 
 | | |
 | --- | --- |
-| **Learn** | Six courses written for FormLingo: Spanish in six units, and starters in French, German, Italian, Portuguese and Japanese. Lessons mix choosing, typing, building sentences, matching, listening and speaking. Review is timed to your memory with FSRS-6. A daily goal, a streak with freezes you earn, and three daily quests. No lives, no energy, no paywall. [docs/courses.md](docs/courses.md) |
+| **Learn** | Six courses written for FormLingo: Spanish in six units, and starters in French, German, Italian, Portuguese and Japanese. Lessons mix choosing, typing, building sentences, matching, listening and speaking. Review is timed to your memory with FSRS-6. A daily goal, a streak with freezes you earn, and three daily quests. [docs/courses.md](docs/courses.md) |
 | **Translate** | Offline text with its paragraphs kept, word cards with other meanings, and whole .txt, .md, .docx and .pdf files. A searchable history and a phrasebook you can export. [docs/translation.md](docs/translation.md) |
 | **Hear and speak** | A two-person Conversation view, speaking instead of typing, and recordings written down and translated by Whisper on this computer. It reads aloud with your computer's own voices. [docs/speech.md](docs/speech.md) |
 | **Talk** | A role-play tutor on your own computer (Gemma 4 E2B) or in Ollama. It stays in the scene, speaks at your level and fixes mistakes gently, with word-by-word feedback on how you sound. [docs/talk.md](docs/talk.md) |
 | **Read images** | Photograph or paste a menu, sign, page or screenshot. FormLingo reads it line by line and translates each line beside the original. [docs/images.md](docs/images.md) |
 | **Make your own** | Turn a text, document, subtitles, web page, voice memo, photo or conversation into a lesson pack, and correct its meanings before it goes on your path. Share packs as .flpack files. [docs/own-lessons.md](docs/own-lessons.md) |
 | **formai.quest** | Only if you join: rate, choose or correct translations of real texts people asked for, as practice. The results go into an open, credited corpus. [docs/quests.md](docs/quests.md) |
-| **Agents** | An MCP server, a command line and two skill packs let Claude Code, Codex, Cursor, Antigravity and Grok drive or develop FormLingo, including from tabs inside its window, where a missing program has an Install button. |
 
 Models lists every open model FormLingo can run. It shows each licence before downloading and checks every file against a pinned fingerprint. How every part works, and what a change to it must keep true, is in the wiki (source in [.docs/wiki](.docs/wiki/Home.md)).
 
-## Quick start
+## Built for agents
+
+The window, the command line and the MCP server call the same command catalogue, so what you can click an agent can run.
+
+```sh
+./formlingo mcp                       # the MCP server on stdio
+./formlingo cli help                  # the command line over the same catalogue
+./formlingo cli translate es Where is the station?   # translate offline from the shell
+./formlingo cli hear memo.m4a es       # write down a recording and translate it
+./formlingo cli read menu.jpg en       # read the text in an image and translate each line
+./formlingo cli lesson story.docx      # make a lesson pack from a file
+./formlingo cli quests                 # today's three quests
+./formlingo agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor, Antigravity and Grok
+./formlingo claude | codex | cursor | antigravity | grok   # start that program here with FormLingo attached
+./formlingo agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
+```
+
+A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)); Grok reads the same `.mcp.json` as Claude Code. Two skill packs live in [`skills/`](skills): `formlingo-harness`, for changing this code, and `formlingo-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal, Chat for Claude Code and a tab for each of Claude Code, Codex, Cursor, Antigravity and Grok beside your lessons and phrasebook, each tab connected to this engine with a token of its own; a missing program gets an Install button. See [`AGENTS.md`](AGENTS.md).
+
+## Under the hood
+
+- **Window:** vanilla TypeScript and Vite, no framework; colours, spacing and layers from one tokens file; 26 themes with FORM-DARK by default, an accent colour, and an interface size from 50% to 200%.
+- **Engine:** Python and FastAPI, bound to 127.0.0.1; every route that changes something needs the window's key.
+- **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window and ends it with the window. The Linux AppImage adds itself to the applications menu, which you can turn off in Preferences.
+- **Commands:** a registry in `backend/app/cmd/`; a command is a module that registers itself.
+
+## What FormLingo sends over the network
+
+Nothing, until you press Download in Models: then it fetches that model's files from Hugging Face at a pinned revision, and only those. If you join formai.quest, it also fetches signed sentence packs at most once an hour and sends the answers you give, with an anonymous key. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. The wiki's Privacy page lists exactly what. When an agent program is missing, the dock shows its maker's install line and runs it in a visible tab only when you press Install.
+
+## Download
+
+| Platform | Download | Release |
+|---|---|---|
+| macOS | [Download FormLingo for macOS](https://formai.tools/get/formlingo/macos) | [FormLingo releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formlingo-v&expanded=true) |
+| Windows | [Download FormLingo for Windows](https://formai.tools/get/formlingo/windows) | [FormLingo releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formlingo-v&expanded=true) |
+| Linux | [Download FormLingo for Linux](https://formai.tools/get/formlingo/linux) | [FormLingo releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formlingo-v&expanded=true) |
+
+All FormLingo builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler) from [`apps/formlingo.json`](apps/formlingo.json), never by this repository; this repo holds the source.
+
+## Run it from source
 
 **Requires:** Node 22.12 or newer and Python 3.12 or newer; Rust only for the desktop app.
 
@@ -116,38 +162,6 @@ On Windows use `formlingo_oc_install.bat` and `formlingo.bat`. `./formlingo doct
 | Window preview | http://localhost:5431 | `npm run preview` in `frontend/` after a build |
 | Engine | http://127.0.0.1:8430 | `FORMLINGO_PORT` moves it; `./formlingo backend` alone |
 
-The desktop app: `./formlingo install-desktop`, then `./formlingo desktop dev` to run it or `./build_app` to build and install it. The icons in `src-tauri/icons` are made from `assets/app-icon/source/formlingo_icon_dark.png` with `npx tauri icon`.
-
-## Built for agents
-
-```sh
-./formlingo mcp                       # the MCP server on stdio
-./formlingo cli help                  # the command line over the same catalogue
-./formlingo cli translate es Where is the station?   # translate offline from the shell
-./formlingo cli hear memo.m4a es       # write down a recording and translate it
-./formlingo cli read menu.jpg en       # read the text in an image and translate each line
-./formlingo cli lesson story.docx      # make a lesson pack from a file
-./formlingo cli quests                 # today's three quests
-./formlingo agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor, Antigravity and Grok
-./formlingo claude | codex | cursor | antigravity | grok   # start that program here with FormLingo attached
-./formlingo agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
-```
-
-A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)); Grok reads the same `.mcp.json` as Claude Code. Two skill packs live in [`skills/`](skills): `formlingo-harness`, for changing this code, and `formlingo-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal, Chat for Claude Code and a tab for each of Claude Code, Codex, Cursor, Antigravity and Grok beside your lessons and phrasebook, each tab connected to this engine with a token of its own.
-
-## What FormLingo sends over the network
-
-Nothing, until you press Download in Models: then it fetches that model's files from Hugging Face at a pinned revision, and only those. If you join formai.quest, it also fetches signed sentence packs at most once an hour and sends the answers you give, with an anonymous key. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. The wiki's Privacy page lists exactly what. When an agent program is missing, the dock shows its maker's install line and runs it in a visible tab only when you press Install.
-
-## Under the hood
-
-- **Window:** vanilla TypeScript and Vite, no framework; colours, spacing and layers from one tokens file; 26 themes with FORM-DARK by default, an accent colour, and an interface size from 50% to 200%.
-- **Engine:** Python and FastAPI, bound to 127.0.0.1; every route that changes something needs the window's key.
-- **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window and ends it with the window. The Linux AppImage adds itself to the applications menu, which you can turn off in Preferences.
-- **Commands:** a registry in `backend/app/cmd/`; a command is a module that registers itself.
-
-## Development
-
 | Command | What it does |
 | --- | --- |
 | `./formlingo build` | production build of the window into `frontend/dist` |
@@ -158,12 +172,41 @@ Nothing, until you press Download in Models: then it fetches that model's files 
 | `./formlingo clean [--all]` | remove build output (and the installs) |
 | `./formlingo version` | the version and commit |
 
-Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and agents alike. [CONTRIBUTING.md](CONTRIBUTING.md) says what CI runs, [docs/](docs) how a new app is made from this one and how it is released.
+The desktop app: `./formlingo install-desktop`, then `./formlingo desktop dev` to run it or `./build_app` to build and install it. The icons in `src-tauri/icons` are made from `assets/app-icon/source/formlingo_icon_dark.png` with `npx tauri icon`.
 
-## Status
+> [!IMPORTANT]
+> **Status:** Live, 0.12.2. Built and released for macOS, Windows and Linux, and it runs from source on all three ([docs/desktop.md](docs/desktop.md)). See [`CHANGELOG.md`](CHANGELOG.md).
 
-Live, 0.12.1. Built and released for macOS, Windows and Linux, and it runs from source on all three ([docs/desktop.md](docs/desktop.md)). Releases are made by the family's compiler from [`apps/formlingo.json`](apps/formlingo.json), never by this repository.
+**Contributing:** read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and agents alike. [CONTRIBUTING.md](CONTRIBUTING.md) says what CI runs, [docs/](docs) how a new app is made from this one and how it is released.
 
-## Licensing
+## Repository
 
-Apache-2.0, see [LICENSE](LICENSE). Copyright 2026 NodeAgentc, Inc. Every dependency and every family source is listed in [NOTICE.md](NOTICE.md).
+| Path | What it is |
+|---|---|
+| `backend/` | FastAPI engine: `app/main.py`, the command registry in `app/cmd/`, the course, translation, speech, model and quest services, tests |
+| `frontend/` | Vanilla TypeScript and Vite window: the shell, the pages, the agent dock in `src/dock/` |
+| `src-tauri/` | Tauri 2 desktop shell |
+| `setup/` | the launcher's install, boot, build, freeze, model and agent scripts |
+| `skills/` | the two skill packs, mirrored into `.claude/skills` and `.agents/skills` |
+| `spec/` | the clean-room specification and its sources |
+| `docs/` | one page per part (courses, translation, speech, talk, images, own lessons, quests, desktop) and README images |
+| `apps/` | `formlingo.json` and `products-row.json`, the formcompiler entry and FormPortal row |
+
+Docs: [`CHANGELOG.md`](CHANGELOG.md) · Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Notices: [`NOTICE.md`](NOTICE.md)
+
+<br>
+
+---
+
+## Maintainers
+
+| Maintainer | Role |
+|---|---|
+| [@nodemode-ai](https://github.com/nodemode-ai) | Owner |
+| [@gbarnai](https://github.com/gbarnai) | Co-owner |
+
+## License
+
+FormLingo is licensed under the Apache License 2.0 ([`LICENSE`](LICENSE), SPDX `Apache-2.0`). Copyright 2026 NodeAgentc, Inc. Every dependency and every family source is listed in [NOTICE.md](NOTICE.md).
+
+<sub>Duolingo is a trademark of Duolingo, Inc. Google Translate is a trademark of Google LLC. FormLingo is an independent project and is not affiliated with or endorsed by either; the names say what FormLingo is used instead of.</sub>

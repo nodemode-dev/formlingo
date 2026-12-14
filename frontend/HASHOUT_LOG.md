@@ -22,7 +22,19 @@ Three changes.
 - **The side panel folds itself.** At 900 px and under, the first-paint script in `index.html` sets `data-side="rail"`, and a `matchMedia` listener in `workspaces.ts` does the same when the window crosses that width, without saving it: widening restores what the person chose. The fold button still works at any width and still saves.
 - **Panels are as wide as their group, not as their widest row.** `.fl-tr`, `.fl-cv`, `.fl-talk` (and, landed with their neighbours' commits, `.fl-play`, `.fl-path`, `.fl-scenes` and `.fl-img`) are grids with no column given, so the one implicit column took the minimum width of its widest child. Translate's bar, two 200 px selects and a button that do not wrap, is about 650 px, so in a narrower group the whole panel was 650 wide and its right side was cut off. Each now has `grid-template-columns: minmax(0, 1fr)`. Translate's bar wraps, with selects that shrink to 120 px; the list panels' bars wrap (Transcript's three buttons); and Conversation's two halves, stacked under 760 px, are each at least 300 px tall and the panel scrolls, where the first half's microphone used to sit on top of the second half's heading.
 
-After, in Learn: 1200 wide gives Path 224, Lesson 520, Progress 224; 1000 gives Path 248 and Lesson 520; 720 gives the rail, Path 220 and Lesson 444. Translate at 720: the rail, both panes stacked at full width, History 220.
+- **Panels arrange themselves by their own width, not the window's.** Translate's two panes, Conversation's two halves and a lesson's two columns of choices went to one column under a window width of 760 px. But a panel's width is the window's less the side panel and the dock's side areas, so at a 1000 px window Translate's panes were 254 px each, side by side, with Save to Phrasebook cut off, and Conversation's halves were wider than their panel. `.fl-tr`, `.fl-cv` and `.fl-play` are now size containers (`container: [name] / inline-size`), and the three rules are container queries: Translate stacks under 760 px of panel, Conversation under 620, a lesson's choices under 460 and its pairs under 380. Conversation's language selects shrink to 120 px. Progress is a one-column grid like the others, and its holiday button cuts its label with an ellipsis instead of widening the panel.
+
+After, in Learn: 1200 wide gives Path 224, Lesson 504, Progress 224; 1000 gives Path 248 and Lesson 508; 720 gives the rail, Path 220 and Lesson 432. Translate at 720: the rail, both panes stacked at full width, History 220.
+
+Measured after the last change, the production build, eight workspaces at 1440 by 900, 1200 by 800, 1000 by 640, 900 by 600 and 720 by 480: in all forty no panel is wider than its group, no button, select or text box reaches past its panel's edge, the centre is at least 400 px wide (432 at the smallest), and the page has no sideways scroll. Before the container queries six of the forty failed (Translate at three sizes, Conversation at two, Progress at one).
+
+Removed lines, quoted:
+
+```
+@media (max-width: 760px) { .fl-ex-choices, .fl-ex-match { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .fl-cv-halves { grid-template-columns: minmax(0, 1fr); } .fl-cv-half[data-side="b"] { border-left: 0; border-top: var(--line-w) solid var(--line-0); } }
+@media (max-width: 760px) { .fl-tr-panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } .fl-tr-pane.is-out { border-left: 0; border-top: var(--line-w) solid var(--line-0); } }
+```
 
 Removed lines, quoted:
 

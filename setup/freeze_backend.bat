@@ -13,7 +13,7 @@ if exist "%ROOT%\backend\app\data" set EXTRA=%EXTRA% --add-data "%ROOT%\backend\
 python -c "import faster_whisper" >nul 2>nul && set EXTRA=%EXTRA% --collect-data faster_whisper
 python -c "import llama_cpp" >nul 2>nul && set EXTRA=%EXTRA% --collect-all llama_cpp
 python -c "import ctranslate2" >nul 2>nul && set EXTRA=%EXTRA% --collect-binaries ctranslate2
-python -c "import fsrs" >nul 2>nul || echo [formlingo] warning: the model runtimes are not installed, so this engine will not translate, hear or schedule reviews; run formlingo.bat install-models first
+python -c "import ctranslate2" >nul 2>nul || echo [formlingo] warning: the model runtimes are not installed, so this engine will not translate, hear or talk; run formlingo.bat install-models first
 if exist build\pyinstaller rmdir /s /q build\pyinstaller
 if exist dist-engine rmdir /s /q dist-engine
 set "PYTHONPATH=%ROOT%\backend;%PYTHONPATH%"

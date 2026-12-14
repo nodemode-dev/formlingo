@@ -11,7 +11,7 @@ usage: ./formlingo [command] [options]
 
   (none) | boot | dev   boot the engine (8430) and the window (5430) together
   install [--lite]      install the engine venv and the window's packages (--lite is accepted and installs the same)
-  install-models        install the runtimes that run the models (translation, speech, meaning, review)
+  install-models        install the runtimes that run the models (translation, speech, meaning, the tutor)
   install-desktop       install PyInstaller and check the Rust and Tauri toolchain
   backend               boot the engine only
   frontend              boot the window only

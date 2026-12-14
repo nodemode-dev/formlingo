@@ -8,7 +8,7 @@ def _fsrs():
         try:
             import fsrs
         except ImportError:
-            raise RuntimeError("Reviews need the fsrs runtime, which is not installed: run ./formlingo install-models, then start FormLingo again.") from None
+            raise RuntimeError("Lessons and reviews need the fsrs package, which is not installed: run ./formlingo install, then start FormLingo again.") from None
         _state["mod"] = fsrs
         _state["scheduler"] = fsrs.Scheduler(desired_retention=0.9, enable_fuzzing=True)
     return _state["mod"], _state["scheduler"]

@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
@@ -25,3 +27,6 @@ async def run(body: RunBody) -> dict:
         raise HTTPException(status_code=404, detail=str(exc))
     except registry.CommandError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+    except RuntimeError as exc:
+        logging.getLogger("formlingo").exception("command %s stopped", body.name)
+        raise HTTPException(status_code=503, detail=str(exc))

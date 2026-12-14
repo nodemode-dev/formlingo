@@ -2,6 +2,20 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The freeze asks for CTranslate2, not fsrs, to tell whether the model runtimes are there · 0.14.0 (freeze_backend, freeze_backend.bat, install_models, install_models.bat, ../formlingo)
+
+The review scheduler `fsrs` moved from `requirements_models.txt` into the engine's own `requirements.txt` (see the engine's log: a lesson could not finish without it). `freeze_backend` used `import fsrs` as its sign that `install-models` had run, which would now pass in every venv and hide a freeze with no translator. It asks for `ctranslate2` instead, the runtime both translation and speech stand on, and the warning no longer says reviews are missing. `install_models`, its `.bat` twin and the launcher's help said the runtimes cover "translation, speech, meaning and review"; they say "the tutor" where they said "review". The `.bat` lines were not run: there is no Windows here.
+
+Removed lines, quoted:
+
+```
+python -c "import fsrs" 2>/dev/null || app_say "warning: the model runtimes are not installed, so this engine will not translate, hear or schedule reviews; run ./formlingo install-models first"
+```
+
+```
+python -c "import fsrs" >nul 2>nul || echo [formlingo] warning: the model runtimes are not installed, so this engine will not translate, hear or schedule reviews; run formlingo.bat install-models first
+```
+
 ## The arms' note names what FormLingo holds · 0.12.0 (agent_launch.py)
 
 The note `./formlingo claude` and `codex` give the program said FormLingo's tools act on "the notes open in its window", the template's example app, not this one. It now says the phrasebook, decks, words and lessons, as the dock's own note does.

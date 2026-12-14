@@ -51,7 +51,7 @@ python -c "import ptyprocess" 2>/dev/null && extra+=(--hidden-import ptyprocess)
 python -c "import faster_whisper" 2>/dev/null && extra+=(--collect-data faster_whisper)
 python -c "import llama_cpp" 2>/dev/null && extra+=(--collect-all llama_cpp)
 python -c "import ctranslate2" 2>/dev/null && extra+=(--collect-binaries ctranslate2)
-python -c "import fsrs" 2>/dev/null || app_say "warning: the model runtimes are not installed, so this engine will not translate, hear or schedule reviews; run ./formlingo install-models first"
+python -c "import ctranslate2" 2>/dev/null || app_say "warning: the model runtimes are not installed, so this engine will not translate, hear or talk; run ./formlingo install-models first"
 [ -z "${FORMLINGO_PYI_ARCH:-}" ] || extra+=(--target-arch "$FORMLINGO_PYI_ARCH")
 [ ! -d "$FORMLINGO_ROOT/backend/app/data" ] || extra+=(--add-data "$src/backend/app/data${sep}app/data")
 rm -rf build/pyinstaller dist-engine

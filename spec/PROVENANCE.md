@@ -19,7 +19,7 @@ Where FormLingo's parts come from. Every file taken from a family app keeps its 
 | Toasts | nodemode-dev/formvfx `frontend/src/ui/toast.ts` | cd97027, 9 Dec 2026 | Apache-2.0 | `frontend/src/ui/toast.ts` |
 | Shell, dock, menu, dialog, Preferences and file browser rules | nodemode-dev/formvfx `frontend/src/styles/shell.css`, `panels.css`, `dialogs.css`, `vfx.css` | cd97027, 9 Dec 2026 | Apache-2.0 | `frontend/src/styles/family.css` |
 | Home page pattern: greeting, hero card with white call to action, sections | nodemode-dev/formanything `frontend/src/panes` (the layout, rewritten for FormLingo) | 492a0e7, 9 Dec 2026 | Apache-2.0 | `frontend/src/ui/home.ts`, `frontend/src/styles/formlingo.css` |
-| Workspace tab strip | nodemode-dev/formdeck ribbon tabs (the look, rewritten) | c63af80, 9 Dec 2026 | Apache-2.0 | `frontend/src/ui/workspaces.ts`, `frontend/src/styles/formlingo.css` |
+| Workspace side panel and minirail (0.13.0, in place of the tab strip) | nodemode-dev/formdeck Home side panel (`ui/home.ts`, `styles/shell.css`: the brand, items, badges, section titles and the hide handle; the look, rewritten) | d3b0167, 14 Dec 2026 | Apache-2.0 | `frontend/src/app.ts`, `frontend/src/ui/workspaces.ts`, `frontend/src/styles/formlingo.css`, `frontend/index.html` |
 
 ## Functional study (clean room)
 

@@ -2,6 +2,22 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.13.0
+
+The family's Home, a side panel and the family's Preferences.
+
+For the person using it:
+
+- **Side panel:** the workspaces (Home, Translate, Conversation, Learn, Review, Talk, Words, Models) are in a side panel at the left, as in FormDeck, instead of a row of tabs under the menu bar. Review shows how many words are due and Words how many you have learned. Local only and Preferences are at its foot. The handle on its edge folds it to a minirail of icons, and FormLingo remembers which you chose.
+- **Home:** laid out as FormDeck's: the greeting with Translate a Document and Make a Lesson beside it, the Learn a language card with the six courses and Continue Learning, then today's goal, streak, review and quests, and your recent translations as cards.
+- **Preferences:** Appearance is now Interface, as in the other Form apps. Themes are swatches in the family's order, with the name of the one you chose below; the accent has ten swatches and a custom colour; the interface size is one row of presets with a custom size below. The themes are now the family's 26: Ember, Violet Haze, Slate, Mono Ink, Deep Ocean, Rose Noir, Terminal Green and High Contrast are back, and Graphite, Dusk, Fjord, Aurora and Cocoa are new. A theme you chose that is no longer listed still applies. GitHub Dark is called Harbor Dark.
+
+For developers:
+
+- `ShellHosts` loses `tabs` and `tabsSide` and gains `side`, `sideList`, `sideFoot` and `sideFold`; the side panel sits in the shell's panel column. `data-side="rail"` on the root, set by the first-paint script from `formlingo.side`, folds it. The command `window.preferences.network` opens Preferences at Network.
+- `FAMILY_THEMES` in `ui/themes.ts` is the picker's list; the first-paint table in `index.html` has the five new themes.
+- The README's screens are new.
+
 ## 0.12.2
 
 The README reads as every Form app's does.

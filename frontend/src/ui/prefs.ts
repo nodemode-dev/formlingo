@@ -1,9 +1,9 @@
 import { commands } from './commands';
 import { entryKnown, setEntry } from './desktop-entry';
 import { confirmAction, Dialog } from './dialogs';
-import { el, escapeHtml, q, setChecked, setClass, setHidden, setText, setValue } from './dom';
+import { el, q, setChecked, setClass, setHidden, setText, setValue } from './dom';
 import { icon } from './icons';
-import { readChoice, setAccent, setIntensity, setTheme, STORAGE_KEY, THEMES } from './themes';
+import { DEFAULT_ACCENT, FAMILY_THEMES, readChoice, RETIRED, setAccent, setIntensity, setTheme, STORAGE_KEY, themeProfile, THEMES } from './themes';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 
 export interface PrefSection {
@@ -13,6 +13,7 @@ export interface PrefSection {
 }
 
 const RAIL_KEY = 'formlingo.prefsRailCollapsed';
+const ACCENTS = [DEFAULT_ACCENT, '#f97316', '#ef4444', '#ec4899', '#a855f7', '#6366f1', '#3b82f6', '#14b8a6', '#22c55e', '#eab308'];
 const KEY_PREFIX = 'formlingo.';
 export const HOME_KEY = 'formlingo.home';
 
@@ -77,7 +78,7 @@ export class Preferences {
     this.pages = q(box, '.fx-prefs-pages');
     const all: PrefSection[] = [
       { name: 'General', icon: 'pfGeneral', fill: (b, g) => this.fillGeneral(b, g) },
-      { name: 'Appearance', icon: 'pfInterface', fill: (b, g) => this.fillAppearance(b, g) },
+      { name: 'Interface', icon: 'pfInterface', fill: (b, g) => this.fillInterface(b, g) },
       ...extra,
       { name: 'Network', icon: 'pfNetwork', fill: (b, g) => this.fillNetwork(b, g) },
     ];
@@ -271,42 +272,58 @@ export class Preferences {
     };
   }
 
-  private fillAppearance(body: HTMLElement, groupEl: (t: string) => HTMLElement): () => void {
-    const choice = readChoice();
+  private fillInterface(body: HTMLElement, groupEl: (t: string) => HTMLElement): () => void {
     const theme = groupEl('Theme');
-    const grid = el('<div class="fx-prefs-themes"></div>');
-    const chips = new Map<string, HTMLElement>();
-    for (const [id, th] of Object.entries(THEMES)) {
-      const b = el<HTMLButtonElement>(`<button class="fx-theme-chip" type="button"><span class="fx-theme-sw"></span><span>${escapeHtml(th.label)}</span></button>`);
-      (b.querySelector('.fx-theme-sw') as HTMLElement).style.background = th.vars['--bg-secondary'];
-      setClass(b, 'is-active', id === choice.theme);
+    const themeRow = el('<div class="fx-prefs-field is-top"><span class="fx-prefs-label">Theme</span><div class="fx-prefs-ctlcol"><div class="fx-swatch-grid" role="group" aria-label="Theme"></div><div class="fx-note fx-theme-name"></div></div></div>');
+    const grid = q(themeRow, '.fx-swatch-grid');
+    const themeName = q(themeRow, '.fx-theme-name');
+    const swatches = new Map<string, HTMLButtonElement>();
+    for (const id of FAMILY_THEMES) {
+      const th = THEMES[id] ?? RETIRED[id];
+      if (!th) continue;
+      const b = el<HTMLButtonElement>('<button class="fx-theme-swatch" type="button" aria-pressed="false"></button>');
+      b.style.background = th.vars['--bg-secondary'];
+      b.title = th.label;
+      b.setAttribute('aria-label', th.label);
       b.dataset.automationId = `preferences.theme.${id}`;
-      b.addEventListener('click', () => {
-        setTheme(id);
-        for (const [cid, x] of chips) setClass(x, 'is-active', cid === id);
-      });
-      chips.set(id, b);
+      b.addEventListener('click', () => { setTheme(id); paintLook(); });
+      swatches.set(id, b);
       grid.appendChild(b);
     }
-    const accent = el<HTMLLabelElement>('<label class="fx-prefs-row"><span class="fx-prefs-label">Accent</span><span class="fx-prefs-ctl"><input type="color" class="fx-color" aria-label="Accent colour"></span></label>');
-    const ai = q<HTMLInputElement>(accent, 'input');
-    ai.value = choice.accentColor;
-    ai.addEventListener('input', () => setAccent(ai.value));
-    const inten = el<HTMLLabelElement>('<label class="fx-prefs-row"><span class="fx-prefs-label">Accent strength</span><span class="fx-prefs-ctl"><input type="range" min="0" max="1.5" step="0.05" aria-label="Accent strength"></span></label>');
+    const accentRow = el(`<div class="fx-prefs-field"><span class="fx-prefs-label">Accent</span><div class="fx-accents">${ACCENTS.map((a) => `<button class="fx-swatch" type="button" data-accent="${a}" style="--swatch:${a}" aria-label="Accent ${a}" title="${a}"></button>`).join('')}<label class="fx-accent-custom" title="Custom accent">${icon('palette', 14)}<input type="color" aria-label="Custom accent colour"></label></div></div>`);
+    const accents = q(accentRow, '.fx-accents');
+    const ai = q<HTMLInputElement>(accentRow, 'input');
+    accents.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLElement>('[data-accent]')?.dataset.accent;
+      if (a) { setAccent(a); paintLook(); }
+    });
+    ai.addEventListener('input', () => { setAccent(ai.value); paintLook(); });
+    const inten = el<HTMLLabelElement>('<label class="fx-prefs-field"><span class="fx-prefs-label">Strength</span><span class="fx-prefs-ctlcol"><input type="range" min="0" max="1.5" step="0.05" aria-label="Accent strength"></span></label>');
     const ii = q<HTMLInputElement>(inten, 'input');
-    ii.value = String(choice.intensity ?? 1);
     ii.addEventListener('input', () => setIntensity(Number(ii.value)));
-    q(theme, '.fx-prefs-rows').append(grid, accent, inten);
-    const size = groupEl('Interface size');
-    const presets = el('<div class="fx-prefs-scales" role="group" aria-label="Interface size"></div>');
-    const sized = new Map<number, HTMLElement>();
-    for (const p of UI_SCALE_PRESETS) {
-      const b = el<HTMLButtonElement>(`<button class="fx-theme-chip fx-scale-chip" type="button" data-automation-id="preferences.scale.${Math.round(p * 100)}">${Math.round(p * 100)}%</button>`);
-      b.addEventListener('click', () => void setScale(p));
-      sized.set(p, b);
-      presets.appendChild(b);
-    }
-    const custom = el<HTMLLabelElement>(`<label class="fx-prefs-row"><span class="fx-prefs-label">Custom</span><span class="fx-prefs-ctl"><input class="cv-input fx-prefs-num" type="number" step="5" min="${UI_SCALE_MIN * 100}" max="${UI_SCALE_MAX * 100}" aria-label="Custom interface size in percent" data-automation-id="preferences.scale.custom"><span class="fx-prefs-unit">%</span></span></label>`);
+    const paintLook = (): void => {
+      const c = readChoice();
+      for (const [id, b] of swatches) {
+        const on = id === c.theme;
+        setClass(b, 'is-active', on);
+        b.setAttribute('aria-pressed', String(on));
+        const border = on ? c.accentColor : (THEMES[id] ?? RETIRED[id])?.vars['--border-color'] ?? '';
+        if (b.style.borderColor !== border) b.style.borderColor = border;
+      }
+      setText(themeName, themeProfile(c.theme)?.label ?? '');
+      for (const b of Array.from(accents.querySelectorAll<HTMLElement>('[data-accent]'))) setClass(b, 'is-chosen', b.dataset.accent?.toLowerCase() === c.accentColor.toLowerCase());
+      if (/^#[0-9a-f]{6}$/i.test(c.accentColor)) setValue(ai, c.accentColor);
+      setValue(ii, String(c.intensity ?? 1));
+    };
+    q(theme, '.fx-prefs-rows').append(themeRow, accentRow, inten);
+    const size = groupEl('Interface Size');
+    const seg = el(`<div class="fx-prefs-field"><span class="fx-prefs-label">Size</span><div class="fx-seg" role="group" aria-label="Interface size">${UI_SCALE_PRESETS.map((p) => `<button type="button" data-v="${p}" data-automation-id="preferences.scale.${Math.round(p * 100)}">${Math.round(p * 100)}%</button>`).join('')}</div></div>`);
+    const segEl = q(seg, '.fx-seg');
+    segEl.addEventListener('click', (e) => {
+      const v = (e.target as HTMLElement).closest<HTMLElement>('[data-v]')?.dataset.v;
+      if (v) void setScale(Number(v));
+    });
+    const custom = el<HTMLLabelElement>(`<label class="fx-prefs-field"><span class="fx-prefs-label">Custom</span><span class="fx-prefs-ctlcol fx-prefs-inline"><input class="cv-input fx-prefs-num" type="number" step="5" min="${UI_SCALE_MIN * 100}" max="${UI_SCALE_MAX * 100}" inputmode="numeric" aria-label="Custom interface size in percent" data-automation-id="preferences.scale.custom"><span class="fx-prefs-unit">%</span></span></label>`);
     const ci = q<HTMLInputElement>(custom, 'input');
     ci.addEventListener('change', () => {
       const v = Number(ci.value);
@@ -314,20 +331,15 @@ export class Preferences {
     });
     const showScale = (): void => {
       const s = readScale();
-      for (const [p, b] of sized) setClass(b, 'is-active', Math.abs(p - s) < 0.001);
+      for (const b of Array.from(segEl.querySelectorAll<HTMLElement>('[data-v]'))) setClass(b, 'is-on', Math.abs(Number(b.dataset.v) - s) < 0.001);
       if (document.activeElement !== ci) setValue(ci, String(Math.round(s * 100)));
     };
     document.addEventListener(UI_SCALE_EVENT, showScale);
     showScale();
-    q(size, '.fx-prefs-rows').append(presets, custom);
+    paintLook();
+    q(size, '.fx-prefs-rows').append(seg, custom, el('<p class="fx-note fx-prefs-note">From 50% to 200%. Also View, Zoom In and Zoom Out.</p>'));
     body.append(theme, size);
-    return () => {
-      showScale();
-      const c = readChoice();
-      for (const [cid, x] of chips) setClass(x, 'is-active', cid === c.theme);
-      setValue(ai, c.accentColor);
-      setValue(ii, String(c.intensity ?? 1));
-    };
+    return () => { showScale(); paintLook(); };
   }
 
   private fillNetwork(body: HTMLElement, groupEl: (t: string) => HTMLElement): void {
@@ -356,4 +368,11 @@ commands.add({
   group: 'Window',
   keys: 'Mod+,',
   run: () => openPreferences(),
+}, {
+  id: 'window.preferences.network',
+  title: 'What FormLingo Sends...',
+  summary: 'Open Preferences at Network: what FormLingo sends over the network, and when.',
+  icon: 'pfNetwork',
+  group: 'Window',
+  run: () => openPreferences('Network'),
 });

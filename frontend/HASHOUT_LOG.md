@@ -2,6 +2,28 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Talk's scenes speak to the person, and its two text boxes say what they are for · 0.14.0 (src/ui/talk-panels.ts, src/io/tutor.ts, src/styles/formlingo.css)
+
+Each scene's button showed the engine's `setting`, the clause the tutor's instructions are built from: "the learner orders a drink and something to eat, then asks for the bill". The person reading it is the learner. The engine now sends `about` beside it, a sentence written to the person ("Order a drink and something to eat, then ask for the bill."), and the button shows that, falling back to `setting` for an engine that sends none.
+
+The box for a scene of your own is a `textarea` with three rows, but it carries `.cv-input`, whose fixed height showed one row and cut its placeholder in half. It is 64 px tall at least, with its own padding and line height, and still resizes.
+
+The message box is disabled until a scene starts and was empty, beside a sentence saying "or just chat": nothing said why typing did nothing. It reads "Choose a scene to start talking" until then, and has a label for screen readers. The empty state names the Scenes panel and the Just chat scene instead of "on the left", which was only true at one layout.
+
+The custom scene box, Practise Due Words and the note under them stay hidden until the scene list has arrived, so they no longer start at the top of the panel and drop by seven rows. `.fl-scenes` and `.fl-img` got their one-column rule here (see the window-fit entry).
+
+Removed lines, quoted:
+
+```
+      update: (b, s) => { setText(q(b, 'strong'), s.title); setText(q(b, 'span'), s.setting); },
+```
+
+```
+.fl-scenes-custom textarea { resize: vertical; font: inherit; font-size: var(--fs-12); }
+```
+
+Verified under throttling (as the entries below): switching to Talk reports no layout shift inside the Scenes panel, where 0.13.1 reported one of 0.028 from the custom box and the button under it.
+
 ## Every workspace keeps its main panel at any window size · 0.14.0 (src/ui/panel-dock.ts, src/ui/workspaces.ts, index.html, src/styles/formlingo.css)
 
 The dock gave its left and right areas the widths the layout names, in pixels, whatever the window's width, and the centre took what was left. The centre is where the work is: the lesson, the translation, the conversation. Measured before this change, in Learn (Path 300, Progress 300, side panel 232):

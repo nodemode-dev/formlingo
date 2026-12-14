@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A scene has a line written to the person · 0.14.0 (app/tutor/scenes.py, app/cmd/commands/talk.py)
+
+A scene's `setting` is a clause for the tutor's instructions, in the third person: "the learner checks in, gives their name, and asks about breakfast and Wi-Fi". `talk.scenes` sent it as the scene's description, and the window showed it to the learner. `scenes.ABOUT` holds one sentence per built-in scene addressed to the person, and `talk.scenes` returns it as `about` beside `setting`. The instructions the tutor gets are unchanged: `setting`, `role` and `opening` are as they were, so nothing about how a scene plays moves. A custom scene has no `about`; its description is the person's own words.
+
 ## A skipped speaking or listening exercise is not counted, and a match answer names its wrong pairs · 0.14.0 (app/cmd/commands/learn.py)
 
 Every lesson has one speaking and one listening exercise, and the window offers Skip on those two only, for a person with no microphone or in a quiet room. Skip sent an empty answer, which the speaking branch graded as "FormLingo heard 0 percent of the words" and the listening branch as "No answer was given": a wrong answer each. So a skip broke the run of right answers, took Perfect out of reach, lowered the XP and put two rows in Mistakes for sentences the person never tried.

@@ -26,10 +26,10 @@ function bubble(who: 'tutor' | 'me'): HTMLElement {
 function makeTalk(): Panel {
   const node = el(`<div class="fl-talk" data-automation-id="talk">
     <header class="fl-talk-head"><span class="fl-talk-scene"></span><span class="fl-talk-by"></span></header>
-    <div class="fl-talk-log" aria-live="polite"><div class="fl-talk-empty">${icon('talk', 28)}<p>Choose a scene on the left, or just chat. The tutor runs on this computer, answers in your new language, and corrects you gently.</p></div></div>
+    <div class="fl-talk-log" aria-live="polite"><div class="fl-talk-empty">${icon('talk', 28)}<p>Choose a scene from Scenes, or Just chat. The tutor runs on this computer, answers in your new language, and corrects you gently.</p></div></div>
     <footer class="fl-talk-foot">
       <button class="fl-talk-mic" type="button" aria-pressed="false" aria-label="Speak">${icon('speak', 18)}<span class="fl-tr-meter"></span></button>
-      <input class="fl-talk-input" type="text" spellcheck="false" autocomplete="off" disabled>
+      <input class="fl-talk-input" type="text" spellcheck="false" autocomplete="off" placeholder="Choose a scene to start talking" aria-label="Your message to the tutor" disabled>
       <button class="cv-btn cv-btn-primary fl-talk-send" type="button" disabled>Send</button>
     </footer>
     <p class="fl-talk-status"></p>
@@ -192,7 +192,7 @@ function makeScenes(): Panel {
         b.addEventListener('click', () => void begin(() => tutor.start(lang.value, s.id)));
         return b;
       },
-      update: (b, s) => { setText(q(b, 'strong'), s.title); setText(q(b, 'span'), s.setting); },
+      update: (b, s) => { setText(q(b, 'strong'), s.title); setText(q(b, 'span'), s.about || s.setting); },
     });
   };
   q(node, '.fl-scenes-custom button').addEventListener('click', () => {
@@ -205,6 +205,7 @@ function makeScenes(): Panel {
       paint(r.scenes);
       const t = r.tutor;
       setText(note, t.local.ready ? 'The tutor runs on this computer.' : t.ollama.ready ? `The tutor runs in Ollama (${t.ollama.models[0] ?? ''}).` : `${t.local.note} Or start Ollama.`);
+      node.classList.add('is-ready');
     }, noticeError);
   };
   void loadLanguages().then((l) => {

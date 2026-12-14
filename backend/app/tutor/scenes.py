@@ -8,6 +8,15 @@ SCENES = [
     {"id": "friends", "title": "Meeting someone new", "role": "a new acquaintance at a party", "setting": "introductions: names, where you are from, what you do, what you like", "opening": "Introduce yourself and ask the learner's name."},
 ]
 BY_ID = {s["id"]: s for s in SCENES}
+ABOUT = {
+    "free": "An easy chat about your day, your hobbies and your plans.",
+    "cafe": "Order a drink and something to eat, then ask for the bill.",
+    "hotel": "Check in, give your name, and ask about breakfast and Wi-Fi.",
+    "directions": "Ask how to get to the station, the museum or a pharmacy.",
+    "market": "Ask prices, buy a few things and pay.",
+    "doctor": "Explain a small problem, such as a headache or a cold, and ask what to take.",
+    "friends": "Introduce yourself: your name, where you are from, what you do and what you like.",
+}
 
 
 def custom(description: str) -> dict:

@@ -422,7 +422,7 @@ body.theme-light .fl-cta { box-shadow: none; }
 .fl-talk-input:focus { border-color: var(--accent-line); }
 .fl-talk-send { height: 44px; }
 .fl-talk-status { margin: 0; padding: var(--space-1) var(--space-5); overflow: hidden; color: var(--text-muted); font-size: var(--fs-11); text-overflow: ellipsis; white-space: nowrap; }
-.fl-scenes { display: grid; align-content: start; gap: var(--space-3); height: 100%; padding: var(--space-3); overflow-y: auto; }
+.fl-scenes { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-3); height: 100%; padding: var(--space-3); box-sizing: border-box; overflow-y: auto; }
 .fl-scenes-lang { display: grid; gap: var(--space-1); color: var(--text-muted); font-size: var(--fs-11); text-transform: uppercase; letter-spacing: 0.06em; }
 .fl-scenes-lang .fx-select { width: 100%; height: var(--ctl); }
 .fl-scenes-list { display: grid; gap: var(--space-1); }
@@ -431,9 +431,10 @@ body.theme-light .fl-cta { box-shadow: none; }
 .fl-scene strong { color: var(--text-primary); font-size: var(--fs-13); }
 .fl-scene span { color: var(--text-muted); font-size: var(--fs-11); line-height: 1.4; }
 .fl-scenes-custom { display: grid; gap: var(--space-2); }
-.fl-scenes-custom textarea { resize: vertical; font: inherit; font-size: var(--fs-12); }
+.fl-scenes-custom textarea { box-sizing: border-box; width: 100%; height: auto; min-height: 64px; padding: var(--space-2) var(--space-3); resize: vertical; font: inherit; font-size: var(--fs-12); line-height: 1.4; }
 .fl-scenes-note { min-height: 32px; margin: 0; color: var(--text-muted); font-size: var(--fs-11); line-height: 1.4; }
-.fl-img { display: grid; grid-template-rows: auto minmax(0, 1fr) 32px; height: 100%; background: var(--bg-primary); }
+.fl-scenes:not(.is-ready) .fl-scenes-custom, .fl-scenes:not(.is-ready) .fl-scenes-due, .fl-scenes:not(.is-ready) .fl-scenes-note { visibility: hidden; }
+.fl-img { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) 32px; height: 100%; background: var(--bg-primary); }
 .fl-img-hint, .fl-img-to-label { color: var(--text-muted); font-size: var(--fs-12); white-space: nowrap; }
 .fl-img .fl-img-to { width: 180px; height: var(--ctl); }
 .fl-img-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }

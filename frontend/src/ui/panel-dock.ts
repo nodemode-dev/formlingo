@@ -44,6 +44,26 @@ const ALL: Area[] = [...AREAS, 'float'];
 
 const g = (panels: string[], size = 1): GroupSpec => ({ panels, active: panels[0], size });
 
+const CENTER_MIN = 520;
+const CENTER_LEAST = 400;
+const SIDE_MIN = 220;
+
+function fitSides(width: number, left: number, right: number): [number, number] {
+  const room = width - CENTER_MIN;
+  if (width <= 0 || left + right <= room) return [left, right];
+  const l0 = Math.min(left, SIDE_MIN);
+  const r0 = Math.min(right, SIDE_MIN);
+  if (l0 + r0 <= room) {
+    const spare = room - l0 - r0;
+    const over = left - l0 + right - r0;
+    return over ? [Math.floor(l0 + (spare * (left - l0)) / over), Math.floor(r0 + (spare * (right - r0)) / over)] : [l0, r0];
+  }
+  const one = left || right;
+  const least = Math.min(one, SIDE_MIN);
+  const kept = one && width - least >= CENTER_LEAST ? Math.max(least, Math.min(one, room)) : 0;
+  return left ? [kept, 0] : [0, kept];
+}
+
 export const WORKSPACES: Record<string, Layout> = {
   Home: { left: [], center: [g(['home'])], right: [], bottom: [], leftW: 0, rightW: 0, bottomH: 0 },
   Translate: { left: [], center: [g(['translate', 'image'])], right: [g(['history', 'phrasebook'])], bottom: [], leftW: 0, rightW: 320, bottomH: 0 },
@@ -286,7 +306,10 @@ export class Dock {
     </div>`);
     this.areas = Object.fromEntries(ALL.map((a) => [a, this.el.querySelector(`[data-area="${a}"]`) as HTMLElement])) as Record<Area, HTMLElement>;
     for (const s of Array.from(this.el.querySelectorAll<HTMLElement>('.fx-split'))) this.bindSplit(s);
-    window.addEventListener('resize', () => this.resized());
+    new ResizeObserver(() => {
+      this.fit();
+      this.resized();
+    }).observe(this.el);
   }
 
   register(id: string, title: string, factory: PanelFactory): void {
@@ -344,15 +367,19 @@ export class Dock {
     });
   }
 
-  private applySizes(): void {
-    const l = this.groups.left.length ? this.layout.leftW : 0;
-    const r = this.groups.right.length ? this.layout.rightW : 0;
-    const b = this.groups.bottom.length ? this.layout.bottomH : 0;
-    this.el.style.setProperty('--fx-left', `${l}px`);
-    this.el.style.setProperty('--fx-right', `${r}px`);
-    this.el.style.setProperty('--fx-bottom', `${b}px`);
+  private fit(): void {
+    const [l, r] = fitSides(this.el.clientWidth, this.groups.left.length ? this.layout.leftW : 0, this.groups.right.length ? this.layout.rightW : 0);
+    for (const [name, px] of [['--fx-left', l], ['--fx-right', r]] as const) {
+      if (this.el.style.getPropertyValue(name) !== `${px}px`) this.el.style.setProperty(name, `${px}px`);
+    }
     setClass(this.el, 'no-left', !l);
     setClass(this.el, 'no-right', !r);
+  }
+
+  private applySizes(): void {
+    const b = this.groups.bottom.length ? this.layout.bottomH : 0;
+    this.fit();
+    this.el.style.setProperty('--fx-bottom', `${b}px`);
     setClass(this.el, 'no-bottom', !b);
     for (const a of AREAS) {
       const gs = this.groups[a];

@@ -2,6 +2,49 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Every workspace keeps its main panel at any window size · 0.14.0 (src/ui/panel-dock.ts, src/ui/workspaces.ts, index.html, src/styles/formlingo.css)
+
+The dock gave its left and right areas the widths the layout names, in pixels, whatever the window's width, and the centre took what was left. The centre is where the work is: the lesson, the translation, the conversation. Measured before this change, in Learn (Path 300, Progress 300, side panel 232):
+
+| Window | Lesson panel |
+| --- | --- |
+| 1440 wide | 590 px |
+| 1200 wide, the default | about 360 px |
+| 1000 wide | about 150 px, the idle sentence one word to a line |
+| 820 wide | none; Progress ran off the right edge |
+| 720 wide, the smallest the desktop app allows | none |
+
+Translate at 820 showed the text box, and History where the translation should be.
+
+Three changes.
+
+- **The sides yield.** `fitSides(width, left, right)` in `panel-dock.ts` decides what the two areas get. While the centre has 520 px (`CENTER_MIN`) they keep their widths. Below that both shrink in proportion, no further than 220 px each (`SIDE_MIN`). When even that does not leave 520, the right area goes and the left keeps what room there is (the right when there is no left); the last side goes only when the centre would fall under 400 px (`CENTER_LEAST`). The layout's own widths, the ones the splitters set and the ones saved, are never changed: only the two CSS variables and the `no-left` and `no-right` classes are written, so widening the window brings everything back. The dock watches its own box with a `ResizeObserver` where it listened for the window's `resize`, since folding the side panel changes its width without a window resize; panels still get `resized()` from it.
+- **The side panel folds itself.** At 900 px and under, the first-paint script in `index.html` sets `data-side="rail"`, and a `matchMedia` listener in `workspaces.ts` does the same when the window crosses that width, without saving it: widening restores what the person chose. The fold button still works at any width and still saves.
+- **Panels are as wide as their group, not as their widest row.** `.fl-tr`, `.fl-cv`, `.fl-talk` (and, landed with their neighbours' commits, `.fl-play`, `.fl-path`, `.fl-scenes` and `.fl-img`) are grids with no column given, so the one implicit column took the minimum width of its widest child. Translate's bar, two 200 px selects and a button that do not wrap, is about 650 px, so in a narrower group the whole panel was 650 wide and its right side was cut off. Each now has `grid-template-columns: minmax(0, 1fr)`. Translate's bar wraps, with selects that shrink to 120 px; the list panels' bars wrap (Transcript's three buttons); and Conversation's two halves, stacked under 760 px, are each at least 300 px tall and the panel scrolls, where the first half's microphone used to sit on top of the second half's heading.
+
+After, in Learn: 1200 wide gives Path 224, Lesson 520, Progress 224; 1000 gives Path 248 and Lesson 520; 720 gives the rail, Path 220 and Lesson 444. Translate at 720: the rail, both panes stacked at full width, History 220.
+
+Removed lines, quoted:
+
+```
+    window.addEventListener('resize', () => this.resized());
+```
+
+```
+    const l = this.groups.left.length ? this.layout.leftW : 0;
+    const r = this.groups.right.length ? this.layout.rightW : 0;
+    this.el.style.setProperty('--fx-left', `${l}px`);
+    this.el.style.setProperty('--fx-right', `${r}px`);
+    setClass(this.el, 'no-left', !l);
+    setClass(this.el, 'no-right', !r);
+```
+
+```
+  try { if (localStorage.getItem('formlingo.side') === 'rail') root.dataset.side = 'rail'; } catch (e) {}
+```
+
+Verified under throttling (processor four times slower, 400 kbit/s, the production build, hard load, at 1200 by 800): no layout shift at first paint; switching workspace reports only the dock's own areas changing, on the click. Looked at, without throttling, every workspace at 1440 by 900, 1200 by 800, 1000 by 640 and 720 by 480. Not looked at: the desktop app's own window (WebKit on macOS and Linux, WebView2 on Windows); `ResizeObserver` and `matchMedia` are in all three.
+
 ## A lesson plays from the keyboard, pairs can be undone, and nothing moves at the verdict · 0.14.0 (src/ui/lesson-player.ts, src/ui/learn-panels.ts, src/io/learn.ts, src/styles/formlingo.css)
 
 Found by playing lessons in a headless browser at 1200 by 800, the window's default size, with the keyboard and then the mouse.

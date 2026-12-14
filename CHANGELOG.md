@@ -2,6 +2,14 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.12.2
+
+The README reads as every Form app's does.
+
+For developers:
+
+- **README:** the family's structure: the centred header with the Download link, the four highlights, Features with the screens, Everything in the box, Built for agents, Under the hood, the network section, Download, Run it from source, Repository, Maintainers and License, as FormCel, FormPDF and FormCAD have them. The words are kept; a trademark line follows the License. Nothing in the app changed.
+
 ## 0.12.1
 
 A fix for lessons on FORM-DARK, and the README shows the app.

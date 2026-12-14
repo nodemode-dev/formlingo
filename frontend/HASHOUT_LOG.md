@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Preferences, Interface: the family's 26 themes as swatches, accent swatches and the size as a segmented control · 0.13.0 (src/ui/prefs.ts, src/ui/themes.ts, index.html, src/styles/family.css)
+
+Preferences was already the family's two floating panels joined by a wire; what differed from FormDeck was its look section. It is now called Interface, as in FormDeck, with the same rows: label at the left (30%, at least 110px), control at the right. The theme is a grid of 32px swatches in the family's order, each drawn in its own `--bg-secondary` and bordered with the accent when chosen, with the chosen theme's name below; the accent is ten swatches (FormLingo's yellow green first) and a dashed custom picker; the interface size is a segmented control of the six presets with the custom percent below. Accent strength stays, as FormLingo's own extra.
+
+0.12.0's picker showed every profile in `THEMES`, and the 26 there were not the family's: it had moved Ember, Violet Haze, Slate, Mono Ink, Deep Ocean, Rose Noir, Terminal Green and High Contrast to `RETIRED` and kept 90s, Duck, the Pro greys, Classic, Solarized, Adwaita, Breeze and the Soft pair. The picker now reads `FAMILY_THEMES`, the family's 26 ids in FormDeck's order, from either table; the five the family has that FormLingo lacked (Graphite, Dusk, Fjord, Aurora, Cocoa) are added to `THEMES` and to the first-paint table in `index.html`, so choosing one never flashes. The other profiles stay defined, so a look saved with one still applies. `github-dark` keeps its id and is labelled Harbor Dark, so no product's name is shown.
+
 ## A button under the pointer keeps readable text · 0.12.1 (src/styles/family.css)
 
 `family.css` declares `.cv-btn` and `.cv-btn:hover` twice. The second pair (surface-2 at rest, surface-raised on hover, from the family title bar of 0.2.0) comes after `.cv-btn-primary`, so a primary button already rests in the surface colour with the theme's text. On hover, though, the second rule set only the background, and `.cv-btn-primary:hover` still won the text colour with `--text-on-accent`, black on FORM-DARK: black text on a near-black button. A lesson's Continue appears exactly where Check was clicked, under the pointer, so it vanished on every right answer. The second hover rule now sets the text colour too, so every button looks the same under the pointer as at rest, only raised. Seen in Chromium on FORM-DARK in the Spanish lesson Directions, before and after.

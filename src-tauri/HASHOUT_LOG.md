@@ -2,6 +2,16 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The Mac window buttons are placed by Tauri, in the frame that draws them · 0.14.1 (src/traffic_lights.rs, src/main.rs, src/reveal.rs)
+
+The owner reported that the window buttons bounce around. `traffic_lights.rs` moved them itself: on every resize, focus change, theme change and scale change, after each page load, at the reveal and after a title change, it asked the main thread to inset them, and asked again 120 milliseconds later. AppKit puts the buttons back at their own place whenever it lays the title bar out, so each of those moments showed them at AppKit's place for at least a frame, then at ours, and during a resize the two alternated.
+
+The window is now built with `.traffic_light_position(LogicalPosition::new(LEFT, DROP))`. tao keeps that inset on its view and applies it inside `drawRect:`, and again after a title change and after leaving full screen (tao 0.37.2, `reapply_traffic_light_inset`), so the buttons are placed in the same pass that draws them and there is no frame between. `LEFT` is 14 as before. `DROP` is 24: tao makes the title bar's container the button's height plus that, and AppKit centres the buttons in it, so with a 16 point button the container is the top bar's 40 pixels and the buttons sit in its middle, where `ROW` and the old `margin` put them.
+
+Removed, all of it the hand-placing: `place` (both forms) and `inset` from `traffic_lights.rs`; the `on_page_load` call for `PageLoadEvent::Finished`; the call after `builder.build()`; the `Resized | Focused | ThemeChanged | ScaleFactorChanged` arm of `on_window_event`; the call in `reveal.rs` after `set_focus`; and `place(&window)` in `set_window_title`. `WindowEvent` left `main.rs`'s imports with it. `objc2` and `objc2-app-kit` stay: `reveal.rs` uses them.
+
+Run: `cargo check --locked` for Linux, and for `aarch64-apple-darwin` with a stand-in for the C compiler (only the Rust is checked that way, nothing is linked). The second caught the call in `reveal.rs` and the unused import. Not run: a Mac. If the buttons sit a pixel high or low on a real one, `DROP` is the one number to change; the same hand-placing is still in FormMark and FormAnything.
+
 ## Interface size is the web view's own zoom · 0.12.0 (src/ui_scale.rs, src/main.rs, build.rs, capabilities/default.json)
 
 `ui_scale.rs` is the family's file: the scale (0.5 to 2) is kept in `ui-scale.json` in the config folder and applied with the web view's page zoom from the main window's `on_page_load`, before its other work there, so a start or a reload draws at the kept size from the first frame and text stays sharp, with each monitor's own scaling still applied on top. `ui_scale_get` and `ui_scale_set` are app commands, so they are in `build.rs`'s manifest and allowed in the capability with `core:webview:allow-set-webview-zoom`. The minimum window size stays 720 by 480 logical pixels whatever the scale (the family's known limit).

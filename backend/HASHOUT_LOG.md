@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The family finder is 1.2.0 · 0.12.0 (app/services/agent_lookup.py)
+
+FormLingo carried the family finder at 1.0.1 (SHA-256 `62667f9b...6c77d51`), whose `start_argv` put `cmd /c` in front of any `.cmd` or `.bat` without looking at the words; `batch_words` sat in front of it for tabs and Chat, but the `--version`, `auth status` and `login status` checks went the finder's own way. The file is now the family's 1.2.0, byte for byte (SHA-256 `83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b`): an npm, pnpm or bun shim is started as the script or `.exe` it names, any other batch file goes through the interpreter only when `cmd_safe` passes every word, a spaced path is retried by its short 8.3 name, and a refusal is `CommandLineRefused`. It also brings Grok (`grok`, with its installers and folders), Cursor's Windows install line and `install_argv`. FormLingo records no finder hashes (no check holds the file to one), so there was no table to extend; the older hash stays written here.
+
 ## The engine starts without the optional runtimes · 0.11.1 (app/learn/review.py, app/speech/audio.py)
 
 CI installs only `requirements.txt`. `review.py` imported `fsrs` at the top, and `audio.py` imported `numpy`, so the whole command catalogue failed to import there. That failed the selfcheck and, through `tools/list`, `agents check`. It had passed on every machine where `install-models` had run. Both now import inside the functions that need them. `review._fsrs()` caches the module and the one scheduler, and raises a sentence naming `./formlingo install-models` when fsrs is missing. Checked in a venv made from `requirements.txt` alone: compile, selfcheck (11 routers, 62 commands), the uvicorn boot and health probe, and `agents check` all pass. With the runtimes installed, lessons and review strength work as before. The harness verify sub-skill now says to run the selfcheck in such a venv as well.

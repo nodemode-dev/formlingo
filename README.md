@@ -19,8 +19,17 @@
   <img alt="Status: Live - v0.12.0" src="https://img.shields.io/badge/status-Live%20--%20v0.12.0-2ea043?style=flat-square">
 </p>
 
+<br>
+
+<p align="center">
+  <img src="docs/images/formlingo-hero.webp" alt="A Spanish lesson in FormLingo: the course path on the left with five lessons done, the word a la derecha answered as to the right with Nice! below it, and today's progress, streak and quests on the right" width="100%">
+  <br>
+  <sub>Directions, the sixth lesson of the Spanish course, with the path and today's progress beside it.</sub>
+</p>
+
 <p align="center">
   <a href="#what-it-is">What it is</a> ·
+  <a href="#screens">Screens</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#built-for-agents">Agents</a> ·
   <a href="#under-the-hood">Under the hood</a> ·
@@ -37,6 +46,39 @@ FormLingo is two things in one window, both running on your own computer once th
     <td width="33%" valign="top"><h3>Learn</h3>A course path of short, varied lessons, review timed to your memory, stories, speaking and a conversation partner that runs locally. No lives, no energy, no paywall.</td>
     <td width="33%" valign="top"><h3>Translate</h3>Text, documents, voice, conversation and images, offline, with small open translation models and a local Gemma model for the hard cases.</td>
     <td width="33%" valign="top"><h3>Make your own</h3>Turn your own texts, conversations and audio clips into lessons, in the app or through Claude Code, Codex, Cursor, Antigravity or Grok in the agent dock.</td>
+  </tr>
+</table>
+
+## Screens
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/formlingo-translate.webp" alt="Translate with a two-paragraph Spanish text about a Saturday market on the left, its English translation on the right and the translation history beside it" width="100%">
+      <br><sub>Spanish to English offline with OPUS-MT, paragraphs kept, and the history.</sub>
+      <h3>Translate offline</h3>
+      Small open models on this computer, with a word card, Explain and a phrasebook for anything worth keeping.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/formlingo-words.webp" alt="Words with thirty Spanish words learned, each with its meaning, a memory bar and when it comes back for review" width="100%">
+      <br><sub>Thirty words from the first five lessons, each timed to come back before it is forgotten.</sub>
+      <h3>Review timed to your memory</h3>
+      Every word you learn gets a memory bar and a time to come back, scheduled with FSRS.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/formlingo-home.webp" alt="Home with the six courses, today's goal of 144 of 20 XP reached, a one-day streak, two words due and all three quests done, and recent translations below" width="100%">
+      <br><sub>Home after a morning's lessons: the goal, the streak, words due and today's quests.</sub>
+      <h3>A day at a glance</h3>
+      Pick up where you left off, see what is due and what you translated last, with no lives and no paywall.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/formlingo-models.webp" alt="Models listing the open translation models with their size and licence, OPUS-MT Spanish to English installed and ready, and Download buttons for the rest" width="100%">
+      <br><sub>Models: each licence shown before download, each file checked against a pinned fingerprint.</sub>
+      <h3>Open models, your choice</h3>
+      Translation, speech, voices, a meaning matcher, a tutor and an image reader, downloaded only when you want them.
+    </td>
   </tr>
 </table>
 

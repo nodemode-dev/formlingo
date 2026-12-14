@@ -229,6 +229,8 @@
 .fx-prefs-ctl .cv-input, .fx-prefs-ctl .fx-select { width: 100%; height: 26px; }
 .fx-prefs-ctl .fx-prefs-num { width: 96px; }
 .fx-prefs-unit { color: var(--text-muted); font-size: var(--fs-11); }
+.fx-prefs-scales { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; flex: none; }
+.fx-scale-chip { justify-content: center; font-variant-numeric: tabular-nums; }
 .fx-prefs-note { margin: 6px 0; color: var(--text-muted); font-size: var(--fs-11); }
 .fx-prefs-btn { align-self: flex-start; flex: none; margin: 4px 0; }
 .fx-prefs-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin-bottom: 8px; }

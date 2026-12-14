@@ -14,6 +14,7 @@ import './ui/image-panel';
 import './ui/make-panel';
 import './ui/quest-panel';
 import './ui/prefs';
+import './ui/interface-size';
 import './ui/language-prefs';
 import './ui/speech-prefs';
 import './ui/models-prefs';

@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Interface size in Preferences, the View menu and the keys · 0.12.0 (src/ui/prefs.ts, src/ui/interface-size.ts, src/ui/menus.ts, src/main.ts, src/styles/family.css)
+
+Preferences, Appearance gets an "Interface size" group under the theme: six preset chips (75, 90, 100, 110, 125, 150%) in one fixed six-column row, so nothing moves when one is chosen, and a Custom number field from 50 to 200% in steps of 5 that applies on change. Both follow `formai:ui-scale`, so a change from the menu or the keys shows at once in an open Preferences; only the chips' `is-active` class and the field's value are written. The View menu (and the command palette) gains Zoom In, Zoom Out and Actual Size, `view.zoomIn`, `view.zoomOut` and `view.actualSize`, listed with Ctrl or Cmd `=`, `-` and `0`; those keys were free here (FormLingo has no canvas that zooms). A capture-phase listener on the document hands each keydown to the module's `scaleChord`, which also takes `+` and `_`, and prevents the default, so the browser's own zoom never adds to it and the window's shortcut handler, which skips a handled key, never runs it twice; in the macOS menu bar the same items carry the accelerators. The window has no translation tables, so the new words are English like the rest.
+
 ## Interface size: the family's scale module, booted first · 0.12.0 (src/ui/ui-scale.ts, src/ui/boot-scale.ts, src/main.ts)
 
 `ui-scale.ts` is the family's module, unchanged. `boot-scale.ts` calls `bootScale()` and is the entry's first import, so in a browser the kept scale is set as CSS `zoom` on the root before any other module runs or anything paints; in the desktop app it does nothing, since the shell's page zoom is already on. FormLingo had no size setting of its own, so there is nothing to carry over.

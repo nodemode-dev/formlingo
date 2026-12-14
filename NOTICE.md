@@ -57,7 +57,7 @@ Installed by `./formlingo install-models` from `backend/requirements_models.txt`
 | sentencepiece 0.2.3, tokenizers 0.23.3 | Apache-2.0 | the translation and meaning models' tokenizers |
 | faster-whisper 1.2.1 | MIT | speech to text |
 | av 19.0.2 (PyAV, pulled in by faster-whisper) | BSD-3-Clause; its wheels carry FFmpeg's LGPL-2.1 libraries as separate shared files, loaded at run time and replaceable, never linked into FormLingo's own code | audio decoding |
-| onnxruntime 1.32.0 | MIT | the meaning matcher and the voices |
+| onnxruntime 1.32.0 (1.31.0 on Intel Macs) | MIT | the meaning matcher and the voices |
 | numpy 2.5.5, pypdf 7.3.1, soundfile 0.14.0 | BSD-3-Clause; soundfile's wheels carry libsndfile (LGPL-2.1) as a separate shared file | arrays, PDF text, WAV audio |
 | fsrs 6.3.4, python-docx 1.2.0 | MIT | review scheduling, Word files |
 | llama-cpp-python 0.3.38 (with the llama.cpp and ggml sources it builds) | MIT | the Talk tutor's model on this computer |

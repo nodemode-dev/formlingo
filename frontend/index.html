@@ -96,7 +96,7 @@
   }
   var narrow = window.innerWidth > 0 && window.innerWidth <= 900;
   try { if (narrow || localStorage.getItem('formlingo.side') === 'rail') root.dataset.side = 'rail'; } catch (e) { if (narrow) root.dataset.side = 'rail'; }
-  if ('__TAURI_INTERNALS__' in window && /^Mac/.test(navigator.platform || '')) root.dataset.shell = 'mac';
+  if ('__TAURI_INTERNALS__' in window && /^Mac/.test(navigator.platform || '')) { root.dataset.shell = 'mac'; root.classList.add('has-native-menus'); }
 })();
   </script>
   <link rel="stylesheet" href="/src/styles/fonts.css">

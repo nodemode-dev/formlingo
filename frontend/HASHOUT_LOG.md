@@ -2,6 +2,18 @@
 
 Why the window is the way it is. Newest entry first.
 
+## On a Mac the window can be dragged by its top bar, and its buttons stay at the right · 0.14.1 (src/styles/formlingo.css, src/app.ts, index.html, src/ui/native-menu.ts)
+
+The owner reported that on macOS the window could not be moved at all. The top bar is a grid of four columns: the brand, the in-window menus, the title (the one column that stretches) and the buttons. On a Mac the menus are the system's, so `.fl-menubar-host` is `display: none`, and a grid skips an item that is not displayed: the title moved into the menus' column and the buttons' box into the stretching one. The box then covered the bar from the brand to the right edge, with its buttons drawn at its left beside the brand. A click on that box is a click on a child of the bar, and the bar's drag mark was the bare `data-tauri-drag-region`, which Tauri honours only for a click on the marked element itself. So nothing in the bar dragged the window but the strip under the window buttons and the title's own few pixels.
+
+- Each of the four has its place by name (`grid-area: 1 / 1` to `1 / 4`), so hiding the menus leaves the others where they are.
+- The bar's mark is `data-tauri-drag-region="deep"`: any click in the bar that is not on a button drags the window, and a double click zooms it. Tauri's own rule keeps buttons, links and anything with a tab stop out of it, so the brand, the tools and, when they show, the menus still take their clicks. The removed line marked the bar and the title: `for (const part of ['.ui-topbar', '.fl-doc-title']) q(root, part).setAttribute('data-tauri-drag-region', '');`. The title needs no mark of its own; it lets clicks through to the bar.
+- The first-paint script adds `has-native-menus` with `data-shell="mac"`, so the in-window menus are hidden from the first frame on a Mac and not only once the shell has mounted. `NativeMenus.build` puts the class back after a build that worked: before, one failed first try took the class away for good, and the in-window menus stayed beside the system's for the rest of the session. A build that fails still shows them, so nobody is left without menus.
+
+Measured in the built window presented as macOS (a stand-in for Tauri's bridge and Tauri 2.12.5's own drag script, taken from the crate), a press every 12 pixels along the bar at 1200 wide: before, 14 of 100 started a drag, all under the window buttons or within 72 pixels beside the brand, and the first tool button was at x 261; after, 76 of 100, unbroken from x 186 to 978, and the first tool button is at x 980. With the system menu refused, the in-window menus show and the bar still drags from x 546 to 978. Verified under throttling (processor slowed four times, slow network) at 1200 and 720 wide: no layout shift, and no frame in which the in-window menus showed.
+
+Not run: a Mac. The measurements are of the same page and the same drag script in Chrome on Linux.
+
 ## Models says once which runtimes are missing, and the package describes this app · 0.14.0 (src/ui/models-panel.ts, package.json)
 
 In a checkout without `install-models`, Models opened under five warnings, one per runtime, each ending in the same "Run ./formlingo install-models, then restart FormLingo.", which pushed the first model below the middle of the window. The runtimes that lack packages are now named in one notice with their packages listed once ("The translation, speech, meaning, voice and tutor runtimes need packages that are not installed (...)."). A runtime the engine reports with a sentence of its own (a blocked one) keeps its own line, as before.

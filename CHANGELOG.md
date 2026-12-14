@@ -2,6 +2,24 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.14.1
+
+On a Mac the window can be moved again, its buttons keep their place, and the top bar's buttons are back at the right.
+
+For the person using it:
+
+- **macOS:** the window drags by its top bar, anywhere that is not a button, and a double click there zooms it. Before, almost nothing in the bar moved the window.
+- **macOS:** the close, minimize and zoom buttons no longer jump when the window is resized, clicked or brought to the front.
+- **macOS:** Undo, Redo, Search, the theme and Preferences are at the right of the top bar. They were drawn at the left, beside the name.
+- **macOS:** the menus are in the system menu bar from the first moment; the Windows and Linux menu row never shows in the window, also after a start where the system menu was slow to come.
+
+For developers:
+
+- The top bar's four parts have named grid places, so hiding `.fl-menubar-host` moves nothing. The bar's drag mark is `data-tauri-drag-region="deep"`.
+- The first-paint script adds `has-native-menus` with `data-shell="mac"`, and `NativeMenus.build` puts the class back after a build that worked.
+- The shell passes `traffic_light_position` to the window builder and no longer moves the buttons itself; `traffic_lights.rs` keeps `set_window_title` and the two numbers.
+- Checked with `cargo check` for Linux and for `aarch64-apple-darwin`, and in the built window presented as macOS with Tauri's own drag script. Not run on a Mac.
+
 ## 0.14.0
 
 Lessons you can play from the keyboard, a window that keeps the lesson in view at any size, and pairs you can take back.

@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The Windows installer ends a running engine first · 0.12.0 (windows/hooks.nsh, tauri.conf.json)
+
+The engine is not a Tauri sidecar here (`externalBin`) but the frozen one-folder program in the `engine` resource, `formlingo-engine.exe`, which the shell starts and the installer replaces all the same. Installing over a running copy, or uninstalling it, met that file in use and stopped with "Error opening file for writing". `windows/hooks.nsh` gives NSIS a `NSIS_HOOK_PREINSTALL` and a `NSIS_HOOK_PREUNINSTALL` that run `"$SYSDIR\taskkill.exe" /F /T /IM formlingo-engine.exe` (the full path, so no other `taskkill` on the PATH is used), drop its exit code (`Pop $0`; nothing running is not an error) and wait 800 ms for Windows to let go of the files; `bundle.windows.nsis.installerHooks` names the file. This is what FormBlocks, FormDepth and FormCAD, whose engines are resource folders too, ship. The MSI is not changed. Not run on Windows.
+
 ## The Mac app may ask for the microphone · 0.5.0 (Info.plist, entitlements.plist)
 
 Speak in Translate, Conversation and the microphone test record in the window with `getUserMedia`. On macOS a WebKit window can reach the microphone only when the app's Info.plist carries `NSMicrophoneUsageDescription` (the sentence macOS shows when it asks), and with the hardened runtime on, the signed app also needs `com.apple.security.device.audio-input`. Tauri 2 merges `src-tauri/Info.plist` into the bundle's own. Windows and Linux need nothing here. Read, not run: no Mac is available here.

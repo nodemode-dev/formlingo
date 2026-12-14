@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A button under the pointer keeps readable text · 0.12.1 (src/styles/family.css)
+
+`family.css` declares `.cv-btn` and `.cv-btn:hover` twice. The second pair (surface-2 at rest, surface-raised on hover, from the family title bar of 0.2.0) comes after `.cv-btn-primary`, so a primary button already rests in the surface colour with the theme's text. On hover, though, the second rule set only the background, and `.cv-btn-primary:hover` still won the text colour with `--text-on-accent`, black on FORM-DARK: black text on a near-black button. A lesson's Continue appears exactly where Check was clicked, under the pointer, so it vanished on every right answer. The second hover rule now sets the text colour too, so every button looks the same under the pointer as at rest, only raised. Seen in Chromium on FORM-DARK in the Spanish lesson Directions, before and after.
+
 ## Accent-tinted words stay readable on light themes · 0.12.0 (src/styles/tokens.css, src/styles/family.css)
 
 Preferences' group titles (Home, Reset, Theme, Interface size and the rest) were drawn in the bare accent colour, and `--accent-ink`, the accent-tinted text colour badges, active tabs and pressed tools use, was 80% accent on every theme. On a light theme a light accent then gave about 2:1 against the page with the old orange and less with the new yellow green. Under `body.theme-light` `--accent-ink` now mixes 45% accent into the theme's text colour (about 5:1 on Paper with the default accent), dark themes keep 80%, and the group titles use `--accent-ink` instead of the raw accent. Accent strength still scales both. Seen in Chrome on Paper with Preferences open, before and after.

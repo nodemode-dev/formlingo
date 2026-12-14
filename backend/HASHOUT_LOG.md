@@ -2,6 +2,29 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A skipped speaking or listening exercise is not counted, and a match answer names its wrong pairs · 0.14.0 (app/cmd/commands/learn.py)
+
+Every lesson has one speaking and one listening exercise, and the window offers Skip on those two only, for a person with no microphone or in a quiet room. Skip sent an empty answer, which the speaking branch graded as "FormLingo heard 0 percent of the words" and the listening branch as "No answer was given": a wrong answer each. So a skip broke the run of right answers, took Perfect out of reach, lowered the XP and put two rows in Mistakes for sentences the person never tried.
+
+`lesson.answer` takes an optional boolean, `skipped`. For a `speak` or `listen` exercise it answers `{"correct": false, "skipped": true, "note": "Skipped, so it is not counted.", "expected": ...}`, records the result once and writes no mistake; for any other kind it is refused ("Only a speaking or listening exercise can be skipped."), so a skip cannot be used to pass a word. `_finish` leaves skipped exercises out of `right`, `total`, `perfect` and the best run, and returns how many were skipped. A lesson with every counted answer right is perfect whether or not its two voice exercises were done; a session with nothing counted is never perfect.
+
+The match branch now also returns `missed`, the left side of each pair that was wrong, so the window can mark the pairs on the board. `expected` is unchanged.
+
+Removed lines, quoted:
+
+```
+    right = sum(1 for i in range(len(exs)) if res.get(i, {}).get("correct"))
+    perfect = right == len(exs)
+    combo = run = 0
+    for i in range(len(exs)):
+```
+
+```
+    return {"right": right, "total": len(exs), "perfect": perfect, "combo": combo}
+```
+
+The catalogue gained a parameter, so `agents sync` rewrote `skills/formlingo-driving/references/command-catalogue.md` and its two mirrors; `agents check` passes. Checked through the engine's routes on a scratch data folder: a lesson with both voice exercises skipped and every other answer wrong finishes with `total` 14, `skipped` 2 and fourteen mistakes, none of kind speak or listen; a match answer with every pair wrong lists four lefts in `missed`.
+
 ## A lesson finishes with the engine's own install, and a stopped command answers in a sentence · 0.14.0 (requirements.txt, requirements_models.txt, app/learn/review.py, app/routers/commands.py)
 
 Found by playing the first Spanish lesson to its end in a checkout installed with `./formlingo install` and nothing else: after the sixteenth exercise the window said "Not saved · Internal Server Error", the lesson was not marked done, no XP was added and no word reached Review. Words listed nothing for the same reason. `lesson.finish` calls `review.add`, `words.list` calls `review.strength`, and both need `fsrs`, which was pinned in `requirements_models.txt` beside CTranslate2 and llama.cpp. So the one thing every lesson needs sat behind the optional install, and the desktop app only had it because `install-desktop` runs `install_models`.

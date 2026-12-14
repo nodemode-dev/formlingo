@@ -134,18 +134,25 @@ def _others(cid: str) -> list[str]:
         Param("index", "integer", "The exercise's position, from 0.", True),
         Param("answer", "string", "The answer as typed, chosen, built or heard.", True, 2000),
         Param("ms", "integer", "How long the answer took, in milliseconds.", False),
+        Param("skipped", "boolean", "True to skip a speaking or listening exercise, for when you cannot speak or listen now: it is left out of the score and is not a mistake.", False),
     ),
     read_only=True,
 )
-def answer(doc, session: str, index: int, answer: str, ms: int = 0) -> dict:
+def answer(doc, session: str, index: int, answer: str, ms: int = 0, skipped: bool = False) -> dict:
     s = _session(session)
     if not 0 <= index < len(s["exercises"]):
         raise CommandError("There is no exercise %d in this session." % index)
     ex = s["exercises"][index]
+    if skipped:
+        if ex["kind"] not in ("speak", "listen"):
+            raise CommandError("Only a speaking or listening exercise can be skipped.")
+        result = {"correct": False, "almost": False, "skipped": True, "note": "Skipped, so it is not counted.", "expected": ex["answer"][0]}
+        s["results"].setdefault(index, {**result, "ms": ms, "given": ""})
+        return result
     if ex["kind"] == "match":
         given = dict(line.split("=", 1) for line in answer.splitlines() if "=" in line)
         wrong = [p for p in ex["pairs"] if grade.plain(given.get(p["left"], "")) != grade.plain(p["right"])]
-        result = {"correct": not wrong, "almost": False, "note": "" if not wrong else "Not all pairs matched.", "expected": "; ".join(f"{p['left']} = {p['right']}" for p in ex["pairs"])}
+        result = {"correct": not wrong, "almost": False, "note": "" if not wrong else "Not all pairs matched.", "expected": "; ".join(f"{p['left']} = {p['right']}" for p in ex["pairs"]), "missed": [p["left"] for p in wrong]}
     elif ex["kind"] == "speak":
         heard, want = grade.bare(answer).split(), grade.bare(ex["answer"][0]).split()
         hit = sum(1 for w in want if w in heard)
@@ -163,10 +170,11 @@ def answer(doc, session: str, index: int, answer: str, ms: int = 0) -> dict:
 
 def _finish(doc, s: dict) -> dict:
     exs, res = s["exercises"], s["results"]
-    right = sum(1 for i in range(len(exs)) if res.get(i, {}).get("correct"))
-    perfect = right == len(exs)
+    counted = [i for i in range(len(exs)) if not res.get(i, {}).get("skipped")]
+    right = sum(1 for i in counted if res.get(i, {}).get("correct"))
+    perfect = bool(counted) and right == len(counted)
     combo = run = 0
-    for i in range(len(exs)):
+    for i in counted:
         run = run + 1 if res.get(i, {}).get("correct") else 0
         combo = max(combo, run)
     order = ["again", "hard", "good", "easy"]
@@ -186,7 +194,7 @@ def _finish(doc, s: dict) -> dict:
         if item in fresh and rating == "easy":
             rating = "good"
         review.rate(doc, item, rating)
-    return {"right": right, "total": len(exs), "perfect": perfect, "combo": combo}
+    return {"right": right, "total": len(counted), "perfect": perfect, "combo": combo, "skipped": len(exs) - len(counted)}
 
 
 @command(

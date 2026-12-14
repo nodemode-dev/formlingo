@@ -5,6 +5,7 @@ import os
 import stat
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,7 +21,6 @@ FILES = {"cursor": (".cursor", "mcp.json"), "antigravity": (".agents", "mcp_conf
 SKILL = agents.USE_SKILLS[0]
 MESSAGE_VAR = "FORMLINGO_MESSAGE"
 MESSAGE_FILE_VAR = "FORMLINGO_MESSAGE_FILE"
-BATCH_WORDS = os.path.join(ROOT, "backend", "app", "services", "batch_words.py")
 
 
 class Refused(Exception):
@@ -65,13 +65,6 @@ def with_message(kind: str, message: str | None) -> list[str]:
     return ["--", message]
 
 
-def batch_words():
-    spec = importlib.util.spec_from_file_location("formlingo_batch_words", BATCH_WORDS)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def say(text: str) -> None:
     print(f"[formlingo] {text}", file=sys.stderr)
 
@@ -95,15 +88,44 @@ def note() -> str:
             f"Read {skill} before the first change; it routes to the right sub-skill for each task.")
 
 
-def claude_args() -> list[str]:
-    config = json.dumps({"mcpServers": {agents.SERVER: {"type": "stdio", **entry()}}})
-    return ["--mcp-config", config, "--allowedTools", f"mcp__{agents.SERVER}", "--append-system-prompt", note()]
+def private_file(suffix: str, text: str, made: list[str]) -> str:
+    fd, path = tempfile.mkstemp(prefix="formlingo-", suffix=suffix)
+    made.append(path)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    os.chmod(path, 0o600)
+    return path
 
 
-def codex_args() -> list[str]:
+def claude_args(made: list[str], note_file: bool = False) -> list[str]:
+    config = private_file(".json", json.dumps({"mcpServers": {agents.SERVER: {"type": "stdio", **entry()}}}, indent=2) + "\n", made)
+    how = ["--append-system-prompt-file", private_file(".txt", note(), made)] if note_file else ["--append-system-prompt", note()]
+    return ["--mcp-config", config, "--allowedTools", f"mcp__{agents.SERVER}", *how]
+
+
+def toml_text(value: str) -> str:
+    return f"'{value}'" if "'" not in value and "\n" not in value else json.dumps(value)
+
+
+def codex_args(with_note: bool = True) -> list[str]:
     key = f"mcp_servers.{agents.SERVER}"
-    return ["-c", f"{key}.command={json.dumps(agents.LAUNCH)}", "-c", f"{key}.args={json.dumps(list(agents.ARGS))}",
-            "-c", f"{key}.startup_timeout_sec=90", "-c", f"{key}.tool_timeout_sec=600", "-c", f"developer_instructions={json.dumps(note())}"]
+    args = ["-c", f"{key}.command={toml_text(agents.LAUNCH)}", "-c", f"{key}.args=[{', '.join(toml_text(a) for a in agents.ARGS)}]",
+            "-c", f"{key}.startup_timeout_sec=90", "-c", f"{key}.tool_timeout_sec=600"]
+    return [*args, "-c", f"developer_instructions={toml_text(note())}"] if with_note else args
+
+
+def command_for(finder, kind: str, path: str, rest: list[str], message: str | None, env: dict, made: list[str]) -> list[str]:
+    for second in (False, True):
+        extra = claude_args(made, second) if kind == "claude" else codex_args(not second) if kind == "codex" else []
+        try:
+            return finder.start_argv([path, *extra, *rest, *with_message(kind, message)], env)
+        except finder.CommandLineRefused:
+            if kind not in ("claude", "codex"):
+                break
+    if message is None:
+        raise finder.CommandLineRefused(finder.REFUSAL)
+    say("The first message holds text the Windows command interpreter would change, so it is not passed; type it once the program is ready.")
+    return command_for(finder, kind, path, rest, None, env, made)
 
 
 def server_file(kind: str, folder: Path) -> Path:
@@ -160,14 +182,33 @@ def main(argv: list[str]) -> int:
         return 2
     finder = lookup()
     found = finder.check(finder.find(kind, override_vars=(OVERRIDES[kind],)))
-    extra = claude_args() if kind == "claude" else codex_args() if kind == "codex" else []
-    placed = with_message(kind, message)
+    made: list[str] = []
+    try:
+        return run(kind, found, finder, folder, rest, message, dry, made)
+    finally:
+        for path in made:
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+
+
+def run(kind: str, found, finder, folder: Path, rest: list[str], message: str | None, dry: bool, made: list[str]) -> int:
     if dry:
+        extra = claude_args(made) if kind == "claude" else codex_args() if kind == "codex" else []
         print(json.dumps({"program": kind, "found": found.path, "state": found.state, "version": found.version, "folder": str(folder),
-                          "arguments": extra, "message": placed, "file": ensure_file(kind, folder, True) if kind in FILES else None, "skill": skill_hint(kind, folder)}, indent=2))
+                          "arguments": extra, "message": with_message(kind, message), "file": ensure_file(kind, folder, True) if kind in FILES else None, "skill": skill_hint(kind, folder)}, indent=2))
         return 0
     if found.state != "runs" or not found.path:
         say(finder.sentence(found, finder.install(kind)))
+        return 1
+    env = finder.child_env(found.path)
+    for name in ("FORMLINGO_TOKEN", "FORMLINGO_TAB_TOKEN", "FORMLINGO_MCP_URL", MESSAGE_VAR, MESSAGE_FILE_VAR):
+        env.pop(name, None)
+    try:
+        command = command_for(finder, kind, found.path, rest, message, env, made)
+    except finder.CommandLineRefused as exc:
+        say(f"{exc} Nothing was started.")
         return 1
     told = ensure_file(kind, folder, False) if kind in FILES else None
     if told:
@@ -175,18 +216,7 @@ def main(argv: list[str]) -> int:
     hint = skill_hint(kind, folder)
     if hint:
         say(hint)
-    env = finder.child_env(found.path)
-    for name in ("FORMLINGO_TOKEN", "FORMLINGO_TAB_TOKEN", "FORMLINGO_MCP_URL", MESSAGE_VAR, MESSAGE_FILE_VAR):
-        env.pop(name, None)
-    words = [found.path, *extra, *rest, *placed]
-    if os.name == "nt":
-        words_for = batch_words()
-        try:
-            words = words_for.windows_words(words, env)
-        except words_for.Unsafe as err:
-            say(f"{err}. A first message is safest in a file named by {MESSAGE_FILE_VAR}.")
-            return 1
-    return subprocess.call(words, cwd=str(folder), env=env)
+    return subprocess.call(command, cwd=str(folder), env=env)
 
 
 if __name__ == "__main__":

@@ -94,6 +94,7 @@
       mo.observe(root, { childList: true });
     }
   }
+  try { if (localStorage.getItem('formlingo.side') === 'rail') root.dataset.side = 'rail'; } catch (e) {}
   if ('__TAURI_INTERNALS__' in window && /^Mac/.test(navigator.platform || '')) root.dataset.shell = 'mac';
 })();
   </script>

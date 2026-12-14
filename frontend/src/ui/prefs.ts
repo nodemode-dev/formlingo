@@ -368,4 +368,11 @@ commands.add({
   group: 'Window',
   keys: 'Mod+,',
   run: () => openPreferences(),
+}, {
+  id: 'window.preferences.network',
+  title: 'What FormLingo Sends...',
+  summary: 'Open Preferences at Network: what FormLingo sends over the network, and when.',
+  icon: 'pfNetwork',
+  group: 'Window',
+  run: () => openPreferences('Network'),
 });

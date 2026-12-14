@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The workspaces move from a tab row under the menu bar to a side panel that folds to a minirail · 0.13.0 (src/app.ts, src/ui/workspaces.ts, src/ui/prefs.ts, src/styles/formlingo.css, src/styles/tokens.css, index.html)
+
+The tab row sat right under the menu bar, so two rows of words stacked at the top and the workspaces read as more menus. The workspaces are now FormDeck's Home side panel at the left, in the shell's panel column (`--panel-w`, 232px): the brand (mark, FormLingo, by nodemode.ai), Home, Translate and Conversation, a Learn group (Learn, Review, Talk, Words), a This computer group (Models), and at the foot Local only (Preferences at Network) and Preferences. Review and Words carry counts (words due, words learned) from `learn.progress()`, refreshed when progress or words change; a zero hides its badge. The current workspace has `aria-current="page"` and the family's raised look.
+
+The handle on the panel's edge folds it to a minirail of 56px: icons only, the groups as short rules, the counts as small badges on the icons, every item's name in its tooltip and `aria-label`. The choice is kept in `formlingo.side` and set on the root as `data-side="rail"` by the first-paint script in `index.html`, before the shell is written, so a window that opens folded never shows the full panel first; only the root attribute and the handle's label change when it folds. `--fl-tabs-h` is gone with the row.
+
 ## Preferences, Interface: the family's 26 themes as swatches, accent swatches and the size as a segmented control · 0.13.0 (src/ui/prefs.ts, src/ui/themes.ts, index.html, src/styles/family.css)
 
 Preferences was already the family's two floating panels joined by a wire; what differed from FormDeck was its look section. It is now called Interface, as in FormDeck, with the same rows: label at the left (30%, at least 110px), control at the right. The theme is a grid of 32px swatches in the family's order, each drawn in its own `--bg-secondary` and bordered with the accent when chosen, with the chosen theme's name below; the accent is ten swatches (FormLingo's yellow green first) and a dashed custom picker; the interface size is a segmented control of the six presets with the custom percent below. Accent strength stays, as FormLingo's own extra.

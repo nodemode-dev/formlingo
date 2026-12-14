@@ -12,8 +12,15 @@ const SHELL = `<div class="ui-app fl-app">
 <div class="fl-doc-title" aria-hidden="true"></div>
 <div class="ui-topbar-tools fl-tools"></div>
 </header>
+<aside class="fl-side" id="fl-side" aria-label="Workspaces">
+<div class="fl-side-scroll">
+<div class="fl-side-brand"><img class="fl-side-mark" src="/brand-mark.png" width="26" height="26" alt=""><span class="fl-side-brand-text" translate="no"><b>FormLingo</b><span>by nodemode.ai</span></span></div>
+<nav class="fl-side-list" aria-label="Workspaces"></nav>
+<div class="fl-side-foot"></div>
+</div>
+<button class="fl-side-fold" type="button" aria-controls="fl-side" title="Collapse the side panel to icons" aria-label="Collapse the side panel to icons" aria-expanded="true"></button>
+</aside>
 <main class="ui-main fl-main">
-<nav class="fl-tabs" aria-label="Workspaces"><div class="fl-tabs-list" role="tablist"></div><div class="fl-tabs-side"></div></nav>
 <div class="fl-body"></div>
 </main>
 <footer class="ui-status"></footer>
@@ -25,8 +32,10 @@ export interface ShellHosts {
   menubar: HTMLElement;
   title: HTMLElement;
   tools: HTMLElement;
-  tabs: HTMLElement;
-  tabsSide: HTMLElement;
+  side: HTMLElement;
+  sideList: HTMLElement;
+  sideFoot: HTMLElement;
+  sideFold: HTMLButtonElement;
   body: HTMLElement;
   main: HTMLElement;
   status: HTMLElement;
@@ -55,8 +64,10 @@ function mountShell(appHost: HTMLElement): ShellHosts {
     menubar: q(root, '.fl-menubar-host'),
     title: q(root, '.fl-doc-title'),
     tools: q(root, '.ui-topbar-tools'),
-    tabs: q(root, '.fl-tabs-list'),
-    tabsSide: q(root, '.fl-tabs-side'),
+    side: q(root, '.fl-side'),
+    sideList: q(root, '.fl-side-list'),
+    sideFoot: q(root, '.fl-side-foot'),
+    sideFold: q<HTMLButtonElement>(root, '.fl-side-fold'),
     body: q(root, '.fl-body'),
     main: q(root, '.ui-main'),
     status: q(root, '.ui-status'),

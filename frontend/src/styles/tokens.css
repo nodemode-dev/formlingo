@@ -300,6 +300,10 @@ body.theme-light .cv-menu, body.theme-light .cv-dialog, body.theme-light .cv-toa
   --line-w: 1px;
   --topbar-h: var(--cv-titlebar-h);
   --mac-buttons-w: 78px;
+  --caption-w: 46px;
+  --edge-w: 4px;
+  --edge-corner: 10px;
+  --z-edges: var(--z-chrome);
   --status-h: var(--cv-status-h);
   --status-rev-w: 15ch;
   --panel-w: 264px;

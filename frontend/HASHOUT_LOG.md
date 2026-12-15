@@ -2,6 +2,14 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The top bar is the titlebar on Linux and Windows; macOS never draws menus in the window · 0.15.0 (index.html, src/app.ts, src/ui/titlebar.ts, src/ui/prefs.ts, src/ui/native-menu.ts, src/styles/formlingo.css, src/styles/tokens.css)
+
+FormLingo's top bar was already one row with the mark, the menus, the centred title and the tools, under the system's frame. With the frame gone on Linux and Windows (contract C4) it is the titlebar: it gains minimise, maximise or restore and close at the far right (`.fl-caption`), the whole bar is a deep drag region (double-click maximises, as Tauri's drag region does), and eight thin grips (`.fl-edges`) start a resize from each side and corner. The boot script in `index.html` sets `has-own-titlebar` or `has-desktop-titlebar` from what the shell told the page, before the first paint; on a Mac it sets neither, so a Mac window never has caption buttons or edges, not even for a frame. The caption and edges exist in the shell markup from the start and are shown by those classes only.
+
+Linux: General, Use the desktop's titlebar. On, the desktop draws the frame and FormLingo's bar, with its menus, is the row under it; the choice is kept by the shell and applied when the window is built.
+
+macOS: a native menu bar that fails to build used to take `has-native-menus` away, which drew the menus inside the window. The rule is that a Mac window never has them, so the failure is logged and the class stays.
+
 ## The dock offers OpenCode, Ollama and Providers, and Grok is Grok Build · 0.15.0 (src/dock-adapter.ts, src/dock-providers.ts, src/io/terminal-api.ts, src/styles/dock-tokens.css)
 
 `src/dock/` is the family's module, held to its `MANIFEST.json` hashes, so nothing in it changes. OpenCode and Ollama are extra kinds in the adapter's `builtin` list, which the module turns into buttons and More agents rows with the label the engine's status gives; Grok's label comes from the adapter's `strings` override. Missing programs keep the module's own More agents rows with their install line and button; the module has no "Not found" heading to add without editing it. The Install commands gain OpenCode and Ollama.

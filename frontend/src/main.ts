@@ -21,6 +21,7 @@ import './ui/providers-prefs';
 import './ui/models-prefs';
 import './ui/help';
 import './ui/topbar';
+import './ui/titlebar';
 import './ui/status';
 import './ui/desktop-entry';
 import './ui/drop';

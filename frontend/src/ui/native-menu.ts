@@ -116,8 +116,8 @@ export class NativeMenus {
       const menu = await api.Menu.new({ items: top as never[] });
       await menu.setAsAppMenu();
       document.documentElement.classList.add('has-native-menus');
-    } catch {
-      document.documentElement.classList.remove('has-native-menus');
+    } catch (err) {
+      console.warn('FormLingo could not build the macOS menu bar', err);
     } finally {
       this.building = false;
       if (this.again) {

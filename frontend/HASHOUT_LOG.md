@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The dock offers OpenCode, Ollama and Providers, and Grok is Grok Build · 0.15.0 (src/dock-adapter.ts, src/dock-providers.ts, src/io/terminal-api.ts, src/styles/dock-tokens.css)
+
+`src/dock/` is the family's module, held to its `MANIFEST.json` hashes, so nothing in it changes. OpenCode and Ollama are extra kinds in the adapter's `builtin` list, which the module turns into buttons and More agents rows with the label the engine's status gives; Grok's label comes from the adapter's `strings` override. Missing programs keep the module's own More agents rows with their install line and button; the module has no "Not found" heading to add without editing it. The Install commands gain OpenCode and Ollama.
+
+Providers is an app tab (`tabs().own`): the provider list with the chosen one marked, a row to choose another, a button that sends the tutor to it and one that opens Preferences at Providers. Rows are patched by id; the pane is a fixed grid so the list scrolls inside it.
+
 ## Preferences, Providers · 0.15.0 (src/ui/providers-prefs.ts, src/ui/speech-prefs.ts, src/io/tutor.ts, src/ui/prefs.ts, src/ui/workspaces.ts)
 
 The engine's tutor path now takes the family's providers (contract C2), so Preferences gains a Providers section: one select for the provider (choosing one makes it the active one, as the engine's `active` is the one the person edits and uses), its name for a provider of your own, its address (read-only for the fixed presets), its model with a list filled by List models, its key and the add and remove buttons. Every row exists from the first paint and is filled in place; the select's options are patched by id; the line under the buttons reserves two lines so a key's state or a model count never moves the rows below. The key box is a password field that is cleared after Keep key and never filled from the engine, which returns only whether a key is kept and its last four characters.

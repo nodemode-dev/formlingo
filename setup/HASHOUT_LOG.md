@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## Grok is Grok Build in agents status and install · 0.15.0 (agents.py)
+
+The family names xAI's program Grok Build (contract C3), so `agents status`, `agents install` and its help say Grok Build. The program, its file and its `grok` client name are unchanged.
+
 ## The freeze asks for CTranslate2, not fsrs, to tell whether the model runtimes are there · 0.14.0 (freeze_backend, freeze_backend.bat, install_models, install_models.bat, ../formlingo)
 
 The review scheduler `fsrs` moved from `requirements_models.txt` into the engine's own `requirements.txt` (see the engine's log: a lesson could not finish without it). `freeze_backend` used `import fsrs` as its sign that `install-models` had run, which would now pass in every venv and hide a freeze with no translator. It asks for `ctranslate2` instead, the runtime both translation and speech stand on, and the warning no longer says reviews are missing. `install_models`, its `.bat` twin and the launcher's help said the runtimes cover "translation, speech, meaning and review"; they say "the tutor" where they said "review". The `.bat` lines were not run: there is no Windows here.

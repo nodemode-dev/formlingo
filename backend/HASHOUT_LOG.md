@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## OpenCode and Ollama in the agent dock, Grok named Grok Build · 0.15.0 (app/services/agent_programs.py, app/routers/terminal.py)
+
+The family's dock list (contract C3) adds OpenCode and Ollama and names xAI's program Grok Build. `agent_lookup.py` is the family's shared finder and stays as it came: the two programs are added at run time with its own `register`, with their install lines (OpenCode's installer, or `npm install -g opencode-ai` on Windows; Ollama's installer) and usual folders, and Grok's title is set to Grok Build there too. The dock contract stays 2.3.1; `/api/terminal/contract` lists the new kinds, and the window offers only the kinds the engine lists.
+
+An OpenCode tab runs in its own folder under `agent-tabs/` with the driving pack and `AGENTS.md` written there, as Cursor's and Grok's do, and gets FormLingo's MCP server through a private config file named by `OPENCODE_CONFIG` (mode 600, deleted when the tab closes): a remote server at the engine's `/mcp` whose token header reads `{env:FORMLINGO_TAB_TOKEN}`, so the token is never written to disk. An Ollama tab runs `ollama run` with the model chosen for Ollama in Providers, or the first model the server has, or `ollama list` when it has none. When the program is not on this computer but a server answers at the Ollama address, the status says so and points to the Talk tutor, which reaches it without the program.
+
 ## Language model providers on the tutor's own path · 0.15.0 (app/tutor/providers.py, app/cmd/commands/providers.py, app/routers/providers.py)
 
 FormLingo already had one language model path: `app/tutor/providers.py`, which runs the Talk tutor, Explain and image reading on Gemma 4 E2B here or in Ollama. The family's provider setting (contract C2) extends that file instead of adding a second one, so its name is already the contract's `providers.py`. Translation itself stays on CTranslate2; no language model translates text.

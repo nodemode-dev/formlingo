@@ -90,3 +90,16 @@ Not used, by decision: NLLB-200 (CC-BY-NC-4.0, non-commercial), the Piper engine
 | tauri-build 2 | MIT OR Apache-2.0; build tool only, run by `src-tauri/build.rs` | `src-tauri/Cargo.toml` (`build-dependencies`), exact version in `src-tauri/Cargo.lock` |
 | windows-sys 0.61.2 (Windows) | MIT OR Apache-2.0 | `src-tauri/Cargo.toml` |
 | objc2, objc2-app-kit (macOS) | MIT OR Apache-2.0 OR Zlib | `src-tauri/Cargo.toml` |
+
+### Android app
+
+The APK carries `THIRD-PARTY-NOTICES.txt`, written by `setup/notices_android.py` from the packages actually installed, beside `LICENSE` and this file.
+
+| Work | Licence | Where |
+| --- | --- | --- |
+| FormPDF's Android shell (nodemode-dev/formPDF), as FormAnything carries it: the Kotlin app, the Gradle files and wrapper, `setup/build_android`, `setup/android_wheels.py`, `setup/notices_android.py` | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `android/`, `setup/` |
+| The family's shared `Termux.kt` and `EngineProvider.kt`, copied unchanged but for the package line | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `android/app/src/main/java/ai/nodemode/formlingo/` |
+| Chaquopy 17.2.0 (the Gradle plugin and the runtime it embeds), with CPython 3.13 and the libraries it links (OpenSSL, SQLite, bzip2, xz, libffi) | MIT (Chaquopy), PSF-2.0 (CPython), Apache-2.0 (OpenSSL), public domain (SQLite), bzip2-1.0.6, 0BSD, MIT | inside the APK |
+| AndroidX AppCompat 1.7.1, Activity 1.10.1, WebKit 1.14.0, the Kotlin standard library 2.2.21 | Apache-2.0 | `android/app/build.gradle.kts` |
+| The engine's packages for Android (`backend/requirements_android.txt`): fastapi, starlette, pydantic and pydantic-core, uvicorn, h11, wsproto, anyio, idna, the typing packages, fsrs, pypdf, python-docx, lxml 5.3.0 | MIT, BSD-3-Clause, Apache-2.0, PSF-2.0 and BSD-3-Clause (lxml, with libxml2 and libxslt under MIT) as each package states | inside the APK |
+| Android Gradle Plugin 8.13.2, Kotlin Gradle plugin 2.2.21, Gradle 8.14.3 | Apache-2.0 | build tools only |

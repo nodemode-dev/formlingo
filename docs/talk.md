@@ -7,10 +7,11 @@ How the tutor works, where it runs, and what it is good and not good at.
 | Choice | What runs | What it needs |
 | --- | --- | --- |
 | On this computer | Gemma 4 E2B (Google, Apache-2.0), 4-bit GGUF, 2.8 GB, through llama.cpp inside FormLingo's engine | "Gemma 4 E2B tutor" downloaded from Models, the tutor runtime from `./formlingo install-models`, and about 4 GB of free memory |
-| In Ollama | Any chat model Ollama has; FormLingo prefers a Gemma model | Ollama running at 127.0.0.1:11434 (or `FORMLINGO_OLLAMA`), and a model pulled, for example `ollama pull gemma4:e2b` |
-| Automatically | This computer when it is ready, otherwise Ollama | |
+| In Ollama | Any chat model Ollama has; FormLingo prefers a Gemma model, or the one chosen for Ollama in Preferences, Providers | Ollama answering at the address in Preferences, Providers (127.0.0.1:11434 unless changed, or `FORMLINGO_OLLAMA` before it is), and a model pulled, for example `ollama pull gemma4:e2b` |
+| With a provider | The model chosen for the provider picked in Preferences, Providers: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, LM Studio, or your own OpenAI-compatible service | Its model and, for a service on the internet, its API key, entered in Preferences, Providers |
+| Automatically | This computer when it is ready, otherwise Ollama, otherwise the chosen provider when it has its model and key | |
 
-Choose in Preferences, Speech, Talk tutor (the `tutor` setting). Nothing is sent off the computer either way.
+Choose in Preferences, Speech, Talk tutor (the `tutor` setting). On this computer and in Ollama nothing is sent off your network. With a provider, what you say to the tutor goes to that provider's address with its key; keys are sealed in FormLingo's data folder and never written into your lessons.
 
 ## A chat
 

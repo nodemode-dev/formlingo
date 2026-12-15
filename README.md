@@ -47,7 +47,7 @@
   <tr>
     <td width="25%" valign="top"><h3>Learn</h3>A course path of short, varied lessons, review timed to your memory, stories, speaking and a conversation partner that runs locally. No lives, no energy, no paywall.</td>
     <td width="25%" valign="top"><h3>Translate</h3>Text, documents, voice, conversation and images, offline, with small open translation models and a local Gemma model for the hard cases.</td>
-    <td width="25%" valign="top"><h3>Make your own</h3>Turn your own texts, conversations and audio clips into lessons, in the app or through Claude Code, Codex, Cursor, Antigravity or Grok in the agent dock.</td>
+    <td width="25%" valign="top"><h3>Make your own</h3>Turn your own texts, conversations and audio clips into lessons, in the app or through Claude Code, Codex, Cursor, Antigravity, Grok Build or OpenCode in the agent dock.</td>
     <td width="25%" valign="top"><h3>Local-first</h3>No account and nothing sent anywhere once the models are downloaded, unless you join formai.quest.</td>
   </tr>
 </table>
@@ -96,7 +96,7 @@ FormLingo is two things in one window, both running on your own computer once th
 | **Learn** | Six courses written for FormLingo: Spanish in six units, and starters in French, German, Italian, Portuguese and Japanese. Lessons mix choosing, typing, building sentences, matching, listening and speaking. Review is timed to your memory with FSRS-6. A daily goal, a streak with freezes you earn, and three daily quests. [docs/courses.md](docs/courses.md) |
 | **Translate** | Offline text with its paragraphs kept, word cards with other meanings, and whole .txt, .md, .docx and .pdf files. A searchable history and a phrasebook you can export. [docs/translation.md](docs/translation.md) |
 | **Hear and speak** | A two-person Conversation view, speaking instead of typing, and recordings written down and translated by Whisper on this computer. It reads aloud with your computer's own voices. [docs/speech.md](docs/speech.md) |
-| **Talk** | A role-play tutor on your own computer (Gemma 4 E2B) or in Ollama. It stays in the scene, speaks at your level and fixes mistakes gently, with word-by-word feedback on how you sound. [docs/talk.md](docs/talk.md) |
+| **Talk** | A role-play tutor on your own computer (Gemma 4 E2B), in Ollama, or with a language model provider you choose (OpenCode, Anthropic, OpenAI, xAI, Google, OpenRouter, LM Studio or your own). It stays in the scene, speaks at your level and fixes mistakes gently, with word-by-word feedback on how you sound. [docs/talk.md](docs/talk.md) |
 | **Read images** | Photograph or paste a menu, sign, page or screenshot. FormLingo reads it line by line and translates each line beside the original. [docs/images.md](docs/images.md) |
 | **Make your own** | Turn a text, document, subtitles, web page, voice memo, photo or conversation into a lesson pack, and correct its meanings before it goes on your path. Share packs as .flpack files. [docs/own-lessons.md](docs/own-lessons.md) |
 | **formai.quest** | Only if you join: rate, choose or correct translations of real texts people asked for, as practice. The results go into an open, credited corpus. [docs/quests.md](docs/quests.md) |
@@ -115,12 +115,20 @@ The window, the command line and the MCP server call the same command catalogue,
 ./formlingo cli read menu.jpg en       # read the text in an image and translate each line
 ./formlingo cli lesson story.docx      # make a lesson pack from a file
 ./formlingo cli quests                 # today's three quests
-./formlingo agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor, Antigravity and Grok
-./formlingo claude | codex | cursor | antigravity | grok   # start that program here with FormLingo attached
+./formlingo agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor, Antigravity and Grok Build
+./formlingo claude | codex | cursor | antigravity | grok   # start that program here with FormLingo attached (grok is Grok Build)
 ./formlingo agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
 ```
 
-A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)); Grok reads the same `.mcp.json` as Claude Code. Two skill packs live in [`skills/`](skills): `formlingo-harness`, for changing this code, and `formlingo-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal, Chat for Claude Code and a tab for each of Claude Code, Codex, Cursor, Antigravity and Grok beside your lessons and phrasebook, each tab connected to this engine with a token of its own; a missing program gets an Install button. See [`AGENTS.md`](AGENTS.md).
+A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)); Grok Build reads the same `.mcp.json` as Claude Code. Two skill packs live in [`skills/`](skills): `formlingo-harness`, for changing this code, and `formlingo-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal, Chat for Claude Code and a tab for each of Claude Code, Codex, Cursor, Antigravity, Grok Build and OpenCode beside your lessons and phrasebook, each tab connected to this engine with a token of its own, an Ollama tab for the model chosen in Providers, and a Providers tab for the language model services; a missing program gets an Install button. See [`AGENTS.md`](AGENTS.md).
+
+### Providers
+
+Preferences, Providers lists the language model services the Talk tutor and image reading can use: OpenCode (`https://opencode.ai/inference/openai/v1`, with the endpoint chosen per model), OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama and LM Studio (their addresses editable), and any number of your own OpenAI-compatible services, each with its model (typed, or picked from the provider's list) and API key. Keys are sealed with AES-GCM in a file only you can read in the data folder (on Android with a key from the Android Keystore), and go only to their provider's address. The `providers.list`, `providers.set` and `providers.remove` commands reach the same setting; no command reads or writes a key.
+
+### Menus and the titlebar
+
+One command list feeds the menus, the shortcuts and the command palette. On macOS the menus are in the system menu bar only. On Linux and Windows FormLingo draws its own titlebar: the mark, the menus (File, Edit, View, Learn, Translate, Window, Help), the title, its tools, and minimise, maximise and close, with resize edges all round. On Linux, Preferences, General, Use the desktop's titlebar gives the window your desktop's frame, with FormLingo's menus in the row under it.
 
 ## Under the hood
 
@@ -131,7 +139,7 @@ A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), 
 
 ## What FormLingo sends over the network
 
-Nothing, until you press Download in Models: then it fetches that model's files from Hugging Face at a pinned revision, and only those. If you join formai.quest, it also fetches signed sentence packs at most once an hour and sends the answers you give, with an anonymous key. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. The wiki's Privacy page lists exactly what. When an agent program is missing, the dock shows its maker's install line and runs it in a visible tab only when you press Install.
+Nothing, until you press Download in Models: then it fetches that model's files from Hugging Face at a pinned revision, and only those. If you join formai.quest, it also fetches signed sentence packs at most once an hour and sends the answers you give, with an anonymous key. When the Talk tutor uses a provider you chose in Preferences, Providers, what you say to it and the images you ask it to read go to that provider's address, with your key. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. The wiki's Privacy page lists exactly what. When an agent program is missing, the dock shows its maker's install line and runs it in a visible tab only when you press Install.
 
 ## Download
 
@@ -142,6 +150,18 @@ Nothing, until you press Download in Models: then it fetches that model's files 
 | Linux | [Download FormLingo for Linux](https://formai.tools/get/formlingo/linux) | [FormLingo releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formlingo-v&expanded=true) |
 
 All FormLingo builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler) from [`apps/formlingo.json`](apps/formlingo.json), never by this repository; this repo holds the source.
+
+## Android
+
+FormLingo for Android runs on Android 14 (API 34) and newer, on 64-bit Arm: tablets, Samsung DeX and Chromebooks first, with the desktop layout on a wide window with a mouse, touch-sized controls on tablets and the side panel folded to its icons on phones. It is the same window and the same engine, run inside the app by Chaquopy, with its data in the app's private storage.
+
+- Works: lessons, review, words, the phrasebook, quests, made lessons, and the Talk tutor and image reading with a provider from Preferences, Providers, or Ollama by its address on your network.
+- Not on Android: translating text and documents, hearing speech and the tutor on the device, which need runtimes (CTranslate2, faster-whisper, onnxruntime, llama.cpp) that have no Android build; each says so in the app.
+- The whole menu row is at the top of the window on every form factor, scrolling sideways when it does not fit.
+- Open or share a text, Markdown, subtitle, PDF, Word or image file with FormLingo and it opens as on the desktop; shared text opens in Translate.
+- The agent dock has Providers and Termux agents: Claude Code, Codex, OpenCode and Grok Build installed inside [Termux](https://termux.dev) start from there once the app may run commands in Termux and `allow-external-apps=true` is set in `~/.termux/termux.properties`; until then the tab shows those two steps.
+
+Build it with `setup/build_android [version]` (Java 17, the Android SDK, Node 22, Python 3.13 and Rust with the `aarch64-linux-android` target); the APK is `release-dist/formlingo-[version]-android-arm64.apk`. [`android/README.md`](android/README.md) says how it works.
 
 ## Run it from source
 

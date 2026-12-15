@@ -1,6 +1,6 @@
 # Agents, MCP and Skills
 
-Agents work with FormLingo the same way the window does: through the command catalogue. There are three ways in. The MCP server serves agent programs. The CLI serves the shell. The agent dock runs Claude Code, Codex, Cursor, Antigravity or Grok in a tab beside the window.
+Agents work with FormLingo the same way the window does: through the command catalogue. There are three ways in. The MCP server serves agent programs. The CLI serves the shell. The agent dock runs Claude Code, Codex, Cursor, Antigravity, Grok Build or OpenCode in a tab beside the window, an Ollama chat, and a Providers tab for the language model services the tutor can use. On Android the dock has Providers and Termux agents instead.
 
 | Path | What lives there |
 | --- | --- |

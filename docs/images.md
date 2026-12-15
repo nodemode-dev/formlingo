@@ -7,9 +7,10 @@ How FormLingo reads the text in a photo or screenshot, where that runs, and what
 | Choice | What runs | What it needs |
 | --- | --- | --- |
 | On this computer | Gemma 4 E2B (Google, Apache-2.0) with its image projector (mmproj Q8_0, about 0.5 GB), through llama.cpp inside FormLingo's engine | "Gemma 4 E2B tutor" and "Gemma 4 E2B image reader" downloaded from Models, and the tutor runtime from `./formlingo install-models` |
-| In Ollama | The Ollama model the tutor would use, when it can see images (for example `gemma4:e2b`) | Ollama running at 127.0.0.1:11434 (or `FORMLINGO_OLLAMA`) |
+| In Ollama | The Ollama model the tutor would use, when it can see images (for example `gemma4:e2b`) | Ollama answering at the address in Preferences, Providers |
+| With a provider | The model chosen for the provider picked in Preferences, Providers, when it can see images | Its model and, for a service on the internet, its API key |
 
-This computer is used when both Gemma files are installed; otherwise Ollama, when it answers. Nothing is sent off the computer either way. The image reader and the tutor share one loaded model, so reading an image does not hold a second copy in memory.
+This computer is used when both Gemma files are installed; otherwise Ollama, when it answers; otherwise the chosen provider, when it has its model and key. On this computer and in Ollama nothing is sent off your network; with a provider the image goes to that provider's address. The image reader and the tutor share one loaded model, so reading an image does not hold a second copy in memory.
 
 ## Reading an image
 

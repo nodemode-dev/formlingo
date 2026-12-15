@@ -124,7 +124,7 @@ A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), 
 
 ### Providers
 
-Preferences, Providers lists the language model services the Talk tutor and image reading can use: OpenCode (`https://opencode.ai/inference/openai/v1`, with the endpoint chosen per model), OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama and LM Studio (their addresses editable), and any number of your own OpenAI-compatible services, each with its model (typed, or picked from the provider's list) and API key. Keys are sealed with AES-GCM in a file only you can read in the data folder (on Android with a key from the Android Keystore), and go only to their provider's address. The `providers.list`, `providers.set` and `providers.remove` commands reach the same setting; no command reads or writes a key.
+Preferences, Providers lists the language model services the Talk tutor and image reading can use: OpenCode (`https://opencode.ai/inference/openai/v1`, with the endpoint chosen per model), OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama and LM Studio (their addresses editable), and any number of your own OpenAI-compatible services, each with its model (typed, or picked from the provider's list) and API key. Keys are kept in the system keychain; where none answers they are sealed with AES-GCM in a file only you can read in the data folder, with its key kept apart in your user settings folder (on Android, protected by the Android Keystore). They go only to their provider's address. The `providers.list`, `providers.set` and `providers.remove` commands reach the same setting; no command reads or writes a key.
 
 ### Menus and the titlebar
 

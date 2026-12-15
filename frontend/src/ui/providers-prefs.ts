@@ -4,7 +4,7 @@ import { el, patchList, q, setDisabled, setHidden, setText, setValue } from './d
 import { noticeError } from './notice';
 import { addPrefSection } from './prefs';
 
-export interface ProviderRow { id: string; kind: 'preset' | 'custom'; name: string; base_url: string; model: string; local: boolean; key: { present: boolean; last4: string } }
+export interface ProviderRow { id: string; kind: 'preset' | 'custom'; name: string; base_url: string; model: string; local: boolean; key: { present: boolean; last4: string; error?: string } }
 interface ProviderList { active: string; list: ProviderRow[] }
 
 const T = {
@@ -79,7 +79,7 @@ addPrefSection({
       if (document.activeElement !== modelIn) setValue(modelIn, p.model);
       setDisabled(btn('forget'), !p.key.present);
       setHidden(btn('remove'), p.kind !== 'custom');
-      setText(said, p.key.present ? T.kept(p.key.last4) : p.local ? T.local : T.none);
+      setText(said, p.key.error ? p.key.error : p.key.present ? T.kept(p.key.last4) : p.local ? T.local : T.none);
     };
     const refresh = (): void => { void load().then(paint, () => undefined); };
     const act = (work: Promise<unknown>): void => { void work.then(paint).catch(noticeError); };

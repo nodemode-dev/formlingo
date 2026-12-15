@@ -15,3 +15,5 @@ fsrs==6.3.4
 pypdf==7.3.1
 python-docx==1.2.0
 lxml==5.3.0
+cryptography==42.0.8
+cffi==1.17.1

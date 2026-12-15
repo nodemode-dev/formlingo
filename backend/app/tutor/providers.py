@@ -1,5 +1,4 @@
 import atexit
-import base64
 import json
 import os
 import re
@@ -7,10 +6,9 @@ import threading
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from pathlib import Path
 
 from app import __version__
-from app.core import config
+from app.core import config, keys
 from app.models import runtimes, store
 from app.models.catalog import get
 
@@ -25,9 +23,6 @@ LOOPBACK = re.compile(r"^http://(127\.0\.0\.1|localhost|\[::1\])(:|/|$)")
 OPENCODE_OPENAI = "https://opencode.ai/inference/openai/v1"
 OPENCODE_MESSAGES = "https://opencode.ai/inference/anthropic/v1/messages"
 OPENCODE_MODELS = "https://opencode.ai/inference/v1/models"
-KEYS_FILE = "provider-keys.sealed"
-SEAL_FILE = "provider-keys.seal"
-ANDROID_ALIAS = "formlingo-provider-keys"
 
 
 class TutorError(RuntimeError):
@@ -130,126 +125,33 @@ def stored() -> dict:
     return normalised(settings.get("providers"), settings)
 
 
-_keys_lock = threading.Lock()
-
-
-def _write_private(path: Path, data: bytes) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    part = path.with_name(path.name + f".part-{os.getpid()}")
-    with os.fdopen(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as fh:
-        fh.write(data)
-    os.replace(part, path)
-    try:
-        os.chmod(path, 0o600)
-    except OSError:
-        pass
-
-
-def _android_cipher(iv: bytes | None):
-    from java import jclass
-
-    keys = jclass("java.security.KeyStore").getInstance("AndroidKeyStore")
-    keys.load(None)
-    if not keys.containsAlias(ANDROID_ALIAS):
-        props = jclass("android.security.keystore.KeyProperties")
-        spec = jclass("android.security.keystore.KeyGenParameterSpec$Builder")(ANDROID_ALIAS, props.PURPOSE_ENCRYPT | props.PURPOSE_DECRYPT)
-        spec = spec.setBlockModes([props.BLOCK_MODE_GCM]).setEncryptionPaddings([props.ENCRYPTION_PADDING_NONE]).build()
-        maker = jclass("javax.crypto.KeyGenerator").getInstance(props.KEY_ALGORITHM_AES, "AndroidKeyStore")
-        maker.init(spec)
-        maker.generateKey()
-    cipher_class = jclass("javax.crypto.Cipher")
-    cipher = cipher_class.getInstance("AES/GCM/NoPadding")
-    secret = keys.getKey(ANDROID_ALIAS, None)
-    if iv is None:
-        cipher.init(cipher_class.ENCRYPT_MODE, secret)
-    else:
-        cipher.init(cipher_class.DECRYPT_MODE, secret, jclass("javax.crypto.spec.GCMParameterSpec")(128, iv))
-    return cipher
-
-
-def _file_key() -> bytes:
-    path = config.data_dir() / SEAL_FILE
-    try:
-        got = path.read_bytes()
-        if len(got) == 32:
-            return got
-    except OSError:
-        pass
-    made = os.urandom(32)
-    _write_private(path, made)
-    return made
-
-
-def _b64(data: bytes) -> str:
-    return base64.b64encode(data).decode("ascii")
-
-
-def _seal(plain: str) -> str:
-    raw = plain.encode("utf-8")
-    if config.is_android():
-        cipher = _android_cipher(None)
-        sealed = bytes(cipher.doFinal(raw))
-        return f"k1:{_b64(bytes(cipher.getIV()))}:{_b64(sealed)}"
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-
-    nonce = os.urandom(12)
-    return f"f1:{_b64(nonce)}:{_b64(AESGCM(_file_key()).encrypt(nonce, raw, None))}"
-
-
-def _unseal(token: str) -> str:
-    try:
-        kind, nonce, body = token.split(":", 2)
-        iv, data = base64.b64decode(nonce), base64.b64decode(body)
-        if kind == "k1" and config.is_android():
-            return bytes(_android_cipher(iv).doFinal(data)).decode("utf-8")
-        if kind == "f1":
-            from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-
-            return AESGCM(_file_key()).decrypt(iv, data, None).decode("utf-8")
-    except Exception:
-        return ""
-    return ""
-
-
-def _sealed() -> dict:
-    try:
-        got = json.loads((config.data_dir() / KEYS_FILE).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return {k: v for k, v in got.items() if isinstance(k, str) and isinstance(v, str)} if isinstance(got, dict) else {}
-
-
 def key_set(pid: str, value: str) -> None:
     if not PLAIN_ID.match(pid):
         raise TutorError(f"{pid!r} is not a provider.")
     value = value.strip()
     if value and (any(c.isspace() for c in value) or len(value) > 4096):
         raise TutorError("That does not look like an API key.")
-    with _keys_lock:
-        items = _sealed()
-        if value:
-            try:
-                items[key_ref(pid)] = _seal(value)
-            except Exception as err:
-                raise TutorError(f"FormLingo could not seal the key: {err}") from None
-        elif items.pop(key_ref(pid), None) is None:
-            return
-        _write_private(config.data_dir() / KEYS_FILE, json.dumps(items, sort_keys=True).encode("utf-8"))
+    try:
+        keys.put(key_ref(pid), value)
+    except keys.SecretsError as err:
+        raise TutorError(str(err)) from None
 
 
 def key_of(pid: str) -> str:
-    with _keys_lock:
-        token = _sealed().get(key_ref(pid))
-    return _unseal(token) if token else ""
+    try:
+        return keys.get(key_ref(pid))
+    except keys.SecretsError as err:
+        raise TutorError(str(err)) from None
 
 
 def key_views(data: dict) -> dict:
-    with _keys_lock:
-        held = _sealed()
     out = {}
     for p in data["list"]:
-        key = _unseal(held[p["key_ref"]]) if p["key_ref"] in held else ""
-        out[p["id"]] = {"present": bool(key), "last4": key[-4:] if len(key) >= 8 else ""}
+        try:
+            key, error = keys.get(p["key_ref"]), ""
+        except keys.SecretsError as err:
+            key, error = "", str(err)
+        out[p["id"]] = {"present": bool(key), "last4": key[-4:] if len(key) >= 8 else "", "error": error}
     return out
 
 
@@ -358,8 +260,12 @@ class Remote:
             return f"{p['name']} has no usable address. Set it in Preferences, Providers."
         if not p.get("model"):
             return f"Choose a model for {p['name']} in Preferences, Providers."
-        if not is_local(p) and not key_of(p["id"]):
-            return f"{p['name']} needs its API key. Add it in Preferences, Providers."
+        if not is_local(p):
+            try:
+                if not key_of(p["id"]):
+                    return f"{p['name']} needs its API key. Add it in Preferences, Providers."
+            except TutorError as err:
+                return f"{p['name']}: {err}"
         return ""
 
     def label(self) -> str:

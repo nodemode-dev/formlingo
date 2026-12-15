@@ -13,6 +13,13 @@ def view(data: dict) -> dict:
     return {"active": data["active"], "list": rows}
 
 
+def _forget(pid: str) -> None:
+    try:
+        lm.key_set(pid, "")
+    except lm.TutorError as err:
+        raise CommandError(str(err)) from None
+
+
 def _keep(doc, data: dict) -> None:
     try:
         lm.check(data)
@@ -60,7 +67,10 @@ def set_provider(doc, id: str, name: str | None = None, address: str | None = No
         if fixed and base != entry["base_url"]:
             raise CommandError(f"{entry['name']}'s address is fixed.")
         if base != entry["base_url"]:
-            forgot = bool(lm.key_of(entry["id"]))
+            try:
+                forgot = bool(lm.key_of(entry["id"]))
+            except lm.TutorError as err:
+                raise CommandError(str(err)) from None
             entry["base_url"] = base
     if model is not None:
         entry["model"] = model.strip()[:200]
@@ -68,7 +78,7 @@ def set_provider(doc, id: str, name: str | None = None, address: str | None = No
         data["active"] = entry["id"]
     _keep(doc, data)
     if forgot:
-        lm.key_set(entry["id"], "")
+        _forget(entry["id"])
     return {**view(data), "id": entry["id"], "forgotKey": forgot}
 
 
@@ -87,5 +97,5 @@ def remove_provider(doc, id: str) -> dict:
     if data["active"] == id:
         data["active"] = lm.PRESETS[0].id
     _keep(doc, data)
-    lm.key_set(id, "")
+    _forget(id)
     return view(data)

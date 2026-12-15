@@ -46,7 +46,8 @@ The courses in `backend/app/learn/courses/` (Spanish, French, German, Italian, P
 | ptyprocess 0.7.0 | ISC; pure Python, the agent dock's pseudo-terminals on macOS and Linux | `backend/requirements.txt` (macOS and Linux only) |
 | pywinpty 3.0.5 | MIT; the agent dock's pseudo-terminals on Windows | `backend/requirements.txt` (Windows only) |
 | fsrs 6.3.4 (with typing-extensions) | MIT (fsrs), PSF-2.0 (typing-extensions); pure Python, review scheduling, which finishing a lesson needs | `backend/requirements.txt` |
-| cryptography 51.0.1 (with cffi and pycparser) | Apache-2.0 OR BSD-3-Clause (cryptography), MIT-0 (cffi), BSD-3-Clause (pycparser); AES-GCM for the sealed file that keeps provider keys on the desktop | `backend/requirements.txt` |
+| cryptography 51.0.1 (with cffi and pycparser) | Apache-2.0 OR BSD-3-Clause (cryptography), MIT-0 (cffi), BSD-3-Clause (pycparser); required, AES-GCM for the sealed file that keeps provider keys when no keychain answers (`backend/app/core/form_secrets.py`) | `backend/requirements.txt` |
+| keyring 25.7.0 (with jaraco.classes, jaraco.context, jaraco.functools, more-itertools; jeepney and SecretStorage on Linux; pywin32-ctypes on Windows) | MIT (keyring, jaraco, more-itertools, jeepney), BSD-3-Clause (SecretStorage, pywin32-ctypes); required, provider keys in the system keychain (`backend/app/core/form_secrets.py`) | `backend/requirements.txt` |
 | PyInstaller 6.22.3 | GPL-2.0-or-later with the bootloader exception | build tool only; the exception covers the bootloader inside the frozen engine |
 
 ### Model runtimes (engine, optional)
@@ -98,8 +99,8 @@ The APK carries `THIRD-PARTY-NOTICES.txt`, written by `setup/notices_android.py`
 | Work | Licence | Where |
 | --- | --- | --- |
 | FormPDF's Android shell (nodemode-dev/formPDF), as FormAnything carries it: the Kotlin app, the Gradle files and wrapper, `setup/build_android`, `setup/android_wheels.py`, `setup/notices_android.py` | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `android/`, `setup/` |
-| The family's shared `Termux.kt` and `EngineProvider.kt`, copied unchanged but for the package line | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `android/app/src/main/java/ai/nodemode/formlingo/` |
+| The family's shared `Termux.kt`, `EngineProvider.kt` and `SecretKey.kt`, copied unchanged but for the package line, and its key store `backend/app/core/form_secrets.py`, copied unchanged | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `android/app/src/main/java/ai/nodemode/formlingo/` |
 | Chaquopy 17.2.0 (the Gradle plugin and the runtime it embeds), with CPython 3.13 and the libraries it links (OpenSSL, SQLite, bzip2, xz, libffi) | MIT (Chaquopy), PSF-2.0 (CPython), Apache-2.0 (OpenSSL), public domain (SQLite), bzip2-1.0.6, 0BSD, MIT | inside the APK |
 | AndroidX AppCompat 1.7.1, Activity 1.10.1, WebKit 1.14.0, the Kotlin standard library 2.2.21 | Apache-2.0 | `android/app/build.gradle.kts` |
-| The engine's packages for Android (`backend/requirements_android.txt`): fastapi, starlette, pydantic and pydantic-core, uvicorn, h11, wsproto, anyio, idna, the typing packages, fsrs, pypdf, python-docx, lxml 5.3.0 | MIT, BSD-3-Clause, Apache-2.0, PSF-2.0 and BSD-3-Clause (lxml, with libxml2 and libxslt under MIT) as each package states | inside the APK |
+| The engine's packages for Android (`backend/requirements_android.txt`): fastapi, starlette, pydantic and pydantic-core, uvicorn, h11, wsproto, anyio, idna, the typing packages, fsrs, pypdf, python-docx, lxml 5.3.0, cryptography 42.0.8 with cffi 1.17.1 and pycparser (AES-GCM for the sealed provider keys) | MIT, BSD-3-Clause, Apache-2.0, PSF-2.0 and BSD-3-Clause (lxml, with libxml2 and libxslt under MIT), Apache-2.0 OR BSD-3-Clause (cryptography, with OpenSSL under Apache-2.0), MIT-0 (cffi) as each package states | inside the APK |
 | Android Gradle Plugin 8.13.2, Kotlin Gradle plugin 2.2.21, Gradle 8.14.3 | Apache-2.0 | build tools only |

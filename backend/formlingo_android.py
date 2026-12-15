@@ -30,9 +30,13 @@ def _environment(home: str, here: Path, port: int) -> Path:
     return data
 
 
-def start(home: str) -> str:
+def start(home: str, secret_key=None) -> str:
+    """secret_key: the data key FormSecretKey.load unwrapped with the Android Keystore. It stays in
+    this process; it is never put in os.environ or handed to another program."""
     if _HELD.get("address"):
         return _HELD["address"]
+    if secret_key is None:
+        raise RuntimeError("the app gave the engine no data key from the Android Keystore, so saved keys cannot be opened")
     here = Path(__file__).resolve().parent
     port = _free_port()
     data = _environment(home, here, port)
@@ -40,7 +44,9 @@ def start(home: str) -> str:
     import uvicorn
 
     log = logging.getLogger("formlingo")
-    from app.core import guard
+    from app.core import guard, keys
+
+    keys.start(android_key=bytes(secret_key))
     from app.main import app
 
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, loop="asyncio", http="h11", ws="wsproto",

@@ -9,10 +9,10 @@ FormLingo on Android tablets, Samsung DeX, Chromebooks and other large-screen An
 | Engine | `backend/` unchanged, run inside the app by Chaquopy (Python 3.13). `backend/formlingo_android.py` starts it on `127.0.0.1` at a free port, in a thread of the app's own process, with `FORMLINGO_PLATFORM=android`. |
 | Window | `frontend/dist`, staged as the package `formlingo_res`, served by the engine and shown in an Android WebView. |
 | Window key | The engine hands its key to the app, which gives it only to pages from the engine's own address (a document-start script limited to that origin), as the desktop shell does. |
-| Shell | `app/src/main/java/ai/nodemode/formlingo/`: `MainActivity` (the WebView, the form factor, shared text and files, the Termux bridge), `Engine` (starts Python once per process), `Files`, `Termux` (the family's shared bridge) and `EngineProvider` (the family's engine discovery, contract C9). |
-| Packages | `backend/requirements_android.txt`. pydantic-core is built by `setup/android_wheels.py`; lxml comes from Chaquopy's index; the rest are pure Python. |
+| Shell | `app/src/main/java/ai/nodemode/formlingo/`: `MainActivity` (the WebView, the form factor, shared text and files, the Termux bridge), `Engine` (starts Python once per process), `Files`, `Termux` (the family's shared bridge), `EngineProvider` (the family's engine discovery, contract C9) and `SecretKey` (the family's Keystore-wrapped data key), the shared files changed only on their package line. |
+| Packages | `backend/requirements_android.txt`. pydantic-core is built by `setup/android_wheels.py`; lxml, cryptography and cffi come from Chaquopy's index; the rest are pure Python. |
 
-The engine's data lives in the app's private storage (`files/FormLingo`), with the same files as the desktop data folder. Provider keys are sealed there with a key the Android Keystore makes and keeps.
+The engine's data lives in the app's private storage (`files/FormLingo`), with the same files as the desktop data folder. Provider keys are sealed there in `secrets.sealed` by the family's shared store, with a data key that the Android Keystore wraps (`FormSecretKey.load`, before Python starts) and that reaches the engine in the process, never through an environment variable. If that key cannot be unwrapped, the engine does not start and the app says why; nothing is replaced.
 
 ## What Android adds
 

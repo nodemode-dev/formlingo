@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Scenes names the provider when the tutor runs with one · 0.15.0 (src/ui/talk-panels.ts)
+
+The line under the scenes said where the tutor runs from this computer's and Ollama's state alone, and ignored the `tutor` setting. It now says "The tutor runs with [provider] ([model])" when the setting is `provider` or `provider:ID`, or when it is `auto` and only the chosen provider is ready, and the provider's own sentence when it is chosen but not ready; otherwise it says what it said, and the last fallback adds that a provider can be chosen in Preferences, Providers.
+
 ## The window on Android: form factors, the whole menu row, shared files and the Termux tab · 0.15.0 (index.html, src/ui/android.ts, src/styles/android.css, src/styles/tokens.css, src/dock-termux.ts, src/dock-adapter.ts, src/main.ts)
 
 The Android app sets `window.__FORM_PLATFORM__` (`os`, `form`, `keyboard`) before any script of the page, and the boot script in `index.html` turns it into `data-platform="android"` and `data-form` on the root before the first paint, so no layout switches after load; `ui/android.ts` updates the attribute in place when the app fires `form-platform`. Desktop form (a window at least 1024 dp wide with a mouse) is the desktop layout. Tablet and phone take the touch tokens (`--touch-*`, 36 to 52 px) in place of the control sizes, so every control grows from the same variables and nothing else is restyled. Phone keeps the side panel as its icon rail (the boot script already folds it under 900 px), drops the mark's name and keeps only the dock and Preferences among the top bar's buttons; undo, redo, search and the theme switch stay in the menus.

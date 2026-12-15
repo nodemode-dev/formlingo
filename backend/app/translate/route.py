@@ -1,3 +1,4 @@
+from app.core import config
 from app.models import store
 from app.models.catalog import MODELS, Model
 from app.models.languages import LANGUAGES
@@ -47,6 +48,8 @@ def plan(src: str, tgt: str, prefer: str = "") -> list[tuple[Model, str, str]]:
 
 def needs(src: str, tgt: str) -> str:
     a, b = LANGUAGES.get(src, (src,))[0], LANGUAGES.get(tgt, (tgt,))[0]
+    if config.is_android():
+        return f"FormLingo for Android cannot translate {a} to {b}: its translation models need a runtime that does not run on Android. Lessons, review, your phrasebook and the Talk tutor with a provider work here."
     pair = [m for m in MODELS if m.kind == "translate" and (src, tgt) in m.pairs]
     if pair:
         return f"No installed model translates {a} to {b}. Download {pair[0].title}, or M2M100 for every pair, from Models."

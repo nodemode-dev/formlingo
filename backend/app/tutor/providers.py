@@ -435,6 +435,8 @@ class Local:
         self._lock = threading.Lock()
 
     def ready(self) -> str:
+        if config.is_android():
+            return "The tutor that runs on a computer is not available on Android. Choose a provider, or Ollama by its address, in Preferences, Providers."
         m = get(LOCAL_ID)
         if m is None or not store.installed(m):
             return "The Gemma 4 E2B tutor is not installed. Download it from Models."

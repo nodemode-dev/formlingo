@@ -2,6 +2,14 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The engine runs on Android · 0.15.0 (formlingo_android.py, requirements_android.txt, app/core/config.py, app/models/runtimes.py, app/translate/route.py, app/tutor/providers.py)
+
+FormLingo is in the family's group A (contract C5): on Android, Chaquopy runs this same engine inside the app and a WebView shows the window, as in FormPDF. `formlingo_android.py` is what the Kotlin side calls: it picks a free port on 127.0.0.1, sets the data folder to the app's private files, `FORMLINGO_PLATFORM=android`, and `FORMLINGO_WINDOW_KEY_STDOUT=1` so the window key is never written into the page (the WebView adds it at document start, as the desktop shell does), serves uvicorn with h11 and wsproto on a thread, and answers the address and the window key on two lines. `alive()` lets the app clear its engine provider when the server thread ends.
+
+`requirements_android.txt` is the engine without the model runtimes and the pseudo-terminal packages: FastAPI and its parts, uvicorn with h11 and wsproto, fsrs, pypdf, python-docx with lxml. CTranslate2, faster-whisper, onnxruntime and llama.cpp have no Android build in Chaquopy's index and are not built here, so the engine's existing `runtimes` check already reports them missing; on Android its sentence says the runtime does not run on Android instead of pointing at `install-models`, a translation without a model says plainly that FormLingo for Android cannot translate, and the tutor on this device says to use a provider or Ollama by its address. Lessons, review, the phrasebook, words, quests and the Talk tutor and image reading through a provider work. Provider keys are sealed with an Android Keystore key there (see the providers entry). No pseudo-terminal package is installed, so `terminal.available()` is false and the dock opens no terminal tabs on Android.
+
+Checked on this computer with only `requirements_android.txt` in a venv: `formlingo_android.start` served, `/api/health` answered, the tutor's status gave the Android sentence, the terminal contract said unavailable, a translation answered the Android sentence, and the nine providers listed.
+
 ## OpenCode and Ollama in the agent dock, Grok named Grok Build · 0.15.0 (app/services/agent_programs.py, app/routers/terminal.py)
 
 The family's dock list (contract C3) adds OpenCode and Ollama and names xAI's program Grok Build. `agent_lookup.py` is the family's shared finder and stays as it came: the two programs are added at run time with its own `register`, with their install lines (OpenCode's installer, or `npm install -g opencode-ai` on Windows; Ollama's installer) and usual folders, and Grok's title is set to Grok Build there too. The dock contract stays 2.3.1; `/api/terminal/contract` lists the new kinds, and the window offers only the kinds the engine lists.

@@ -33,7 +33,7 @@ def _run(chat: Chat, text: str) -> dict:
     return out
 
 
-@command("talk.scenes", "List Scenes", "List the role-play scenes the tutor can play, and whether a tutor is ready on this computer or in Ollama.", read_only=True)
+@command("talk.scenes", "List Scenes", "List the role-play scenes the tutor can play, and whether a tutor is ready on this computer, in Ollama or with the chosen provider.", read_only=True)
 def list_scenes(doc) -> dict:
     return {"scenes": [{"id": s["id"], "title": s["title"], "setting": s["setting"], "about": scenes.ABOUT.get(s["id"], "")} for s in scenes.SCENES], "tutor": providers.status(), "choice": _setting(doc, "tutor", "auto")}
 

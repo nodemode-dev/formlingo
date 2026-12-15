@@ -28,6 +28,7 @@ ROUTERS = [
     ("app.routers.images", "/api"),
     ("app.routers.terminal", "/api"),
     ("app.routers.agents", "/api"),
+    ("app.routers.providers", "/api"),
     ("app.routers.chat", "/api/agent/claude"),
     ("app.routers.mcp", ""),
 ]

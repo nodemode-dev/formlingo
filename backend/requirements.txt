@@ -3,3 +3,4 @@ uvicorn[standard]==0.53.0   # the server and its websocket support; BSD-3-Clause
 ptyprocess==0.7.0; sys_platform != "win32"   # the agent dock's pseudo-terminals on macOS and Linux; ISC, pure Python
 pywinpty==3.0.5; sys_platform == "win32"   # the agent dock's pseudo-terminals on Windows (ConPTY); MIT
 fsrs==6.3.4   # review scheduling (FSRS-6), which finishing a lesson needs; MIT, pure Python
+cryptography==51.0.1   # AES-GCM for the sealed file that keeps provider keys; Apache-2.0 OR BSD-3-Clause

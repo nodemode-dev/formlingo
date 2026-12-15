@@ -46,6 +46,7 @@ The courses in `backend/app/learn/courses/` (Spanish, French, German, Italian, P
 | ptyprocess 0.7.0 | ISC; pure Python, the agent dock's pseudo-terminals on macOS and Linux | `backend/requirements.txt` (macOS and Linux only) |
 | pywinpty 3.0.5 | MIT; the agent dock's pseudo-terminals on Windows | `backend/requirements.txt` (Windows only) |
 | fsrs 6.3.4 (with typing-extensions) | MIT (fsrs), PSF-2.0 (typing-extensions); pure Python, review scheduling, which finishing a lesson needs | `backend/requirements.txt` |
+| cryptography 51.0.1 (with cffi and pycparser) | Apache-2.0 OR BSD-3-Clause (cryptography), MIT-0 (cffi), BSD-3-Clause (pycparser); AES-GCM for the sealed file that keeps provider keys on the desktop | `backend/requirements.txt` |
 | PyInstaller 6.22.3 | GPL-2.0-or-later with the bootloader exception | build tool only; the exception covers the bootloader inside the frozen engine |
 
 ### Model runtimes (engine, optional)

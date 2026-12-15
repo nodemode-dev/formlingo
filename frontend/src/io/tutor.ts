@@ -1,7 +1,11 @@
 import { api, ApiError, keyHeaders } from './api';
 
 export interface Scene { id: string; title: string; setting: string; about?: string }
-export interface TutorStatus { local: { ready: boolean; note: string }; ollama: { ready: boolean; note: string; models: string[]; url: string } }
+export interface TutorStatus {
+  local: { ready: boolean; note: string };
+  ollama: { ready: boolean; note: string; models: string[]; url: string };
+  provider: { ready: boolean; note: string; id: string; name: string; model: string };
+}
 export interface Reply { reply: string; meaning: string; correction: string; explain: string; by: string; ms: number }
 export interface Started extends Reply { chat: string; scene: { id: string; title: string }; level: string; words?: string[] }
 export interface Explained { text: string; explanation: string; by: string; ms: number }

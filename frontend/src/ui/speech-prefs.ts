@@ -41,16 +41,16 @@ addPrefSection({
     docStore.onChange(({ changed }) => { if (changed.has('settings')) paintModels(); });
     body.append(hearing);
     const tutorGroup = group('Talk tutor');
-    const tutorRow = el<HTMLLabelElement>('<label class="fx-prefs-row"><span class="fx-prefs-label">Run the tutor</span><span class="fx-prefs-ctl"><select class="fx-select" data-automation-id="preferences.tutor"><option value="auto">Automatically</option><option value="local">On this computer (Gemma 4 E2B)</option><option value="ollama">In Ollama</option></select></span></label>');
+    const tutorRow = el<HTMLLabelElement>('<label class="fx-prefs-row"><span class="fx-prefs-label">Run the tutor</span><span class="fx-prefs-ctl"><select class="fx-select" data-automation-id="preferences.tutor"><option value="auto">Automatically</option><option value="local">On this computer (Gemma 4 E2B)</option><option value="ollama">In Ollama</option><option value="provider">With the provider chosen in Providers</option></select></span></label>');
     const tutorSel = q<HTMLSelectElement>(tutorRow, 'select');
     const tutorNote = el('<p class="fx-note fx-prefs-note"></p>');
     q(tutorGroup, '.fx-prefs-rows').append(tutorRow, tutorNote);
     tutorSel.addEventListener('change', () => { void api.run('settings.set', { key: 'tutor', value: tutorSel.value }).catch(noticeError); });
     const paintTutor = (): void => {
       void tutor.scenes().then((r) => {
-        setValue(tutorSel, r.choice.startsWith('ollama') ? 'ollama' : r.choice);
-        const l = r.tutor.local, o = r.tutor.ollama;
-        setText(tutorNote, `This computer: ${l.ready ? 'ready' : l.note} Ollama: ${o.ready ? `ready, ${o.models.join(', ')}` : o.note}`);
+        setValue(tutorSel, r.choice.startsWith('ollama') ? 'ollama' : r.choice.startsWith('provider') ? 'provider' : r.choice);
+        const l = r.tutor.local, o = r.tutor.ollama, p = r.tutor.provider;
+        setText(tutorNote, `This computer: ${l.ready ? 'ready' : l.note} Ollama: ${o.ready ? `ready, ${o.models.join(', ')}` : o.note} ${p.name}: ${p.ready ? `ready, ${p.model}` : p.note}`);
       }, () => undefined);
     };
     body.append(tutorGroup);

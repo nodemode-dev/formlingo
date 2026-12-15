@@ -178,6 +178,9 @@ body.theme-light .fl-cta { box-shadow: none; }
 .fl-pref-meter { width: 120px; height: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--bg-tertiary); }
 .fl-pref-meter > span { display: block; width: 100%; height: 100%; background: var(--accent-color); transform: scaleX(var(--fl-level, 0)); transform-origin: left; }
 .fl-pref-heard { min-height: 36px; }
+.fl-provider-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.fl-provider-acts .cv-btn[hidden] { display: none; }
+.fl-provider-said { min-height: calc(2 * var(--fs-12) * 1.4); }
 .fl-pref-open { justify-self: start; align-self: flex-start; width: auto; }
 .fl-status-dl { height: 18px; padding: 0 var(--space-2); border: var(--line-w) solid var(--accent-line); border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-ink); font-size: var(--fs-11); font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap; }
 .fl-status-dl[hidden] { display: none; }

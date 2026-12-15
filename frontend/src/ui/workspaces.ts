@@ -97,7 +97,7 @@ onShellMounted(({ hosts }) => {
     tabs.set(name, b);
   }
   hosts.sideFoot.append(
-    el(`<button class="fl-side-item" type="button" data-cmd="window.preferences.network" title="Local only: nothing leaves this computer unless you download a model or join formai.quest" aria-label="Local only">${icon('pfNetwork', 16)}<span class="fl-side-label">Local only</span></button>`),
+    el(`<button class="fl-side-item" type="button" data-cmd="window.preferences.network" title="Local only: nothing leaves this computer unless you download a model, choose a provider for the tutor or join formai.quest" aria-label="Local only">${icon('pfNetwork', 16)}<span class="fl-side-label">Local only</span></button>`),
     el(`<button class="fl-side-item" type="button" data-cmd="window.preferences" title="Preferences" aria-label="Preferences" aria-haspopup="dialog" data-automation-id="side.preferences">${icon('settings', 16)}<span class="fl-side-label">Preferences</span></button>`),
   );
   const fold = hosts.sideFold;

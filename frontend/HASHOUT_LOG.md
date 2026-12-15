@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Preferences, Providers · 0.15.0 (src/ui/providers-prefs.ts, src/ui/speech-prefs.ts, src/io/tutor.ts, src/ui/prefs.ts, src/ui/workspaces.ts)
+
+The engine's tutor path now takes the family's providers (contract C2), so Preferences gains a Providers section: one select for the provider (choosing one makes it the active one, as the engine's `active` is the one the person edits and uses), its name for a provider of your own, its address (read-only for the fixed presets), its model with a list filled by List models, its key and the add and remove buttons. Every row exists from the first paint and is filled in place; the select's options are patched by id; the line under the buttons reserves two lines so a key's state or a model count never moves the rows below. The key box is a password field that is cleared after Keep key and never filled from the engine, which returns only whether a key is kept and its last four characters.
+
+Speech, Talk tutor gains "With the provider chosen in Providers", and its note names the provider's state beside this computer's and Ollama's. Network and the side panel's Local only line now say that the tutor's words and images go to a provider's address when it is the one used.
+
 ## On a Mac the window can be dragged by its top bar, and its buttons stay at the right · 0.14.1 (src/styles/formlingo.css, src/app.ts, index.html, src/ui/native-menu.ts)
 
 The owner reported that on macOS the window could not be moved at all. The top bar is a grid of four columns: the brand, the in-window menus, the title (the one column that stretches) and the buttons. On a Mac the menus are the system's, so `.fl-menubar-host` is `display: none`, and a grid skips an item that is not displayed: the title moved into the menus' column and the buttons' box into the stretching one. The box then covered the bar from the brand to the right edge, with its buttons drawn at its left beside the brand. A click on that box is a click on a child of the bar, and the bar's drag mark was the bare `data-tauri-drag-region`, which Tauri honours only for a click on the marked element itself. So nothing in the bar dragged the window but the strip under the window buttons and the title's own few pixels.

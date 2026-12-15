@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Android dock reaches Ollama by its address · 0.15.0 (src/dock-ollama.ts, src/dock-adapter.ts, src/styles/android.css)
+
+formcel and formfabric give their Android dock an Ollama tab, and FormLingo's had only Providers and Termux agents, so Ollama on Android meant finding the Ollama row in Preferences. The tab (Android only, registered with `addDockTab` before the Termux tab) shows the Ollama provider's address and model. Load Models saves the address with `providers.set` and asks `/api/providers/models/ollama`, so the server answering is the check; choosing a model saves it with `use: true`, making Ollama the chosen provider, and Send the tutor to Ollama sets `tutor` to `provider:ollama`. It paints with `patchList` and `setValue` and repaints only on a settings change, and the address field is left alone while it has focus.
+
 ## Scenes names the provider when the tutor runs with one · 0.15.0 (src/ui/talk-panels.ts)
 
 The line under the scenes said where the tutor runs from this computer's and Ollama's state alone, and ignored the `tutor` setting. It now says "The tutor runs with [provider] ([model])" when the setting is `provider` or `provider:ID`, or when it is `auto` and only the chosen provider is ready, and the provider's own sentence when it is chosen but not ready; otherwise it says what it said, and the last fallback adds that a provider can be chosen in Preferences, Providers.

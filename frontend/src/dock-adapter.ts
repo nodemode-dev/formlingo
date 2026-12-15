@@ -3,6 +3,7 @@ import type { DockAdapter, DockAgentStatus, DockChannel, DockChatEvent, DockErro
 import { Dock } from './dock/dock';
 import { openOutsideAgents } from './dock-outside';
 import { dockTabs } from './dock-providers';
+import './dock-ollama';
 import './dock-termux';
 import { onAndroid } from './ui/android';
 import { ApiError, keyHeaders } from './io/api';

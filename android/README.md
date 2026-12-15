@@ -18,7 +18,7 @@ The engine's data lives in the app's private storage (`files/FormLingo`), with t
 
 - The window knows its form factor: before its first script runs, the app sets `window.__FORM_PLATFORM__ = {os: "android", form, keyboard}`, where form is `desktop` (at least 1024 dp wide with a mouse or touchpad), `tablet` (at least 600 dp) or `phone`, and fires `form-platform` when that changes. The full menu row shows on every form factor, with or without a keyboard, and scrolls sideways when it does not fit. Tablets get touch-sized controls; phones get one column, with the side panel folded to its icons.
 - Open or share a text, Markdown, subtitle, PDF, Word or image file to FormLingo and it is copied into the app's Inbox (from `content:` addresses only, up to 50 MB) and opened as on the desktop; shared text opens in Translate.
-- The agent dock has Providers (the language model services in Preferences, Ollama by its address among them) and Termux agents.
+- The agent dock has Providers (the language model services in Preferences), Ollama (a server in Termux or on another computer by its address: Load Models asks it for its models, choosing one makes Ollama the chosen provider, and one button sends the tutor to it) and Termux agents.
 - The Talk tutor and reading text in images use the provider chosen in Preferences, Providers, or Ollama by its address.
 
 ## Agents through Termux

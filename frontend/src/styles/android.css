@@ -22,3 +22,7 @@
 .fl-termux-steps { margin: 0; padding-left: var(--space-5); color: var(--text-primary); font-size: var(--fs-12); }
 .fl-termux-steps[hidden] { display: none; }
 .fl-termux .fl-dock-row { grid-template-columns: minmax(0, 1fr) auto; cursor: default; }
+
+.fl-ollama-body { display: grid; align-content: start; gap: var(--space-2); min-height: 0; overflow-y: auto; }
+.fl-ollama-row { display: grid; grid-template-columns: 6em minmax(0, 1fr); align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: var(--fs-12); }
+.fl-ollama-said { min-height: calc(2 * var(--fs-12) * var(--lh)); margin: 0; }

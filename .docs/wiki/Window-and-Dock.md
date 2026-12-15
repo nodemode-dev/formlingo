@@ -12,7 +12,7 @@ The window is vanilla TypeScript built by Vite. It is a set of panels arranged i
 | `frontend/src/ui/commands.ts`, `menus.ts`, `command-palette.ts` | The command table, the menu bar (also the macOS global menu) and the palette |
 | `frontend/src/ui/titlebar.ts` | The window buttons and resize edges of FormLingo's own titlebar on Linux and Windows, and the Linux setting for the desktop's titlebar |
 | `frontend/src/ui/providers-prefs.ts`, `frontend/src/dock-providers.ts` | Preferences, Providers and the dock's Providers tab |
-| `frontend/src/ui/android.ts`, `frontend/src/styles/android.css`, `frontend/src/dock-termux.ts` | The form factor on Android, the shared files and text, and the Termux agents tab |
+| `frontend/src/ui/android.ts`, `frontend/src/styles/android.css`, `frontend/src/dock-termux.ts`, `frontend/src/dock-ollama.ts` | The form factor on Android, the shared files and text, the Termux agents tab and the Ollama tab (a server by its address) |
 | `frontend/src/ui/dom.ts` | `el`, `q`, `patchList` and the `set*` helpers that change one property only when it differs |
 | `frontend/src/ui/prefs.ts` | Preferences, with the Network section that says what is sent |
 | `frontend/src/dock/` | The shared FormVFX dock module, pinned by hash in `MANIFEST.json`; edit it only through the family |

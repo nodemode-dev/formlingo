@@ -1,6 +1,6 @@
 ---
 name: formlingo-harness
-description: "Use when asked to install, set up, boot, verify, debug or extend the FormLingo repository on macOS, Linux or Windows (the formlingo launcher, formlingo_engine.py, the learning and translation engine, local models), or to run its verification checks before a pull request, or to wire a new command into the catalogue and MCP. Works on the checkout itself as a developer agent: the ./formlingo dispatcher and setup scripts, ports 5430, 5431 and 8430, the engine selfcheck, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens only, no emoji, HASHOUT logs, one commit identity), and the three places a feature is added: a command, a router and a pane. Not for saving phrases or managing models in a running FormLingo through MCP; that is the formlingo-driving skill."
+description: "Use when asked to install, set up, boot, verify, debug or extend the FormLingo repository on macOS, Linux or Windows (the formlingo launcher, formlingo_engine.py, the learning and translation engine, local models), or to run its verification checks before a pull request, or to wire a new command into the catalogue and MCP. Works on the checkout itself as a developer agent: the ./formlingo dispatcher and setup scripts, ports 5430, 5431 and 8430, the engine selfcheck, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens only, no emoji, HASHOUT logs, one commit identity), and the three places a feature is added: a command, a router and a pane; also the Android app, model providers and the titlebar. Not for saving phrases or managing models in a running FormLingo through MCP; that is the formlingo-driving skill."
 license: Apache-2.0
 metadata:
   product: FormLingo
@@ -24,6 +24,7 @@ The pack never repeats what the code can tell you. Command names come from the c
 | Adding or changing a command of the catalogue, and the MCP tool and references made from it | `sub-skills/add-command/SUB-SKILL.md` |
 | Adding an engine route under `/api`, its guard and where it is mounted | `sub-skills/add-router/SUB-SKILL.md` |
 | Adding a pane or another part of the window without a flash | `sub-skills/add-pane/SUB-SKILL.md` |
+| The Android app and its build, language model providers and keys, the dock's programs, the titlebar and menus | `sub-skills/android-providers-menus/SUB-SKILL.md` |
 
 For any task that edits files, load `laws-and-logs` as well as the specialist. It is short and its rules are not negotiable.
 

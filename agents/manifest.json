@@ -167,6 +167,7 @@
         "models",
         "own-lessons",
         "phrasebook-and-commands",
+        "providers-and-android",
         "quests",
         "speech",
         "talk",
@@ -179,6 +180,7 @@
         "add-command",
         "add-pane",
         "add-router",
+        "android-providers-menus",
         "install-and-boot",
         "laws-and-logs",
         "verify"

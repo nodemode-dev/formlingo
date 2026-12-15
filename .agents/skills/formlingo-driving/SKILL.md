@@ -1,6 +1,6 @@
 ---
 name: formlingo-driving
-description: "Use when asked to translate offline, save or tidy phrases, read or clear translation history, hear or transcribe speech, read and translate text in a photo, sign or menu, run a lesson or review, make lessons from your own text or files, start a role play with the local tutor, check today's quests or formai.quest, or download, check or remove models (Whisper, Gemma, OPUS-MT) in FormLingo, through its MCP server (./formlingo mcp, or the engine's /mcp route from a dock tab). Operates a running FormLingo: the first call (formlingo_status), the fixed tools and the cmd_ tool made for each catalogue command, the person's approval of changes, results and refusals, and one sub-skill per area. Also for registering the formlingo MCP server with Claude Code, Codex, Cursor or Antigravity, or working from a tab of FormLingo's agent dock. Not for changing FormLingo's source code, installing or building it (formlingo-harness)."
+description: "Use when asked to translate offline, save or tidy phrases, read or clear translation history, hear or transcribe speech, read and translate text in a photo, sign or menu, run a lesson or review, make lessons from your own text or files, start a role play with the local tutor, check today's quests or formai.quest, download, check or remove models (Whisper, Gemma, OPUS-MT), or choose the tutor's model provider in FormLingo, also on Android, through its MCP server (./formlingo mcp, or the engine's /mcp route from a dock tab). Operates a running FormLingo: the first call (formlingo_status), the fixed tools and the cmd_ tool made for each catalogue command, the person's approval of changes, results and refusals, and one sub-skill per area. Also for registering the formlingo MCP server with Claude Code, Codex, Cursor or Antigravity, or working from a tab of FormLingo's agent dock. Not for changing FormLingo's source code, installing or building it (formlingo-harness)."
 license: Apache-2.0
 metadata:
   product: FormLingo
@@ -27,6 +27,7 @@ FormLingo keeps one document of collections (phrasebook, history, decks, words, 
 | Lessons from the person's own text, files, recordings or photos; writing, adding, sharing and removing lesson packs | `sub-skills/own-lessons/SUB-SKILL.md` |
 | Daily quests, and formai.quest (consent, rounds, sending answers) | `sub-skills/quests/SUB-SKILL.md` |
 | Working from a tab of the agent dock, beside a person in the open window | `sub-skills/agent-dock/SUB-SKILL.md` |
+| Language model providers and their models, where the tutor runs, the dock's programs, the menus, and FormLingo for Android | `sub-skills/providers-and-android/SUB-SKILL.md` |
 
 ## Core loop
 

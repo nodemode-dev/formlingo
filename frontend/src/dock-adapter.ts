@@ -3,6 +3,8 @@ import type { DockAdapter, DockAgentStatus, DockChannel, DockChatEvent, DockErro
 import { Dock } from './dock/dock';
 import { openOutsideAgents } from './dock-outside';
 import { dockTabs } from './dock-providers';
+import './dock-termux';
+import { onAndroid } from './ui/android';
 import { ApiError, keyHeaders } from './io/api';
 import { chatApi, chatSocket } from './io/chat-api';
 import { live } from './io/live';
@@ -33,7 +35,7 @@ const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'curso
 const AGENT_KINDS_FROM = [2, 2];
 const GROK_FROM = [2, 3];
 const INSTALLS: Array<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok Build'], ['opencode', 'OpenCode'], ['ollama', 'Ollama']];
-let offered: Array<DockKind | Extra> = [...ALL];
+let offered: Array<DockKind | Extra> = onAndroid() ? [] : [...ALL];
 
 const atLeast = (version: string, want: number[]): boolean => {
   const have = version.split('.').map((n) => Number.parseInt(n, 10) || 0);
@@ -42,6 +44,7 @@ const atLeast = (version: string, want: number[]): boolean => {
 };
 
 async function engineOffers(): Promise<Array<DockKind | Extra>> {
+  if (onAndroid()) return [];
   try {
     const c = await terminalApi.contract();
     if (!c.available) return ['chat'];
@@ -190,6 +193,7 @@ onShellMounted(({ hosts }) => {
       summary: 'Open a new shell tab in the agent dock.',
       icon: 'terminal',
       group: 'Window',
+      enabled: () => !onAndroid(),
       run: () => {
         focus.invite();
         void dock.newTerminal();
@@ -201,6 +205,7 @@ onShellMounted(({ hosts }) => {
       summary: `Run the maker's install command for ${name} in a new tab of the agent dock, where you see the command and its output. FormLingo opens ${name} when it is done.`,
       icon: 'terminal',
       group: 'Window',
+      enabled: () => !onAndroid(),
       run: () => {
         focus.invite();
         if (!dock.isOpen()) dock.toggle(true, 'none');

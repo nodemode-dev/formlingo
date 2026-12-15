@@ -2,6 +2,16 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The window on Android: form factors, the whole menu row, shared files and the Termux tab · 0.15.0 (index.html, src/ui/android.ts, src/styles/android.css, src/styles/tokens.css, src/dock-termux.ts, src/dock-adapter.ts, src/main.ts)
+
+The Android app sets `window.__FORM_PLATFORM__` (`os`, `form`, `keyboard`) before any script of the page, and the boot script in `index.html` turns it into `data-platform="android"` and `data-form` on the root before the first paint, so no layout switches after load; `ui/android.ts` updates the attribute in place when the app fires `form-platform`. Desktop form (a window at least 1024 dp wide with a mouse) is the desktop layout. Tablet and phone take the touch tokens (`--touch-*`, 36 to 52 px) in place of the control sizes, so every control grows from the same variables and nothing else is restyled. Phone keeps the side panel as its icon rail (the boot script already folds it under 900 px), drops the mark's name and keeps only the dock and Preferences among the top bar's buttons; undo, redo, search and the theme switch stay in the menus.
+
+The menu row (contract C4, revised): on Android the full row of top-level menus shows on every form factor, with or without a keyboard; the title column is dropped and the row scrolls sideways inside its column when it does not fit. There is no titlebar class on Android, as there is no Tauri there.
+
+Shared and opened files: the app copies them into the engine's Inbox and calls `__formlingoOpen(path)`, which goes through `openPaths`, the same path as a dropped file, so every opener (Translate, Make, Images) decides as on the desktop; an empty path means the copy failed and a toast says what FormLingo opens. Shared text calls `__formlingoShare`, which opens Translate with it.
+
+The dock on Android offers no built-in kinds (there is no shell, no claude program and no terminal library), so it opens on its app tabs: Providers, and Termux agents, which asks the app's bridge (`FormlingoAndroid`) which agents Termux has and lists only those, each with a Start button, or shows the two setup steps. Rows and steps are patched by key. New Terminal Tab and the Install commands are disabled on Android, so no menu item there does nothing.
+
 ## The top bar is the titlebar on Linux and Windows; macOS never draws menus in the window · 0.15.0 (index.html, src/app.ts, src/ui/titlebar.ts, src/ui/prefs.ts, src/ui/native-menu.ts, src/styles/formlingo.css, src/styles/tokens.css)
 
 FormLingo's top bar was already one row with the mark, the menus, the centred title and the tools, under the system's frame. With the frame gone on Linux and Windows (contract C4) it is the titlebar: it gains minimise, maximise or restore and close at the far right (`.fl-caption`), the whole bar is a deep drag region (double-click maximises, as Tauri's drag region does), and eight thin grips (`.fl-edges`) start a resize from each side and corner. The boot script in `index.html` sets `has-own-titlebar` or `has-desktop-titlebar` from what the shell told the page, before the first paint; on a Mac it sets neither, so a Mac window never has caption buttons or edges, not even for a frame. The caption and edges exist in the shell markup from the start and are shown by those classes only.

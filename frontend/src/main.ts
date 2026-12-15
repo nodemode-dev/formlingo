@@ -25,6 +25,7 @@ import './ui/titlebar';
 import './ui/status';
 import './ui/desktop-entry';
 import './ui/drop';
+import './ui/android';
 import './dock-adapter';
 
 startApp();

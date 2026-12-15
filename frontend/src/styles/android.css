@@ -1,0 +1,24 @@
+:root[data-platform="android"] .fl-titlebar { grid-template-columns: auto minmax(0, 1fr) auto; }
+:root[data-platform="android"] .fl-doc-title { display: none; }
+:root[data-platform="android"] .fl-titlebar > .fl-tools { grid-area: 1 / 3; }
+:root[data-platform="android"] .fl-menubar-host { min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+:root[data-platform="android"] .cv-menubar { flex: none; flex-wrap: nowrap; }
+:root[data-platform="android"] .cv-menu-btn { flex: none; }
+
+:root[data-form="tablet"], :root[data-form="phone"] {
+  --ctl-sm: var(--touch-sm);
+  --ctl-md: var(--touch-md);
+  --ctl: var(--touch);
+  --ctl-lg: var(--touch-lg);
+  --cv-titlebar-h: var(--touch-title-h);
+  --chip: var(--touch-md);
+}
+
+:root[data-form="phone"] .fl-brand-name, :root[data-form="phone"] .fl-tools-gap { display: none; }
+:root[data-form="phone"] .fl-tools .ui-icon-btn:not([data-cmd="dock.toggle"]):not([data-cmd="window.preferences"]) { display: none; }
+
+.fl-termux-body { display: grid; align-content: start; gap: var(--space-2); min-height: 0; overflow-y: auto; }
+.fl-termux-said { min-height: calc(2 * var(--fs-12) * var(--lh)); margin: 0; }
+.fl-termux-steps { margin: 0; padding-left: var(--space-5); color: var(--text-primary); font-size: var(--fs-12); }
+.fl-termux-steps[hidden] { display: none; }
+.fl-termux .fl-dock-row { grid-template-columns: minmax(0, 1fr) auto; cursor: default; }

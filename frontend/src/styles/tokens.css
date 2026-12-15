@@ -304,6 +304,11 @@ body.theme-light .cv-menu, body.theme-light .cv-dialog, body.theme-light .cv-toa
   --edge-w: 4px;
   --edge-corner: 10px;
   --z-edges: var(--z-chrome);
+  --touch-sm: 36px;
+  --touch-md: 40px;
+  --touch: 44px;
+  --touch-lg: 48px;
+  --touch-title-h: 52px;
   --status-h: var(--cv-status-h);
   --status-rev-w: 15ch;
   --panel-w: 264px;

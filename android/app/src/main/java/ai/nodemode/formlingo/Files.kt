@@ -1,5 +1,6 @@
 package ai.nodemode.formlingo
 
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -39,6 +40,7 @@ object Files {
     }.getOrNull() ?: uri.lastPathSegment?.substringAfterLast('/')
 
     fun bringIn(context: Context, uri: Uri): File? = runCatching {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) return null
         val given = displayName(context, uri)?.let { unsafe.replace(it, "_").trim('.', ' ') }.orEmpty().take(NAME_MAX)
         val typed = context.contentResolver.getType(uri)?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
         val ext = given.substringAfterLast('.', "").lowercase().takeIf { it in opens } ?: typed?.lowercase()?.takeIf { it in opens } ?: return null

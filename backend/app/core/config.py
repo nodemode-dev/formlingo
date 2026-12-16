@@ -87,6 +87,10 @@ def is_desktop() -> bool:
     return os.environ.get("FORMLINGO_DESKTOP") == "1"
 
 
+def is_android() -> bool:
+    return os.environ.get("FORMLINGO_PLATFORM") == "android"
+
+
 def cors_origins() -> list[str]:
     raw = os.environ.get("FORMLINGO_CORS_ORIGINS")
     if raw:

@@ -2,6 +2,10 @@ import { onShellMounted } from './app';
 import type { DockAdapter, DockAgentStatus, DockChannel, DockChatEvent, DockErrorKind, DockKind, DockTerminal } from './dock/adapter';
 import { Dock } from './dock/dock';
 import { openOutsideAgents } from './dock-outside';
+import { dockTabs } from './dock-providers';
+import './dock-ollama';
+import './dock-termux';
+import { onAndroid } from './ui/android';
 import { ApiError, keyHeaders } from './io/api';
 import { chatApi, chatSocket } from './io/chat-api';
 import { live } from './io/live';
@@ -22,17 +26,17 @@ const windowKeyFromTerminal = (e: KeyboardEvent): boolean => {
 import { icon } from './ui/icons';
 import { onTheme } from './ui/themes';
 
-type Extra = 'antigravity' | 'grok';
+type Extra = 'antigravity' | 'grok' | 'opencode' | 'ollama';
 
 const WORDS = { app: 'FormLingo', noun: 'lessons and translations', start: './formlingo' } as const;
 const LEAD = "Ask Claude Code to make a lesson, translate a file or explain an answer. It works through FormLingo's commands, and every change shows in the window.";
 
 const CODES: Record<string, DockErrorKind> = { refused: 'refused', unreachable: 'unreachable', not_installed: 'notInstalled', old_engine: 'oldEngine', busy: 'busy' };
-const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
+const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok', 'opencode', 'ollama'];
 const AGENT_KINDS_FROM = [2, 2];
 const GROK_FROM = [2, 3];
-const INSTALLS: Array<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
-let offered: Array<DockKind | Extra> = [...ALL];
+const INSTALLS: Array<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok Build'], ['opencode', 'OpenCode'], ['ollama', 'Ollama']];
+let offered: Array<DockKind | Extra> = onAndroid() ? [] : [...ALL];
 
 const atLeast = (version: string, want: number[]): boolean => {
   const have = version.split('.').map((n) => Number.parseInt(n, 10) || 0);
@@ -41,10 +45,11 @@ const atLeast = (version: string, want: number[]): boolean => {
 };
 
 async function engineOffers(): Promise<Array<DockKind | Extra>> {
+  if (onAndroid()) return [];
   try {
     const c = await terminalApi.contract();
     if (!c.available) return ['chat'];
-    if (atLeast(c.contract, GROK_FROM)) return [...ALL];
+    if (atLeast(c.contract, GROK_FROM)) return Array.isArray(c.kinds) ? ALL.filter((k) => k === 'chat' || c.kinds.includes(k)) : [...ALL];
     return atLeast(c.contract, AGENT_KINDS_FROM) ? ALL.filter((k) => k !== 'grok') : ALL.filter((k) => k !== 'antigravity' && k !== 'grok');
   } catch (err) {
     return errorKind(err) === 'oldEngine' ? ['chat', 'shell', 'claude'] : [...ALL];
@@ -96,6 +101,7 @@ function errorKind(err: unknown): DockErrorKind | null {
 export function formlingoDock(): DockAdapter<Extra> {
   return {
     words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'add a note that says hello', start: WORDS.start },
+    strings: { grok: 'Grok Build' },
     placement: {
       mode: 'own',
       storage: { key: 'formlingo.agentDock' },
@@ -105,7 +111,7 @@ export function formlingoDock(): DockAdapter<Extra> {
     chordLabel: () => keyLabel(DOCK_KEYS),
     isDockChord: (e) => comboOf(e) === DOCK_KEYS,
     passKey: windowKeyFromTerminal,
-    tabs: () => ({ builtin: offered }),
+    tabs: () => ({ builtin: offered, own: dockTabs() }),
     classes: { iconButton: 'ui-icon-btn', button: 'ui-btn', primaryButton: 'ui-btn ui-btn-primary', input: 'ui-input', select: 'ui-input', note: 'ui-note' },
     t: (_key, english) => english.replace(/\{(app|noun|start)\}/g, (_m, name: string) => WORDS[name as keyof typeof WORDS] ?? ''),
     onTheme: (handler) => { onTheme(() => handler()); },
@@ -174,7 +180,7 @@ onShellMounted(({ hosts }) => {
     {
       id: 'dock.toggle',
       title: 'Agent Dock',
-      summary: `Show or hide the agent dock (${keyLabel(DOCK_KEYS)}): a terminal, Claude Code, Codex, Cursor, Antigravity and Grok with FormLingo connected. Tabs keep running while it is hidden.`,
+      summary: `Show or hide the agent dock (${keyLabel(DOCK_KEYS)}): a terminal, Claude Code, Codex, Cursor, Antigravity, Grok Build and OpenCode with FormLingo connected, Ollama, and your language model providers. Tabs keep running while it is hidden.`,
       icon: 'terminal',
       group: 'Window',
       run: () => {
@@ -188,6 +194,7 @@ onShellMounted(({ hosts }) => {
       summary: 'Open a new shell tab in the agent dock.',
       icon: 'terminal',
       group: 'Window',
+      enabled: () => !onAndroid(),
       run: () => {
         focus.invite();
         void dock.newTerminal();
@@ -199,6 +206,7 @@ onShellMounted(({ hosts }) => {
       summary: `Run the maker's install command for ${name} in a new tab of the agent dock, where you see the command and its output. FormLingo opens ${name} when it is done.`,
       icon: 'terminal',
       group: 'Window',
+      enabled: () => !onAndroid(),
       run: () => {
         focus.invite();
         if (!dock.isOpen()) dock.toggle(true, 'none');

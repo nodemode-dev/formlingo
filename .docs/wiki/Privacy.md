@@ -23,7 +23,7 @@ Leaving Quests stops both fetching and sending. `quest.leave` with `forget` also
 
 ## Agents
 
-Agents you run (Claude Code, Codex, Cursor, Antigravity, Grok) reach FormLingo's data through its MCP server. What they do with it is up to them and their makers. A change asked for by an agent outside the window waits until you allow it there. You can block outside agents altogether.
+Agents you run (Claude Code, Codex, Cursor, Antigravity, Grok Build, OpenCode) reach FormLingo's data through its MCP server. When the Talk tutor uses a provider you chose in Preferences, Providers, what you say to it and the images you ask it to read go to that provider's address with your key; keys are sealed in the data folder and no command reads them. What they do with it is up to them and their makers. A change asked for by an agent outside the window waits until you allow it there. You can block outside agents altogether.
 
 ## Where the data is
 

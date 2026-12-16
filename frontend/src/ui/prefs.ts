@@ -3,6 +3,7 @@ import { entryKnown, setEntry } from './desktop-entry';
 import { confirmAction, Dialog } from './dialogs';
 import { el, q, setChecked, setClass, setHidden, setText, setValue } from './dom';
 import { icon } from './icons';
+import { titlebarMode, titlebarSettingOffered, useDesktopTitlebar } from './titlebar';
 import { DEFAULT_ACCENT, FAMILY_THEMES, readChoice, RETIRED, setAccent, setIntensity, setTheme, STORAGE_KEY, themeProfile, THEMES } from './themes';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 
@@ -255,6 +256,15 @@ export class Preferences {
       q(home, '.fx-prefs-rows').appendChild(entryRow);
       entryBox = eb;
     }
+    let barBox: HTMLInputElement | null = null;
+    if (titlebarSettingOffered()) {
+      const barRow = el<HTMLLabelElement>('<label class="fx-prefs-row"><span class="fx-prefs-label">Use the desktop\'s titlebar</span><span class="fx-prefs-ctl"><input type="checkbox" class="fx-check" data-automation-id="preferences.desktopTitlebar"></span></label>');
+      const bb = q<HTMLInputElement>(barRow, 'input');
+      bb.checked = titlebarMode() === 'desktop';
+      bb.addEventListener('change', () => void useDesktopTitlebar(bb.checked).then((on) => setChecked(bb, on), () => setChecked(bb, titlebarMode() === 'desktop')));
+      q(home, '.fx-prefs-rows').append(barRow, el('<p class="fx-note fx-prefs-note">On, your desktop draws the window\'s frame and title, and FormLingo\'s menus sit in their own row under it. Kept for the next start.</p>'));
+      barBox = bb;
+    }
     const reset = groupEl('Reset');
     const btn = el<HTMLButtonElement>('<button class="cv-btn cv-btn-danger fx-prefs-reset" type="button" data-automation-id="preferences.resetAll">Reset All Preferences...</button>');
     q(reset, '.fx-prefs-rows').append(btn, el('<p class="fx-note fx-prefs-note">Clears the appearance, the panel layout, Home choices and every other setting this window keeps. Your courses, words, history and downloaded models are not touched.</p>'));
@@ -269,6 +279,7 @@ export class Preferences {
     return () => {
       setChecked(box, homePref('autoShowHome'));
       if (entryBox) setChecked(entryBox, entryKnown()?.enabled ?? entryBox.checked);
+      if (barBox) setChecked(barBox, titlebarMode() === 'desktop');
     };
   }
 
@@ -347,6 +358,7 @@ export class Preferences {
     q(g, '.fx-prefs-rows').append(
       el('<p class="fx-note fx-prefs-note">Nothing, unless you ask. Lessons, reviews, translations, speech and your words stay on this computer. FormLingo talks only to its own engine on 127.0.0.1.</p>'),
       el('<p class="fx-note fx-prefs-note">The network is used when you press Download in Models: each file comes from the address shown beside it and is checked against its pinned SHA-256 before it is used.</p>'),
+      el('<p class="fx-note fx-prefs-note">When the Talk tutor uses the provider chosen in Providers (because you chose it in Speech, or because Automatically finds nothing ready on this computer or in Ollama and the provider has its model and key), what you say to the tutor and the images you ask it to read go to that provider\'s address, with its key.</p>'),
       el('<p class="fx-note fx-prefs-note">And only if you join formai.quest (Learn, Quests): FormLingo then downloads sentences signed by formai.quest at most once an hour, and sends the answers you give in a round, with an anonymous key and the name you chose. Leave Quests to stop both.</p>'),
     );
     body.append(g);

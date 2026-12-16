@@ -17,12 +17,15 @@ import './ui/prefs';
 import './ui/interface-size';
 import './ui/language-prefs';
 import './ui/speech-prefs';
+import './ui/providers-prefs';
 import './ui/models-prefs';
 import './ui/help';
 import './ui/topbar';
+import './ui/titlebar';
 import './ui/status';
 import './ui/desktop-entry';
 import './ui/drop';
+import './ui/android';
 import './dock-adapter';
 
 startApp();

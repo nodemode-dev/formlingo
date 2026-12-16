@@ -12,8 +12,15 @@ from app.core import config, guard
 from app.services import agent_lookup, terminal
 
 CONTRACT = "2.3.1"
-KINDS = ("claude", "codex", "cursor", "antigravity", "grok")
-OVERRIDES = {"claude": ("FORMLINGO_CLAUDE_BIN",), "codex": ("FORMLINGO_CODEX_BIN",), "cursor": ("FORMLINGO_CURSOR_BIN",), "antigravity": ("FORMLINGO_ANTIGRAVITY_BIN",), "grok": ("FORMLINGO_GROK_BIN",)}
+KINDS = ("claude", "codex", "cursor", "antigravity", "grok", "opencode", "ollama")
+OVERRIDES = {"claude": ("FORMLINGO_CLAUDE_BIN",), "codex": ("FORMLINGO_CODEX_BIN",), "cursor": ("FORMLINGO_CURSOR_BIN",), "antigravity": ("FORMLINGO_ANTIGRAVITY_BIN",), "grok": ("FORMLINGO_GROK_BIN",),
+             "opencode": ("FORMLINGO_OPENCODE_BIN",), "ollama": ("FORMLINGO_OLLAMA_BIN",)}
+agent_lookup.register("opencode", "OpenCode", ("opencode",), setting="opencodeBin", install="curl -fsSL https://opencode.ai/install | bash",
+                      install_windows="npm install -g opencode-ai", home=(".opencode/bin",), windows=("home:.opencode/bin",))
+agent_lookup.register("ollama", "Ollama", ("ollama",), setting="ollamaBin", install="curl -fsSL https://ollama.com/install.sh | sh",
+                      install_windows="irm https://ollama.com/install.ps1 | iex", windows=("local:Programs/Ollama",), mac_files=("Ollama.app/Contents/Resources/ollama",))
+agent_lookup.PROGRAMS["grok"]["title"] = "Grok Build"
+OPENCODE_VAR = "OPENCODE_CONFIG"
 SHELL_WAIT = 10.0
 CHECK_WAIT = 15.0
 CACHE_SECONDS = 60.0
@@ -22,11 +29,11 @@ TOKEN_VAR = "FORMLINGO_TAB_TOKEN"
 MCP_URL_VAR = "FORMLINGO_MCP_URL"
 HEADER = "X-FormLingo-Token"
 SCOPE = ("/mcp",)
-OWN_FOLDER = ("cursor", "antigravity", "grok")
+OWN_FOLDER = ("cursor", "antigravity", "grok", "opencode")
 TAB_FILES = {"antigravity": (".agents", "mcp_config.json"), "grok": (".mcp.json",)}
 SKILL = "formlingo-driving"
 SKIP_FILES = {".DS_Store"}
-TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok"}
+TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok Build", "opencode": "OpenCode", "ollama": "Ollama"}
 NOTE = ("You are running in a tab of the agent dock inside FormLingo, the app open on this computer. "
         "The formlingo_tab MCP server is the engine of that window: its formlingo_* tools act on the phrasebook, decks, words and lessons shown there, and the person sees every change. "
         "Use the formlingo-driving skill when it is available.")
@@ -97,9 +104,15 @@ def report(fresh: bool = False) -> dict:
         install = agent_lookup.install(kind)
         ask = {"claude": signed_in, "codex": codex_signed_in}.get(kind)
         signed = ask(found.path) if ask and found.state == "runs" and found.path else None
-        out[kind] = agent_lookup.answer(found, install, "") | {"signedIn": signed, "install": install, "title": found.title}
+        out[kind] = agent_lookup.answer(found, install, "") | {"signedIn": signed, "install": install, "title": found.title, "label": found.title}
         if found.state != "runs":
             out[kind]["note"] = brief(found)
+    if out["ollama"]["installed"] is not True:
+        from app.tutor import providers
+
+        server = providers.Ollama()
+        if server.models():
+            out["ollama"]["note"] = f"An Ollama server answers at {server.url}. The Talk tutor can use it (Speech, Talk tutor); a tab here needs the ollama program on this computer."
     _cache.update(at=time.time(), value=out)
     return out
 
@@ -276,6 +289,18 @@ def claude_tab(path: str, port: int, token: str, prompt: str | None, resume: str
         return again, again, prompt
 
 
+def opencode_file(token: str, port: int) -> str:
+    entry = {"type": "remote", "url": mcp_url(port), "headers": {HEADER: "{env:" + TOKEN_VAR + "}"}, "enabled": True}
+    return private_file(token, ".json", json.dumps({"$schema": "https://opencode.ai/config.json", "mcp": {SERVER: entry}}, indent=2) + "\n")
+
+
+def ollama_words(path: str, env: dict) -> list[str]:
+    from app.tutor import providers
+
+    model = providers.Ollama().pick()
+    return start_words(path, ["run", model] if model else ["list"], env)
+
+
 def codex_tab(path: str, port: int, env: dict) -> list[str]:
     try:
         return start_words(path, codex_args(port), env)
@@ -332,6 +357,11 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
             try:
                 if kind == "claude":
                     argv, again, typed = claude_tab(found.path, port, token, prompt, resume, folder, env)
+                elif kind == "ollama":
+                    argv = again = ollama_words(found.path, env)
+                elif kind == "opencode":
+                    env[OPENCODE_VAR] = opencode_file(token, port)
+                    argv = again = start_words(found.path, [], env)
                 else:
                     argv = again = codex_tab(found.path, port, env) if kind == "codex" else start_words(found.path, [], env)
             except agent_lookup.CommandLineRefused as exc:

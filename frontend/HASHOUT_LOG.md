@@ -2,6 +2,44 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Android dock reaches Ollama by its address · 0.15.0 (src/dock-ollama.ts, src/dock-adapter.ts, src/styles/android.css)
+
+formcel and formfabric give their Android dock an Ollama tab, and FormLingo's had only Providers and Termux agents, so Ollama on Android meant finding the Ollama row in Preferences. The tab (Android only, registered with `addDockTab` before the Termux tab) shows the Ollama provider's address and model. Load Models saves the address with `providers.set` and asks `/api/providers/models/ollama`, so the server answering is the check; choosing a model saves it with `use: true`, making Ollama the chosen provider, and Send the tutor to Ollama sets `tutor` to `provider:ollama`. It paints with `patchList` and `setValue` and repaints only on a settings change, and the address field is left alone while it has focus.
+
+## Scenes names the provider when the tutor runs with one · 0.15.0 (src/ui/talk-panels.ts)
+
+The line under the scenes said where the tutor runs from this computer's and Ollama's state alone, and ignored the `tutor` setting. It now says "The tutor runs with [provider] ([model])" when the setting is `provider` or `provider:ID`, or when it is `auto` and only the chosen provider is ready, and the provider's own sentence when it is chosen but not ready; otherwise it says what it said, and the last fallback adds that a provider can be chosen in Preferences, Providers.
+
+## The window on Android: form factors, the whole menu row, shared files and the Termux tab · 0.15.0 (index.html, src/ui/android.ts, src/styles/android.css, src/styles/tokens.css, src/dock-termux.ts, src/dock-adapter.ts, src/main.ts)
+
+The Android app sets `window.__FORM_PLATFORM__` (`os`, `form`, `keyboard`) before any script of the page, and the boot script in `index.html` turns it into `data-platform="android"` and `data-form` on the root before the first paint, so no layout switches after load; `ui/android.ts` updates the attribute in place when the app fires `form-platform`. Desktop form (a window at least 1024 dp wide with a mouse) is the desktop layout. Tablet and phone take the touch tokens (`--touch-*`, 36 to 52 px) in place of the control sizes, so every control grows from the same variables and nothing else is restyled. Phone keeps the side panel as its icon rail (the boot script already folds it under 900 px), drops the mark's name and keeps only the dock and Preferences among the top bar's buttons; undo, redo, search and the theme switch stay in the menus.
+
+The menu row (contract C4, revised): on Android the full row of top-level menus shows on every form factor, with or without a keyboard; the title column is dropped and the row scrolls sideways inside its column when it does not fit. There is no titlebar class on Android, as there is no Tauri there.
+
+Shared and opened files: the app copies them into the engine's Inbox and calls `__formlingoOpen(path)`, which goes through `openPaths`, the same path as a dropped file, so every opener (Translate, Make, Images) decides as on the desktop; an empty path means the copy failed and a toast says what FormLingo opens. Shared text calls `__formlingoShare`, which opens Translate with it.
+
+The dock on Android offers no built-in kinds (there is no shell, no claude program and no terminal library), so it opens on its app tabs: Providers, and Termux agents, which asks the app's bridge (`FormlingoAndroid`) which agents Termux has and lists only those, each with a Start button, or shows the two setup steps. Rows and steps are patched by key. New Terminal Tab and the Install commands are disabled on Android, so no menu item there does nothing.
+
+## The top bar is the titlebar on Linux and Windows; macOS never draws menus in the window · 0.15.0 (index.html, src/app.ts, src/ui/titlebar.ts, src/ui/prefs.ts, src/ui/native-menu.ts, src/styles/formlingo.css, src/styles/tokens.css)
+
+FormLingo's top bar was already one row with the mark, the menus, the centred title and the tools, under the system's frame. With the frame gone on Linux and Windows (contract C4) it is the titlebar: it gains minimise, maximise or restore and close at the far right (`.fl-caption`), the whole bar is a deep drag region (double-click maximises, as Tauri's drag region does), and eight thin grips (`.fl-edges`) start a resize from each side and corner. The boot script in `index.html` sets `has-own-titlebar` or `has-desktop-titlebar` from what the shell told the page, before the first paint; on a Mac it sets neither, so a Mac window never has caption buttons or edges, not even for a frame. The caption and edges exist in the shell markup from the start and are shown by those classes only.
+
+Linux: General, Use the desktop's titlebar. On, the desktop draws the frame and FormLingo's bar, with its menus, is the row under it; the choice is kept by the shell and applied when the window is built.
+
+macOS: a native menu bar that fails to build used to take `has-native-menus` away, which drew the menus inside the window. The rule is that a Mac window never has them, so the failure is logged and the class stays.
+
+## The dock offers OpenCode, Ollama and Providers, and Grok is Grok Build · 0.15.0 (src/dock-adapter.ts, src/dock-providers.ts, src/io/terminal-api.ts, src/styles/dock-tokens.css)
+
+`src/dock/` is the family's module, held to its `MANIFEST.json` hashes, so nothing in it changes. OpenCode and Ollama are extra kinds in the adapter's `builtin` list, which the module turns into buttons and More agents rows with the label the engine's status gives; Grok's label comes from the adapter's `strings` override. Missing programs keep the module's own More agents rows with their install line and button; the module has no "Not found" heading to add without editing it. The Install commands gain OpenCode and Ollama.
+
+Providers is an app tab (`tabs().own`): the provider list with the chosen one marked, a row to choose another, a button that sends the tutor to it and one that opens Preferences at Providers. Rows are patched by id; the pane is a fixed grid so the list scrolls inside it.
+
+## Preferences, Providers · 0.15.0 (src/ui/providers-prefs.ts, src/ui/speech-prefs.ts, src/io/tutor.ts, src/ui/prefs.ts, src/ui/workspaces.ts)
+
+The engine's tutor path now takes the family's providers (contract C2), so Preferences gains a Providers section: one select for the provider (choosing one makes it the active one, as the engine's `active` is the one the person edits and uses), its name for a provider of your own, its address (read-only for the fixed presets), its model with a list filled by List models, its key and the add and remove buttons. Every row exists from the first paint and is filled in place; the select's options are patched by id; the line under the buttons reserves two lines so a key's state or a model count never moves the rows below. The key box is a password field that is cleared after Keep key and never filled from the engine, which returns only whether a key is kept and its last four characters.
+
+Speech, Talk tutor gains "With the provider chosen in Providers", and its note names the provider's state beside this computer's and Ollama's. Network and the side panel's Local only line now say that the tutor's words and images go to a provider's address when it is the one used.
+
 ## On a Mac the window can be dragged by its top bar, and its buttons stay at the right · 0.14.1 (src/styles/formlingo.css, src/app.ts, index.html, src/ui/native-menu.ts)
 
 The owner reported that on macOS the window could not be moved at all. The top bar is a grid of four columns: the brand, the in-window menus, the title (the one column that stretches) and the buttons. On a Mac the menus are the system's, so `.fl-menubar-host` is `display: none`, and a grid skips an item that is not displayed: the title moved into the menus' column and the buttons' box into the stretching one. The box then covered the bar from the brand to the right edge, with its buttons drawn at its left beside the brand. A click on that box is a click on a child of the bar, and the bar's drag mark was the bare `data-tauri-drag-region`, which Tauri honours only for a click on the marked element itself. So nothing in the bar dragged the window but the strip under the window buttons and the title's own few pixels.

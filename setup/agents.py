@@ -609,7 +609,7 @@ def install_codex(home, dry, said):
 
 
 def install_grok(home, dry, said):
-    install_toml("Grok", home / ".grok" / "config.toml", home, dry, said, skills=False)
+    install_toml("Grok Build", home / ".grok" / "config.toml", home, dry, said, skills=False)
 
 
 def install_toml(label, cfg, home, dry, said, skills=True):
@@ -689,7 +689,7 @@ def install(clients, dry):
     return 0
 
 
-PROGRAM_TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok"}
+PROGRAM_TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok Build"}
 
 
 def finder():
@@ -793,7 +793,7 @@ def main():
     sync_parser = sub.add_parser("sync", help="write agents/manifest.json and the command reference, and mirror skills into .claude/skills and .agents/skills")
     sync_parser.add_argument("--check", action="store_true", help="only check, as agents check does")
     sub.add_parser("check", help="check the mirrors, the packs, the MCP configs, the manifest, the command reference and the dock module")
-    inst = sub.add_parser("install", help=f"register {DISPLAY}'s MCP server with Claude Code, Codex, Cursor, Antigravity and Grok for this user")
+    inst = sub.add_parser("install", help=f"register {DISPLAY}'s MCP server with Claude Code, Codex, Cursor, Antigravity and Grok Build for this user")
     inst.add_argument("clients", nargs="*", choices=["claude", "codex", "cursor", "antigravity", "grok"], help="which clients (default all five)")
     inst.add_argument("--dry-run", action="store_true", help="say what would change and change nothing")
     stat = sub.add_parser("status", help=f"for each agent program: found or not, its version, and where {DISPLAY}'s server, skills and instructions are for it")

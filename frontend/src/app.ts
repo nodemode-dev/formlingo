@@ -11,6 +11,7 @@ const SHELL = `<div class="ui-app fl-app">
 <div class="fl-menubar-host"></div>
 <div class="fl-doc-title" aria-hidden="true"></div>
 <div class="ui-topbar-tools fl-tools"></div>
+<div class="fl-caption" role="group" aria-label="Window"><button type="button" data-caption="min"></button><button type="button" data-caption="max"></button><button type="button" data-caption="close"></button></div>
 </header>
 <aside class="fl-side" id="fl-side" aria-label="Workspaces">
 <div class="fl-side-scroll">
@@ -24,6 +25,7 @@ const SHELL = `<div class="ui-app fl-app">
 <div class="fl-body"></div>
 </main>
 <footer class="ui-status"></footer>
+<div class="fl-edges" aria-hidden="true"><div class="fl-edge" data-edge="North"></div><div class="fl-edge" data-edge="South"></div><div class="fl-edge" data-edge="East"></div><div class="fl-edge" data-edge="West"></div><div class="fl-edge" data-edge="NorthEast"></div><div class="fl-edge" data-edge="NorthWest"></div><div class="fl-edge" data-edge="SouthEast"></div><div class="fl-edge" data-edge="SouthWest"></div></div>
 </div>`;
 
 export interface ShellHosts {
@@ -57,7 +59,8 @@ function mountShell(appHost: HTMLElement): ShellHosts {
   if (appHost.childElementCount > 0) throw new Error('the shell is already mounted');
   appHost.innerHTML = SHELL;
   const root = q(appHost, '.ui-app');
-  if (document.documentElement.dataset.shell === 'mac') q(root, '.ui-topbar').setAttribute('data-tauri-drag-region', 'deep');
+  const html = document.documentElement;
+  if (html.dataset.shell === 'mac' || html.classList.contains('has-own-titlebar')) q(root, '.ui-topbar').setAttribute('data-tauri-drag-region', 'deep');
   return {
     root,
     topbar: q(root, '.ui-topbar'),

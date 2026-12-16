@@ -5,11 +5,11 @@ description: "Runs FormLingo's local Talk tutor and pronunciation check through 
 
 # Talk
 
-The tutor is a small language model on the person's computer: Gemma 4 E2B (4-bit GGUF, about 2.8 GB) through llama.cpp, or any model in a running Ollama. Nothing leaves the computer. Replies take a few seconds on a laptop and longer on a slow machine; the first reply also loads the model.
+The tutor is a small language model on the person's computer: Gemma 4 E2B (4-bit GGUF, about 2.8 GB) through llama.cpp, or any model in a running Ollama, and then nothing leaves the computer. It can also run with a provider the person chose in Preferences, Providers; then the chat goes to that provider (see `providers-and-android`). Replies take a few seconds on a laptop and longer on a slow machine; the first reply also loads the model.
 
 ## Before starting
 
-`cmd_talk_scenes` lists the scenes and `tutor`: whether this computer and Ollama are ready, each with a sentence when not. If neither is ready, pass the sentence on: the person downloads "Gemma 4 E2B tutor" in Models (and installs the runtime with `./formlingo install-models` if asked), or starts Ollama and runs `ollama pull gemma4:e2b`. The `tutor` setting (`settings.set`) chooses `auto`, `local`, `ollama` or `ollama:MODEL`.
+`cmd_talk_scenes` lists the scenes and `tutor`: whether this computer and Ollama are ready, each with a sentence when not. If neither is ready, pass the sentence on: the person downloads "Gemma 4 E2B tutor" in Models (and installs the runtime with `./formlingo install-models` if asked), or starts Ollama and runs `ollama pull gemma4:e2b`. The `tutor` setting (`settings.set`) chooses `auto`, `local`, `ollama`, `ollama:MODEL`, `provider` or `provider:ID`; `tutor` also reports the chosen provider's state.
 
 ## A chat
 

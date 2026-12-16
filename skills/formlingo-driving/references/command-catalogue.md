@@ -4,8 +4,8 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 
 ## Contents
 
-- MCP tools: the 68 tools an agent sees, each with whether it only reads.
-- Commands: the 62 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 71 tools an agent sees, each with whether it only reads.
+- Commands: the 65 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -50,6 +50,9 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `cmd_phrase_remove` | no | Remove a phrase from the phrasebook by its id. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_phrase_save` | no | Save a phrase and its translation to the phrasebook. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_progress_get` | yes | Show today's XP against your goal, the streak, freezes, the last seven days, courses and how many words are due. Only reads. |
+| `cmd_providers_list` | yes | List the language model providers FormLingo can use for the Talk tutor and for reading images: the presets, your own, which one is chosen, its model, and whether a key is kept (never the key itself). Only reads. |
+| `cmd_providers_remove` | no | Remove a provider of your own, and forget its key. The presets stay. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_providers_set` | no | Change a provider's model or address, add one of your own (an OpenAI-compatible service) with id new, or choose which provider the tutor uses. A changed address forgets that provider's key. Changes the document; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_quest_answer` | no | Keep one answer to send to formai.quest (1 XP each): kind rate (rating 1 to 3, 3 is good as it is), choose (choice 0 for the draft or 1 for the other wording), fix or write (text). Answers are sent with quest.send. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_quest_join` | no | Switch Quests on after the person has read and accepted the consent text in quest.status. Makes an anonymous contributor key on this computer. name is optional and is credited publicly. Only call this when the person has said yes. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_quest_leave` | no | Switch Quests off. With forget, also delete the contributor key, points and any answers not yet sent. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
@@ -70,7 +73,7 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `cmd_talk_explain` | no | Ask the tutor to explain a sentence or a word: its meaning, its grammar, and one more example, in your own language. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_talk_practice` | no | Start a free chat in which the tutor works in words that are due for review in that language. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_talk_say` | no | Say something to the tutor in an open chat and get its reply, the meaning in your language, and a gentle correction when there is one. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
-| `cmd_talk_scenes` | yes | List the role-play scenes the tutor can play, and whether a tutor is ready on this computer or in Ollama. Only reads. |
+| `cmd_talk_scenes` | yes | List the role-play scenes the tutor can play, and whether a tutor is ready on this computer, in Ollama or with the chosen provider. Only reads. |
 | `cmd_talk_start` | no | Start a role play with the local tutor in a language, and get its first line. The tutor stays in the scene, speaks at your level and corrects you gently. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_translate_detect` | yes | Say which language a text is written in, with how sure FormLingo is and the next likeliest. Only reads. |
 | `cmd_translate_file` | no | Translate a .txt, .md, .docx or .pdf file and save the translation beside it (a .pdf becomes a .docx). Runs in the background; progress comes as live events. Changes the document; kept as a record, not an undo step. An outside agent waits for the person to allow it in the window. |
@@ -117,6 +120,9 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `phrase.remove` | Remove Phrase | no | `id` (string) | Remove a phrase from the phrasebook by its id. |
 | `phrase.save` | Save Phrase | no | `source` (string), `target` (string), `from` (string), `to` (string) | Save a phrase and its translation to the phrasebook. |
 | `progress.get` | Show Progress | yes | none | Show today's XP against your goal, the streak, freezes, the last seven days, courses and how many words are due. |
+| `providers.list` | List Providers | yes | none | List the language model providers FormLingo can use for the Talk tutor and for reading images: the presets, your own, which one is chosen, its model, and whether a key is kept (never the key itself). |
+| `providers.remove` | Remove Provider | no | `id` (string) | Remove a provider of your own, and forget its key. The presets stay. |
+| `providers.set` | Change Provider | no | `id` (string), `name` (string, optional), `address` (string, optional), `model` (string, optional), `use` (boolean, optional) | Change a provider's model or address, add one of your own (an OpenAI-compatible service) with id new, or choose which provider the tutor uses. A changed address forgets that provider's key. |
 | `quest.answer` | Answer a Quest Sentence | no | `item` (string), `kind` (string), `text` (string, optional), `choice` (integer, optional), `rating` (integer, optional) | Keep one answer to send to formai.quest (1 XP each): kind rate (rating 1 to 3, 3 is good as it is), choose (choice 0 for the draft or 1 for the other wording), fix or write (text). Answers are sent with quest.send. |
 | `quest.join` | Join Quests | no | `name` (string, optional) | Switch Quests on after the person has read and accepted the consent text in quest.status. Makes an anonymous contributor key on this computer. name is optional and is credited publicly. Only call this when the person has said yes. |
 | `quest.leave` | Leave Quests | no | `forget` (boolean, optional) | Switch Quests off. With forget, also delete the contributor key, points and any answers not yet sent. |
@@ -137,7 +143,7 @@ Written by `./formlingo agents sync` from the engine's command catalogue; never 
 | `talk.explain` | Explain | no | `text` (string), `language` (string) | Ask the tutor to explain a sentence or a word: its meaning, its grammar, and one more example, in your own language. |
 | `talk.practice` | Practise Due Words | no | `language` (string) | Start a free chat in which the tutor works in words that are due for review in that language. |
 | `talk.say` | Say to Tutor | no | `chat` (string), `text` (string) | Say something to the tutor in an open chat and get its reply, the meaning in your language, and a gentle correction when there is one. |
-| `talk.scenes` | List Scenes | yes | none | List the role-play scenes the tutor can play, and whether a tutor is ready on this computer or in Ollama. |
+| `talk.scenes` | List Scenes | yes | none | List the role-play scenes the tutor can play, and whether a tutor is ready on this computer, in Ollama or with the chosen provider. |
 | `talk.start` | Start Talking | no | `language` (string), `scene` (string, optional), `describe` (string, optional) | Start a role play with the local tutor in a language, and get its first line. The tutor stays in the scene, speaks at your level and corrects you gently. |
 | `translate.detect` | Detect Language | yes | `text` (string) | Say which language a text is written in, with how sure FormLingo is and the next likeliest. |
 | `translate.file` | Translate Document | no | `path` (string), `to` (string), `from` (string, optional) | Translate a .txt, .md, .docx or .pdf file and save the translation beside it (a .pdf becomes a .docx). Runs in the background; progress comes as live events. |

@@ -2,6 +2,33 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.15.0
+
+FormLingo for Android, a tutor that can run with the language model service you choose, OpenCode and Ollama in the agent dock, and FormLingo's own titlebar on Linux and Windows.
+
+For the person using it:
+
+- **Android:** FormLingo runs on Android 14 and newer: tablets, Samsung DeX and Chromebooks with the desktop layout on a wide window with a mouse, touch-sized controls on tablets, and phones with the side panel folded to its icons. Lessons, review, words, the phrasebook, quests and your own lessons work as on a computer. Translating, hearing speech and the tutor on the device need programs that do not run on Android, and say so.
+- **Android:** the whole menu row is at the top of the window on every device, and scrolls sideways when it does not fit.
+- **Android:** open or share a text, Markdown, subtitle, PDF, Word or image file with FormLingo and it opens as it does on a computer; shared text opens in Translate.
+- **Providers:** Preferences has a Providers section. Choose OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio or a service of your own, pick its model from its list or type it, and keep its API key. Keys are kept in your system keychain; where none answers, they are sealed in a file only you can read with its key kept apart in your user settings folder (on Android, protected by the Android Keystore). They are never written into your lessons. A key saved by an earlier test build moves over by itself; one that cannot be opened says so and is kept until you enter it again.
+- **Talk and images:** the tutor and reading text in a photo can run with the provider you chose: pick "With the provider chosen in Providers" in Preferences, Speech, Talk tutor, or leave it on Automatically, which still uses this computer and then Ollama first. Scenes says which one is talking. On Android this is how the tutor runs.
+- **Ollama:** its address is set in Preferences, Providers, so an Ollama on another computer on your network works too.
+- **Agent dock:** OpenCode and Ollama join Claude Code, Codex, Cursor, Antigravity and Grok, which is now named Grok Build. A Providers tab shows the services, marks the chosen one and sends the tutor to it. On Android the dock has Providers, Ollama (a server reached by its address, in Termux or on another computer, with its models listed) and Termux agents, which starts Claude Code, Codex, OpenCode or Grok Build installed inside Termux, or shows the two steps Termux needs first.
+- **Linux and Windows:** FormLingo's top bar is the window's titlebar, with minimise, maximise and close at the right, dragging and double-click to maximise, and resize edges all round.
+- **Linux:** Preferences, General, Use the desktop's titlebar gives the window your desktop's frame, with FormLingo's menus in the row under it; the choice is kept for the next start.
+- **macOS:** the menus stay in the system menu bar even when it is slow to build; none are drawn in the window.
+
+For developers:
+
+- `backend/app/tutor/providers.py`, the existing language model path, holds the family's provider setting (contract C2): nine presets, custom entries, `active`, stored in the document's settings as `providers` and migrated from the old `tutor` value and `FORMLINGO_OLLAMA`. The OpenCode preset is `https://opencode.ai/inference/openai/v1`, its model list `https://opencode.ai/inference/v1/models`, and Anthropic-native models go to `https://opencode.ai/inference/anthropic/v1/messages`; a stored `/zen/v1` entry loads at the new base and keeps its model and key. New commands `providers.list`, `providers.set` and `providers.remove`; keys and model lists are routes (`PUT /api/providers/key`, `GET /api/providers/models/{id}`), never commands. A changed address forgets its key. The `tutor` setting takes `provider` and `provider:ID`.
+- Keys go through the family's shared store (`backend/app/core/form_secrets.py`, copied unchanged, behind `backend/app/core/keys.py`): the system keychain through `keyring`, otherwise `secrets.sealed` (AES-GCM, mode 600) in the data folder with its key in the user config folder; on Android the data key comes from the shared `SecretKey.kt` and reaches the engine in the process. `cryptography` 51.0.1 and `keyring` 25.7.0 are required in `requirements.txt`; `cryptography` 42.0.8 with `cffi` 1.17.1 in `requirements_android.txt`. Keys an earlier 0.15 build sealed in `provider-keys.sealed` move at engine start. Android takes shared files only from `content:` addresses, and its dock has an Ollama tab (`frontend/src/dock-ollama.ts`).
+- Agent dock (contract C3): OpenCode and Ollama are registered at run time through `agent_lookup.register`, the dock module stays at 2.3.1 and unedited, and the window offers only the kinds `/api/terminal/contract` lists. An OpenCode tab gets the tab's MCP server through a private `OPENCODE_CONFIG` file; an Ollama tab runs `ollama run` with the chosen model.
+- Titlebar (contract C4): `src-tauri/src/titlebar.rs` builds the main window without a frame on Linux and Windows, reads the Linux setting from `titlebar.json` in the data folder when the window is built, and tells the page through `window.__FORMLINGO_TITLEBAR` before its scripts run; the boot script sets `has-own-titlebar` or `has-desktop-titlebar` before the first paint, never on macOS.
+- Android (contracts C5 and C9): `android/` is FormPDF's shell with FormLingo's names (`ai.nodemode.formlingo`, minSdk 34, arm64-v8a), the family's `Termux.kt` and `EngineProvider.kt` unchanged but for the package line, and `backend/formlingo_android.py` with `backend/requirements_android.txt`. `setup/build_android [version]` writes `release-dist/formlingo-[version]-android-arm64.apk`. The window reads `window.__FORM_PLATFORM__` before the first paint.
+- Skills: a `providers-and-android` sub-skill in the driving pack and an `android-providers-menus` sub-skill in the harness pack, mirrored by `agents sync`.
+- Checked: `npm ci` and `npm run build`; `cargo check --locked`; the engine's `--selfcheck` and MCP `initialize` and `tools/list` over stdio; the Android engine entry started with only the Android packages; `./gradlew help` in `android/`. Not run: the APK, a device, the desktop titlebar on a real Linux or Windows desktop, the macOS menu bar on a Mac, and live provider calls.
+
 ## 0.14.1
 
 On a Mac the window can be moved again, its buttons keep their place, and the top bar's buttons are back at the right.

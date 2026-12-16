@@ -204,7 +204,10 @@ function makeScenes(): Panel {
     void tutor.scenes().then((r) => {
       paint(r.scenes);
       const t = r.tutor;
-      setText(note, t.local.ready ? 'The tutor runs on this computer.' : t.ollama.ready ? `The tutor runs in Ollama (${t.ollama.models[0] ?? ''}).` : `${t.local.note} Or start Ollama.`);
+      const p = t.provider;
+      const viaProvider = r.choice.startsWith('provider') || (r.choice === 'auto' && !t.local.ready && !t.ollama.ready && p.ready);
+      if (viaProvider) setText(note, p.ready ? `The tutor runs with ${p.name} (${p.model}).` : p.note);
+      else setText(note, t.local.ready ? 'The tutor runs on this computer.' : t.ollama.ready ? `The tutor runs in Ollama (${t.ollama.models[0] ?? ''}).` : `${t.local.note} Or start Ollama, or choose a provider in Preferences, Providers.`);
       node.classList.add('is-ready');
     }, noticeError);
   };

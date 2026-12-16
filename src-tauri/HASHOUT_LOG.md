@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## FormLingo's own titlebar on Linux and Windows, the desktop's as a Linux setting · 0.15.0 (src/titlebar.rs, src/main.rs, build.rs, capabilities/default.json)
+
+The family's rule for menus (contract C4, discussion #43): on Linux and Windows the main window has no system frame (`decorations: false`) and the window draws one row with the app's mark, its menus, the centred title, its tools and minimise, maximise or restore and close; macOS keeps its frame with the traffic lights and the system menu bar. Linux gets a setting to use the desktop's own titlebar instead.
+
+`titlebar.rs` keeps that setting in `titlebar.json` in the data folder the shell already computes for Linux (`data_folder()`, the same folder the engine uses), and the shell reads it when it builds the main window: `decorations` is set from it, and an initialization script tells the page `window.__FORMLINGO_TITLEBAR` (`own`, `desktop` or `mac`) and whether the setting exists here, before any of the page's own scripts run. So the window is built with the right frame and the page draws the right bar on its first paint, at every start. `titlebar_set` writes the file and changes the frame of the open window at once, since the person asked for it. On macOS and Windows the file is never read or written. `start_resize_dragging` is allowed for the resize edges the page draws around a frameless window.
+
 ## The Mac window buttons are placed by Tauri, in the frame that draws them · 0.14.1 (src/traffic_lights.rs, src/main.rs, src/reveal.rs)
 
 The owner reported that the window buttons bounce around. `traffic_lights.rs` moved them itself: on every resize, focus change, theme change and scale change, after each page load, at the reveal and after a title change, it asked the main thread to inset them, and asked again 120 milliseconds later. AppKit puts the buttons back at their own place whenever it lays the title bar out, so each of those moments showed them at AppKit's place for at least a frame, then at ours, and during a resize the two alternated.

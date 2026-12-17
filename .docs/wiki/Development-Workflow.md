@@ -22,7 +22,7 @@ How changes are made, checked and released. The branch model is in `.docs/BRANCH
 | The family's app contract | `python3 -I [kit]/tools/formapp.py validate .` |
 | Layout shift | Reload under 4x CPU and network throttling and watch the change happen; the shift must stay 0 |
 
-CI (`.github/workflows/ci.yml`) runs the window build, the engine selfcheck, the agents drift check and the text checks on every pull request.
+CI (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `main` and `compile_v*`: the window's `npm ci`, `npm run typecheck` and `npm run build`; the engine's install, `compileall`, `--selfcheck` and a boot probe; shell syntax and executable bits; no long dash in tracked markdown and no pictograph in tracked text; and `./formlingo agents check` (the catalogue, the manifest, the references and the mirrors). Android and the desktop bundles are not built by CI.
 
 There are no unit tests yet, by the owner's decision. Verification is the checks above, run for real, with what they printed reported in the pull request.
 
@@ -39,6 +39,9 @@ There are no unit tests yet, by the owner's decision. Verification is the checks
 - **Pull requests:** everything reaches `main` through a pull request, merged with a merge commit, never squashed. The body has a summary, the commits, the version, the checks run, and a "Not run" list.
 - **Text:** no emoji anywhere, and no em dashes in markdown.
 
+- **Identity:** every commit has one author and committer, `nodemode-ai <mackin@nodemode.ai>`, with no attribution or co-author lines.
+- **Dates:** dates and times in the HASHOUT logs and the wiki are US Eastern.
+
 ## Releasing
 
-formcompiler builds and publishes desktop releases from `apps/formlingo.json` once a version is on `main`; see `docs/RELEASE.md`. This repository never publishes releases itself.
+formcompiler builds the desktop releases and the experimental Android APK from `apps/formlingo.json` once a version is on `main`; this repository never publishes releases itself. The version sites, the fpush merge flow, `formai-build` and the android extra are on [[Releasing]]; the source is `docs/RELEASE.md`.

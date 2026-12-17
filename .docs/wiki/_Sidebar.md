@@ -1,9 +1,23 @@
 **Start**
 
 - [[Home]]
+- [[Privacy]]
+
+**User Manual**
+
+- [[User-Manual]]
+- [[Manual-Window-Menus-and-Shortcuts]]
+- [[Manual-Translate-and-Conversation]]
+- [[Manual-Learn-Review-and-Words]]
+- [[Manual-Talk-Tutor]]
+- [[Manual-Models-and-Preferences]]
+- [[Manual-Agents]]
+- [[Manual-Android]]
+
+**Developers**
+
 - [[Getting-Started]]
 - [[Architecture]]
-- [[Privacy]]
 
 **Subsystems**
 
@@ -22,5 +36,7 @@
 **Operations**
 
 - [[Desktop-App]]
+- [[Android]]
 - [[Development-Workflow]]
+- [[Releasing]]
 - [[Troubleshooting]]

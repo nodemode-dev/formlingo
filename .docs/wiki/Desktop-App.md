@@ -14,9 +14,10 @@ The desktop app is a Tauri 2 shell around a frozen engine. Building it yourself,
 
 | Platform | State |
 | --- | --- |
-| Linux x64 | Built, packaged as `.deb` (215 MB), installed and launched under a virtual display: the engine started from `/usr/lib/FormLingo/engine` and the window connected |
-| macOS | Not built yet: needs a Mac or formcompiler, and signing and notarization |
-| Windows | Not built yet: needs Windows or formcompiler, with MSVC for llama-cpp-python |
+| Linux x64 | Built by formcompiler as AppImage, deb and rpm; a local `.deb` (215 MB) was installed and launched under a virtual display: the engine started from `/usr/lib/FormLingo/engine` and the window connected. FormLingo's own titlebar (v0.15.0) was not run on a real desktop |
+| macOS | Built and signed by formcompiler on its macOS runners (arm64 and x64); not run on a Mac from this repository |
+| Windows | Built by formcompiler on its Windows runner, with MSVC for llama-cpp-python; not run on Windows from this repository; the own titlebar (v0.15.0) not run on a real desktop |
+| Android | A separate APK, not a desktop build: see [[Android]] |
 
 ## Contract
 

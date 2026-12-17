@@ -2,7 +2,11 @@
 
 From a fresh clone to a lesson and a translation, on macOS, Linux or Windows.
 
-## Install and run
+## Download the app
+
+The desktop installers (macOS app and disk image, Windows installers, Linux AppImage, deb and rpm) and the Android APK are built and released by formcompiler, never by this repository. Each release `vX.Y.Z` on the Releases page carries them with `SHA256SUMS.txt`. The Android app is `formlingo-X.Y.Z-android-arm64.apk`, for Android 14 or later on arm64; it is in testing (see [[Android]] and [[Manual-Android]]).
+
+## Install and run from source
 
 Requirements: Node 22.12 or newer and Python 3.12 or newer. Rust is only needed for the desktop app.
 
@@ -22,10 +26,23 @@ On Windows use `formlingo_oc_install.bat`, `formlingo.bat install-models` and `f
 | Window preview | http://localhost:5431 |
 | Engine (FastAPI) | http://127.0.0.1:8430 |
 
+| Task | macOS and Linux | Windows |
+| --- | --- | --- |
+| First install | `./formlingo_oc_install` | `formlingo_oc_install.bat` |
+| Install or update everything | `./formlingo install` | `formlingo.bat install` |
+| Optional model runtimes | `./formlingo install-models` | `formlingo.bat install-models` |
+| Run in development | `./formlingo` (or `./formlingo boot`) | `formlingo.bat` |
+| Check the toolchain and ports | `./formlingo doctor` | `formlingo.bat doctor` |
+| Build the window | `./formlingo build` | `formlingo.bat build` |
+| Serve the built window with the engine | `./formlingo serve` | `formlingo.bat serve` |
+| Desktop app, development | `./formlingo desktop dev` | `formlingo.bat desktop dev` |
+| Desktop app, bundle | `./formlingo install-desktop`, then `./formlingo desktop build` | the same with `formlingo.bat` |
+| Android APK (Linux or macOS) | `setup/build_android` | not supported |
+
 ## First steps in the window
 
 1. **Models:** download M2M100 (any to any, 973 MB) for translation and Whisper base for speech. Each one shows its licence before downloading.
-2. **Preferences, Language:** set the language you speak and the one you are learning.
+2. **Preferences, Languages:** set I speak and Translate into (the language you are learning).
 3. **Home:** pick a course, then Continue Learning.
 4. **Translate:** type or paste, drop a document, or open the Image tab for a photo.
 5. **Learn, Make:** paste a text in the language you are learning and make a lesson from it.

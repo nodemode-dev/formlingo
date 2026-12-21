@@ -10,6 +10,8 @@ if /i "%CMD%"=="antigravity" goto :arm
 if /i "%CMD%"=="grok" goto :arm
 if /i "%CMD%"=="cli" goto :to_engine
 if /i "%CMD%"=="mcp" goto :to_engine
+if /i "%CMD%"=="--mcp" goto :to_engine
+if /i "%CMD%"=="run" if /i "%~2"=="mcp" goto :to_engine
 if /i "%CMD%"=="agents" goto :to_agents
 set "ARG=%~2"
 if "%CMD%"=="" set "CMD=boot"
@@ -55,5 +57,5 @@ exit /b 0
 :usage
 echo formlingo.bat [command]
 echo   boot ^| install [--lite] ^| install-models ^| install-desktop ^| backend ^| frontend ^| build ^| serve ^| freeze
-echo   desktop dev ^| desktop build [--config file] ^| doctor ^| mcp ^| cli [command] ^| agents sync^|check^|status^|install [--dry-run] ^| claude^|codex^|cursor^|antigravity^|grok [--print-config] ^| clean [--all] ^| version ^| help
+echo   desktop dev ^| desktop build [--config file] ^| doctor ^| run mcp [--check] ^| cli [command] ^| agents sync^|check^|status^|install [--dry-run] ^| claude^|codex^|cursor^|antigravity^|grok [--print-config] ^| clean [--all] ^| version ^| help
 exit /b 0

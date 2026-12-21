@@ -154,7 +154,14 @@
     "transports": [
       "stdio",
       "http"
-    ]
+    ],
+    "launch": {
+      "binary": "formlingo-engine",
+      "args": [
+        "run",
+        "mcp"
+      ]
+    }
   },
   "skills": [
     {

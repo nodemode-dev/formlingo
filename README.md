@@ -108,7 +108,8 @@ Models lists every open model FormLingo can run. It shows each licence before do
 The window, the command line and the MCP server call the same command catalogue, so what you can click an agent can run.
 
 ```sh
-./formlingo mcp                       # the MCP server on stdio
+./formlingo run mcp                   # the MCP server on stdio (mcp alone works too)
+./formlingo run mcp --check           # one line: the version and how many tools it offers
 ./formlingo cli help                  # the command line over the same catalogue
 ./formlingo cli translate es Where is the station?   # translate offline from the shell
 ./formlingo cli hear memo.m4a es       # write down a recording and translate it

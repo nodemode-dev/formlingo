@@ -19,7 +19,9 @@ Agents work with FormLingo the same way the window does: through the command cat
 ```sh
 ./formlingo agents install --dry-run   # show what would be written into each agent program's settings
 ./formlingo agents install             # register the formlingo MCP server everywhere
-./formlingo mcp                        # the server on stdio: a bridge to the running engine, else headless
+./formlingo run mcp                    # the server on stdio: a bridge to the running engine, else headless
+./formlingo run mcp --check            # one line: the version and how many tools it offers
+formlingo-engine run mcp               # the same server from an installed app
 ```
 
 ## Approval

@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## No WMI question at start, run mcp, and a start that says where it hangs · 0.16.0 (engine_start.py, formlingo_engine.py, app/core/runtime.py)
+
+`engine_start.py` is the family's file, the same in every Form app; change it only for all of them. Python 3.12's `platform` module asks WMI on Windows with no time limit, so on a PC whose WMI never answers the engine hung before its first line and the window never opened (FormWav 2.48.5 found it). `prepare()` is the first call in `main`, before any app import: it takes that question away, and turns `run mcp`, `mcp`, `--mcp` and `--mcp-stdio` into the command line's own `mcp`. `run mcp --check` starts the server as a child, asks initialize and tools/list, and prints one JSON line. The catalogue has no command named `mcp`, so `run NAME` keeps its meaning.
+
+The log file now opens right after the data folder is claimed, with the line "engine starting", since `watch_start` needs a log to write to while the imports run: after 30 seconds without a running server it names the line the start is on. The server's own start opens the log a second time ("engine started") because uvicorn's configuration resets its loggers' handlers; `start_logging` drops the first handler before it adds the next.
+
 ## The engine runs on Android · 0.15.0 (formlingo_android.py, requirements_android.txt, app/core/config.py, app/models/runtimes.py, app/translate/route.py, app/tutor/providers.py)
 
 FormLingo is in the family's group A (contract C5): on Android, Chaquopy runs this same engine inside the app and a WebView shows the window, as in FormPDF. `formlingo_android.py` is what the Kotlin side calls: it picks a free port on 127.0.0.1, sets the data folder to the app's private files, `FORMLINGO_PLATFORM=android`, and `FORMLINGO_WINDOW_KEY_STDOUT=1` so the window key is never written into the page (the WebView adds it at document start, as the desktop shell does), serves uvicorn with h11 and wsproto on a thread, and answers the address and the window key on two lines. `alive()` lets the app clear its engine provider when the server thread ends.

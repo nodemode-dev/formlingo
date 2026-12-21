@@ -65,7 +65,7 @@ def log_path(data: Path) -> Path:
     return folder / LOG_NAME
 
 
-def start_logging(data: Path) -> Path:
+def start_logging(data: Path, word: str = "started") -> Path:
     stop_logging()
     path = log_path(data)
     try:
@@ -81,7 +81,7 @@ def start_logging(data: Path) -> Path:
         log.addHandler(handler)
         if name == "formlingo" or log.level == logging.NOTSET or log.level > level:
             log.setLevel(level)
-    logging.getLogger("formlingo").info("engine started, pid %s, data folder %s", os.getpid(), data)
+    logging.getLogger("formlingo").info("engine %s, pid %s, data folder %s", word, os.getpid(), data)
     return path
 
 

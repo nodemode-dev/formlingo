@@ -2,6 +2,14 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## One MCP command, declared in the manifest · 0.16.0 (../formlingo, ../formlingo.bat, agents.py)
+
+`run mcp` is the family's command. The launchers match exactly the pair and hand it to the engine; `mcp` and `--mcp` stay for good, so the agent files already written on people's computers keep working and `.mcp.json` and its siblings still say `mcp`. `agents sync` writes `mcp.launch` into the manifest from the code: the folder Tauri bundles, the name the freeze gives the engine, and the `engine_start.prepare()` call; `agents check` fails when one of them goes missing.
+
+## The checks keep pip's downloads · 0.16.0 (.github/workflows/ci.yml)
+
+The backend and agents jobs installed the engine from the network each time. `setup-python` now keeps pip's cache by the requirement file they install. The agents job also runs `./formlingo run mcp --check`.
+
 ## setup/build_android, the Android wheels and the Android notices · 0.15.0 (build_android, android_wheels.py, notices_android.py)
 
 FormPDF's Android build, as FormAnything carries it, with FormLingo's names. Five steps: the window (`npm ci` when there is no `node_modules`, then `npm run build`); pydantic-core for Android, which no index publishes, built with maturin against Chaquopy's Python 3.13 for `arm64-v8a` by `android_wheels.py`; the engine (`backend/app` and `formlingo_android.py`) and the window staged for Chaquopy, the window as the package `formlingo_res`; the notices, from a target install of `requirements_android.txt` read by `notices_android.py` (Apache-2.0 named as FormLingo's licence) with `LICENSE` and `NOTICE.md` beside them; and Gradle's `assembleRelease`, copied to `release-dist/formlingo-<version>-android-arm64.apk` (ignored by git). FormAnything's kit, manual and skill packs are not staged: FormLingo has no kit and no agent tabs on Android. FormLingo runs no separate program on Android, so nothing goes into `jniLibs` and no formai-binaries release is fetched.

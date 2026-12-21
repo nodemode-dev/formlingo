@@ -112,6 +112,10 @@ def get(name: str) -> str:
 
 def summary(name: str) -> tuple[bool, str, str]:
     """For a status line: whether a key is kept, its last four characters and what is wrong with it, without opening the keychain."""
+    try:
+        _ready()
+    except SecretsError as err:
+        return False, "", str(err)
     present, last4 = key_index.summary(name)
     return present, last4, "" if present else _failed.get(name, "")
 

@@ -25,6 +25,7 @@ Good first downloads: M2M100 (any language to any, 973 MB) or an OPUS-MT pair to
 | Interface | Theme: the theme swatches, Accent and its Strength. Interface Size: Size presets and a Custom size from 50% to 200% |
 | Languages | Your languages: I speak, and Translate into (the language you learn) |
 | Speech | Voices: your computer's own voices for each language, with **Test**, and Speaking speed. Hearing: the Speech model (Smallest installed by default) and **Try**. Talk tutor: Run the tutor (Automatically, On this computer (Gemma 4 E2B), In Ollama, With the provider chosen in Providers). Microphone |
+| Agents | Agent dock: **Show or Hide**, and **Show Agent Dock Tour Again** (by itself the short tour comes only the first time the dock is opened). Outside agents: what a program outside the window may change |
 | Providers | Language model provider: Provider, Model (**List models**, or type it), API key (**Keep key**, **Forget key**), and **Add your own provider** (Name, Address) |
 | Models | Where models live: the Folder and its Free space, **Open Models**. Runtimes: which model runtimes are ready |
 | Network | What FormLingo sends: nothing unless you ask; the model downloads; the provider, only when the tutor uses it; formai.quest, only if you join |

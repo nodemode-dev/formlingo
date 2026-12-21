@@ -145,13 +145,14 @@ def key_of(pid: str) -> str:
 
 
 def key_views(data: dict) -> dict:
-    out = {}
+    out, failed = {}, ""
+    try:
+        keys.adopt()
+    except keys.SecretsError as err:
+        failed = str(err)
     for p in data["list"]:
-        try:
-            key, error = keys.get(p["key_ref"]), ""
-        except keys.SecretsError as err:
-            key, error = "", str(err)
-        out[p["id"]] = {"present": bool(key), "last4": key[-4:] if len(key) >= 8 else "", "error": error}
+        present, last4, error = keys.summary(p["key_ref"])
+        out[p["id"]] = {"present": present, "last4": last4, "error": error or failed}
     return out
 
 

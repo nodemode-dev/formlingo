@@ -1,10 +1,20 @@
 import sys
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Body
 
-from app.core import config, runtime
+from app.core import config, runtime, window_flags
 
 router = APIRouter(tags=["system"])
+
+
+@router.get("/window/flags")
+def flags() -> dict:
+    return window_flags.read()
+
+
+@router.put("/window/flags")
+def set_flags(body: dict = Body(...)) -> dict:
+    return window_flags.write(body)
 
 
 @router.get("/health")

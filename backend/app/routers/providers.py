@@ -9,7 +9,7 @@ router = APIRouter(tags=["providers"])
 
 class KeyBody(BaseModel):
     id: str = Field(min_length=1, max_length=48, pattern=r"^[A-Za-z0-9-]+$")
-    key: str = Field("", max_length=4096)
+    key: str = ""
 
 
 def _entry(pid: str) -> dict:

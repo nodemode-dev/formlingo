@@ -22,7 +22,7 @@ const T = {
   kept: (last4: string) => (last4 ? `A key is kept, ending ${last4}.` : 'A key is kept.'),
   none: 'No key is kept.',
   local: 'Runs on your own computer or network; a key is optional.',
-  keys: 'Keys are sealed in a file only you can read in FormLingo\'s data folder (on Android with a key from the Android Keystore), never written in your lessons or sent anywhere but this provider\'s address.',
+  keys: 'Keys are kept in this computer\'s keychain or, where there is none, sealed in a file only you can read (on Android with a key from the Android Keystore), never written in your lessons or sent anywhere but this provider\'s address.',
   listed: (n: number) => `${n} models listed; type one or pick it.`,
 };
 

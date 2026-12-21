@@ -3,6 +3,7 @@ import type { DockAdapter, DockAgentStatus, DockChannel, DockChatEvent, DockErro
 import { Dock } from './dock/dock';
 import { openOutsideAgents } from './dock-outside';
 import { dockTabs } from './dock-providers';
+import { showDockTourAgain, tourMayStart, watchDockTour } from './dock-tour';
 import './dock-ollama';
 import './dock-termux';
 import { onAndroid } from './ui/android';
@@ -17,6 +18,7 @@ import { holdPageFocus } from './ui/dock-focus';
 import { el, isMac, setAttr, setClass } from './ui/dom';
 
 const DOCK_KEYS = 'Mod+J';
+const DOCK_STORE = 'formlingo.agentDock';
 
 const windowKeyFromTerminal = (e: KeyboardEvent): boolean => {
   if (!isMac) return false;
@@ -24,6 +26,8 @@ const windowKeyFromTerminal = (e: KeyboardEvent): boolean => {
   return /^Mod\+[^+]+$/.test(combo) && commands.forCombo(combo) !== undefined;
 };
 import { icon } from './ui/icons';
+import { noticeError } from './ui/notice';
+import { toast } from './ui/toast';
 import { onTheme } from './ui/themes';
 
 type Extra = 'antigravity' | 'grok' | 'opencode' | 'ollama';
@@ -101,13 +105,13 @@ function errorKind(err: unknown): DockErrorKind | null {
 export function formlingoDock(): DockAdapter<Extra> {
   return {
     words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'add a note that says hello', start: WORDS.start },
-    strings: { grok: 'Grok Build' },
+    strings: { grok: 'Grok Build', tourClose: 'Skip' },
     placement: {
       mode: 'own',
-      storage: { key: 'formlingo.agentDock' },
+      storage: { key: DOCK_STORE },
       sizes: { minHeight: 120, maxHeightShare: 0.7, defaultHeight: 280, minWidth: 520, maxWidthShare: 0.6, defaultWidth: 560, keepWidth: 640 },
     },
-    firstRun: () => !anyDialogOpen(),
+    firstRun: tourMayStart,
     chordLabel: () => keyLabel(DOCK_KEYS),
     isDockChord: (e) => comboOf(e) === DOCK_KEYS,
     passKey: windowKeyFromTerminal,
@@ -168,6 +172,7 @@ onShellMounted(({ hosts }) => {
   const focus = holdPageFocus();
   const dock = new Dock(formlingoDock());
   agentDock = dock;
+  watchDockTour(DOCK_STORE, () => agentDock, anyDialogOpen);
   dock.mount(hosts.root, hosts.status);
   void engineOffers().then((kinds) => {
     if (kinds.join() === offered.join()) return;
@@ -200,6 +205,14 @@ onShellMounted(({ hosts }) => {
         void dock.newTerminal();
       },
     },
+    {
+      id: 'dock.tourAgain',
+      title: 'Show Agent Dock Tour Again',
+      summary: 'Show the short tour of the agent dock once more: now when the dock is open, else the next time you open it.',
+      icon: 'pfAgents',
+      group: 'Window',
+      run: () => { void showDockTourAgain().then((now) => { if (!now) toast('The tour starts the next time you open the agent dock.'); }, noticeError); },
+    },
     ...INSTALLS.map(([kind, name]) => ({
       id: `dock.install.${kind}`,
       title: `Install ${name}`,
@@ -217,7 +230,7 @@ onShellMounted(({ hosts }) => {
   const button = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" data-cmd="dock.toggle">${icon('terminal')}</button>`);
   button.title = `Agent Dock · ${keyLabel(DOCK_KEYS)}`;
   button.setAttribute('aria-label', 'Agent Dock');
-  hosts.tools.append(button);
+  hosts.tools.insertBefore(button, hosts.tools.querySelector('[data-prefs-open]'));
   const paint = (): void => {
     const open = dock.isOpen();
     setClass(button, 'is-on', open);

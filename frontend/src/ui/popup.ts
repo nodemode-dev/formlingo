@@ -37,13 +37,15 @@ export class PopupMenu {
   private openSub: PopupMenu | null = null;
   private subRow: HTMLElement | null = null;
   private focusIndex = -1;
+  private subTop = 0;
+  private back: HTMLElement | null = null;
   private rows: Array<{ node: HTMLButtonElement; item: PopupItem }> = [];
   onClose: (() => void) | null = null;
 
   constructor(private readonly parent: PopupMenu | null = null) {
     this.panel = el('<div class="cv-menu fx-menu" role="menu" tabindex="-1" hidden><div class="cv-menu-list" role="none"></div><div class="cv-menu-more" aria-hidden="true"><svg viewBox="0 0 12 8"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>');
     this.list = q(this.panel, '.cv-menu-list');
-    this.list.addEventListener('scroll', () => this.showMore(), { passive: true });
+    this.list.addEventListener('scroll', () => { if (this.list.scrollTop !== this.subTop) this.closeSub(); this.showMore(); }, { passive: true });
     document.getElementById('overlay-root')?.appendChild(this.panel);
     this.panel.addEventListener('contextmenu', (e) => e.preventDefault());
     this.panel.addEventListener('keydown', (e) => this.key(e));
@@ -67,8 +69,6 @@ export class PopupMenu {
     this.closeSub();
     this.list.replaceChildren();
     this.rows = [];
-    const checks = items.some((i) => i !== '-' && i.checked !== undefined && i.checked !== null);
-    setClass(this.panel, 'has-checks', checks);
     let lastSep = true;
     items.forEach((item, idx) => {
       if (item === '-') {
@@ -112,6 +112,7 @@ export class PopupMenu {
     menu.setItems(kids);
     this.openSub = menu;
     this.subRow = row;
+    this.subTop = this.list.scrollTop;
     setClass(row, 'is-open', true);
     menu.onClose = () => setClass(row, 'is-open', false);
     menu.openBeside(row.getBoundingClientRect());
@@ -127,7 +128,36 @@ export class PopupMenu {
     }
   }
 
+  items(): HTMLButtonElement[] {
+    return this.rows.filter((r) => !r.node.disabled).map((r) => r.node);
+  }
+
+  deepest(): PopupMenu {
+    let m: PopupMenu = this;
+    while (m.openSub?.isOpen) m = m.openSub;
+    return m;
+  }
+
+  /** Opens the submenu of a row, if it has one, with its first row focused. */
+  enter(node: HTMLElement): boolean {
+    const row = this.rows.find((r) => r.node === node);
+    if (!row?.item.children) return false;
+    void this.showSub(row.item, node).then(() => this.openSub?.items()[0]?.focus());
+    return true;
+  }
+
+  /** Steps from a submenu back to its row. */
+  leave(): boolean {
+    const p = this.parent;
+    if (!p) return false;
+    const row = p.subRow;
+    p.closeSub();
+    row?.focus();
+    return true;
+  }
+
   openAt(x: number, y: number): void {
+    if (!this.parent && !this.isOpen) this.back = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.floor = barFloor();
     this.panel.style.visibility = 'hidden';
     this.panel.hidden = false;
@@ -161,10 +191,7 @@ export class PopupMenu {
     this.panel.style.top = `${Math.round(y)}px`;
     this.showMore(true);
     this.panel.style.visibility = '';
-    if (!this.parent) {
-      openRoots.push(this);
-      this.panel.focus({ preventScroll: true });
-    }
+    if (!this.parent) openRoots.push(this);
   }
 
   private openBeside(row: DOMRect): void {
@@ -216,7 +243,10 @@ export class PopupMenu {
   close(): void {
     this.closeSub();
     if (this.panel.hidden) return;
+    const inside = this.panel.contains(document.activeElement);
     this.panel.hidden = true;
+    if (inside && this.back?.isConnected) this.back.focus({ preventScroll: true });
+    this.back = null;
     this.focusIndex = -1;
     openRoots = openRoots.filter((m) => m !== this);
     this.onClose?.();
@@ -241,3 +271,4 @@ document.addEventListener(
   true,
 );
 window.addEventListener('blur', () => closeAllMenus());
+window.addEventListener('resize', () => closeAllMenus());

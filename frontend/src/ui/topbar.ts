@@ -44,7 +44,12 @@ onShellMounted(({ hosts }) => {
   hosts.menubar.appendChild(bar.el);
   catalogue.onChange(() => bar.build());
   const theme = chip('appearance.toggle');
-  hosts.tools.append(chip('edit.undo'), chip('edit.redo'), el('<span class="fl-tools-gap"></span>'), chip('palette.open'), theme, chip('window.preferences', 'settings'));
+  const gear = chip('window.preferences', 'settings');
+  gear.title = 'Preferences';
+  gear.dataset.prefsOpen = '';
+  gear.setAttribute('aria-haspopup', 'dialog');
+  gear.setAttribute('aria-expanded', 'false');
+  hosts.tools.append(chip('edit.undo'), chip('edit.redo'), el('<span class="fl-tools-gap"></span>'), chip('palette.open'), theme, gear);
   const paint = (): void => {
     const light = isLight();
     setHtml(theme, icon(light ? 'moon' : 'sun', 16), light ? 'moon' : 'sun');

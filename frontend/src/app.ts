@@ -4,6 +4,7 @@ import { comboOf, commands } from './ui/commands';
 import { anyDialogOpen } from './ui/dialogs';
 import { docStore } from './ui/doc-store';
 import { q, revealApp } from './ui/dom';
+import { enhanceAllSelects } from './ui/dropdown';
 
 const SHELL = `<div class="ui-app fl-app">
 <header class="ui-topbar fl-titlebar">
@@ -19,6 +20,7 @@ const SHELL = `<div class="ui-app fl-app">
 <nav class="fl-side-list" aria-label="Workspaces"></nav>
 <div class="fl-side-foot"></div>
 </div>
+<div class="fl-side-seam" role="separator" aria-orientation="vertical" aria-label="Resize the side panel" tabindex="0" aria-valuemin="180" aria-valuemax="420" aria-valuenow="232" title="Drag to resize, double-click to reset"></div>
 <button class="fl-side-fold" type="button" aria-controls="fl-side" title="Collapse the side panel to icons" aria-label="Collapse the side panel to icons" aria-expanded="true"></button>
 </aside>
 <main class="ui-main fl-main">
@@ -111,6 +113,7 @@ export function startApp(): void {
   bindCommandButtons(hosts.root);
   bindShortcuts();
   for (const fn of mountHooks.splice(0)) fn(context);
+  enhanceAllSelects();
   void catalogue.refresh();
   live.onState((s) => { if (s === 'open') void catalogue.refresh(); });
   docStore.start();

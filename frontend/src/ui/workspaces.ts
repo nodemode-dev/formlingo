@@ -5,6 +5,7 @@ import { docStore } from './doc-store';
 import { el, q, setAttr, setClass, setHidden, setText } from './dom';
 import { icon } from './icons';
 import { Dock, WORKSPACE_ORDER, WORKSPACES, type Panel } from './panel-dock';
+import { sideSeam } from './side-seam';
 
 export const dock = new Dock();
 const SIDE_KEY = 'formlingo.side';
@@ -96,34 +97,18 @@ onShellMounted(({ hosts }) => {
     hosts.sideList.appendChild(b);
     tabs.set(name, b);
   }
+  hosts.sideList.append(
+    el('<div class="fl-side-sep" aria-hidden="true"></div>'),
+    el('<div class="fl-side-title">Agents</div>'),
+    el(`<button class="fl-side-item fl-side-agents" type="button" data-cmd="dock.toggle" title="Agent Dock: Claude Code, Codex, Cursor, Antigravity, Grok Build and OpenCode with FormLingo connected" aria-label="Agent Dock">${icon('pfAgents', 16)}<span class="fl-side-label">Claude Code, Codex, Cursor, Antigravity, Grok Build</span></button>`),
+  );
   hosts.sideFoot.append(
     el(`<button class="fl-side-item" type="button" data-cmd="window.preferences.network" title="Local only: nothing leaves this computer unless you download a model, choose a provider for the tutor or join formai.quest" aria-label="Local only">${icon('pfNetwork', 16)}<span class="fl-side-label">Local only</span></button>`),
-    el(`<button class="fl-side-item" type="button" data-cmd="window.preferences" title="Preferences" aria-label="Preferences" aria-haspopup="dialog" data-automation-id="side.preferences">${icon('settings', 16)}<span class="fl-side-label">Preferences</span></button>`),
+    el(`<button class="fl-side-item" type="button" data-cmd="window.preferences" title="Preferences" aria-label="Preferences" aria-haspopup="dialog" aria-expanded="false" data-prefs-open data-automation-id="side.preferences">${icon('settings', 16)}<span class="fl-side-label">Preferences</span></button>`),
   );
   const fold = hosts.sideFold;
   fold.innerHTML = icon('chevronLeft', 14);
-  const paintFold = (): void => {
-    const rail = document.documentElement.dataset.side === 'rail';
-    const label = rail ? 'Expand the side panel' : 'Collapse the side panel to icons';
-    if (fold.title !== label) { fold.title = label; fold.setAttribute('aria-label', label); }
-    setAttr(fold, 'aria-expanded', String(!rail));
-  };
-  fold.addEventListener('click', () => {
-    const rail = document.documentElement.dataset.side !== 'rail';
-    if (rail) document.documentElement.dataset.side = 'rail';
-    else delete document.documentElement.dataset.side;
-    try { localStorage.setItem(SIDE_KEY, rail ? 'rail' : 'full'); } catch { void 0; }
-    paintFold();
-  });
-  paintFold();
-  const narrow = window.matchMedia('(max-width: 900px)');
-  narrow.addEventListener('change', () => {
-    let kept = '';
-    try { kept = localStorage.getItem(SIDE_KEY) ?? ''; } catch { kept = ''; }
-    if (narrow.matches || kept === 'rail') document.documentElement.dataset.side = 'rail';
-    else delete document.documentElement.dataset.side;
-    paintFold();
-  });
+  sideSeam({ bar: q(hosts.side, '.fl-side-seam'), fold, sideKey: SIDE_KEY, widthKey: 'formlingo.sideWidth' });
   const paintCounts = (p: Progress): void => {
     for (const [name, n] of [['Review', p.due], ['Words', p.words]] as const) {
       const badge = badges.get(name);

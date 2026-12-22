@@ -3,6 +3,8 @@ import { entryKnown, setEntry } from './desktop-entry';
 import { confirmAction, Dialog } from './dialogs';
 import { el, q, setChecked, setClass, setHidden, setText, setValue } from './dom';
 import { icon } from './icons';
+import { forgetDockTour } from '../dock-tour';
+import { expandGears, markTab, movableFrame, railKeys } from './prefs-frame';
 import { titlebarMode, titlebarSettingOffered, useDesktopTitlebar } from './titlebar';
 import { DEFAULT_ACCENT, FAMILY_THEMES, readChoice, RETIRED, setAccent, setIntensity, setTheme, STORAGE_KEY, themeProfile, THEMES } from './themes';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
@@ -14,6 +16,7 @@ export interface PrefSection {
 }
 
 const RAIL_KEY = 'formlingo.prefsRailCollapsed';
+const SPOT_KEY = 'formlingo.dialogSpots';
 const ACCENTS = [DEFAULT_ACCENT, '#f97316', '#ef4444', '#ec4899', '#a855f7', '#6366f1', '#3b82f6', '#14b8a6', '#22c55e', '#eab308'];
 const KEY_PREFIX = 'formlingo.';
 export const HOME_KEY = 'formlingo.home';
@@ -59,16 +62,23 @@ export class Preferences {
   private spyMuted = 0;
   private wireD = '';
   private portY = -1;
+  private place: () => void = () => undefined;
+
+  close(): void {
+    this.dialog?.close();
+  }
 
   open(section = 'General'): void {
     if (!this.dialog) this.build();
     const d = this.dialog as Dialog;
     const target = this.sections.has(section) ? section : 'General';
-    d.open(this.tabs.get(this.current || target) ?? null);
     this.markSection(this.current || 'General');
+    d.open(this.tabs.get(this.current || target) ?? null);
+    this.place();
+    expandGears(true);
     for (const s of this.syncs) s();
     this.queueWire();
-    if (section !== 'General') this.showSection(target, 'auto');
+    this.showSection(section === 'General' ? this.current || target : target, 'auto');
   }
 
   private build(): void {
@@ -143,6 +153,9 @@ export class Preferences {
     const wire = el<HTMLElement>('<svg class="fx-prefs-wire" aria-hidden="true"><path class="fx-prefs-wire-shade"></path><path class="fx-prefs-wire-line"></path></svg>');
     const port = el('<span class="fx-prefs-port" aria-hidden="true"></span>');
     frame.append(rail, wire, port);
+    railKeys(this.nav);
+    this.place = movableFrame(frame, q(frame, '.cv-dialog-head'), SPOT_KEY);
+    d.onClose = () => expandGears(false);
     this.shell = { frame, rail, port, shade: q<SVGPathElement>(wire, '.fx-prefs-wire-shade'), line: q<SVGPathElement>(wire, '.fx-prefs-wire-line') };
     this.pages.addEventListener('scroll', () => this.queueSpy(), { passive: true });
     new ResizeObserver(() => this.queueWire()).observe(frame);
@@ -161,7 +174,7 @@ export class Preferences {
     for (const [n, sec] of this.sections) setClass(sec, 'is-current', n === name);
     for (const [n, tab] of this.tabs) {
       setClass(tab, 'is-active', n === name);
-      tab.setAttribute('aria-selected', String(n === name));
+      markTab(tab, n === name);
     }
     this.queueWire();
   }
@@ -273,7 +286,7 @@ export class Preferences {
       try {
         for (const k of Object.keys(localStorage)) if (k.startsWith(KEY_PREFIX) || k === STORAGE_KEY) localStorage.removeItem(k);
       } catch { return; }
-      location.reload();
+      void forgetDockTour().catch(() => undefined).then(() => location.reload());
     }));
     body.append(home, reset);
     return () => {
@@ -370,6 +383,10 @@ let prefs: Preferences | null = null;
 export function openPreferences(section?: string): void {
   prefs ??= new Preferences();
   prefs.open(section);
+}
+
+export function closePreferences(): void {
+  prefs?.close();
 }
 
 commands.add({

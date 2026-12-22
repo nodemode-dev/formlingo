@@ -11,7 +11,7 @@ import base64
 import json
 import os
 
-from app.core import config, form_secrets
+from app.core import config, form_secrets, key_index
 
 APP_ID = "formlingo"
 OLD_FILE = "provider-keys.sealed"
@@ -97,22 +97,37 @@ def _ready() -> None:
         start()
 
 
-def get(name: str) -> str:
+def adopt() -> None:
     _ready()
-    value = form_secrets.get(name)
+    key_index.adopt()
+
+
+def get(name: str) -> str:
+    adopt()
+    value = key_index.get(name)
     if value is None and name in _failed:
         raise SecretsError(_failed[name])
     return value or ""
 
 
+def summary(name: str) -> tuple[bool, str, str]:
+    """For a status line: whether a key is kept, its last four characters and what is wrong with it, without opening the keychain."""
+    try:
+        _ready()
+    except SecretsError as err:
+        return False, "", str(err)
+    present, last4 = key_index.summary(name)
+    return present, last4, "" if present else _failed.get(name, "")
+
+
 def put(name: str, value: str) -> None:
     """Store a value, or delete it when empty. An old entry that could not be moved is removed
     only here, when the person replaces or forgets that same key."""
-    _ready()
+    adopt()
     if value:
-        form_secrets.set(name, value)
+        key_index.put(name, value)
     else:
-        form_secrets.delete(name)
+        key_index.delete(name)
     if _failed.pop(name, None) is not None:
         items = _old_map()
         items.pop(name, None)

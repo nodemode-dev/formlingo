@@ -2,6 +2,29 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.16.0
+
+The window works the way the other Form apps do, the agent dock's tour shows only once, and one command starts the MCP server.
+
+For the person using it:
+
+- **Menus:** on Linux and Windows, Alt goes to the menu bar, Alt with a letter opens that menu, F10 opens File, and typing jumps to a row.
+- **Lists:** every list you pick from, languages first of all, is FormLingo's own, in the theme's colours, and long ones have a search field.
+- **Side panel:** drag its edge to make it wider or narrower; FormLingo remembers it. Double-click the edge for the first width. Its new Agents row opens the agent dock.
+- **Agent dock:** its tour comes by itself only the first time you open the dock. Done, Skip or closing the dock ends it for good, also after a restart or an update. Preferences, Agents and the Window menu have Show Agent Dock Tour Again.
+- **Preferences:** drag it by its title and it opens where you left it. Up, Down, Home and End move through its sections, a narrow window keeps them as icons, and a new section, Agents, has the dock and the outside agents.
+- **Preferences:** opening it no longer reads your saved keys from the system keychain, so no password question comes up. A key is read only when it is used.
+- **Start:** the splash shows FormLingo's owl. The theme and the side panel's width stay when FormLingo starts on another port.
+- **Windows:** two ways a start could hang are closed. The engine no longer asks a Windows service (WMI) that may never answer, and nothing it loads or starts can wait on the pipe to its window, which stopped FormWav on one PC. Neither was reported for FormLingo. When a start takes longer than 30 seconds, the log says at which step.
+- **MCP:** `./formlingo run mcp` starts the MCP server, the same words in every Form app, and `./formlingo run mcp --check` says in one line how many tools it offers. `./formlingo mcp` still works.
+
+For developers:
+
+- `backend/engine_start.py` is the family's start file. `agents/manifest.json` has `mcp.launch`, written by `./formlingo agents sync`.
+- `backend/app/core/key_index.py` answers key status from `keys.json` (names and last four characters); `backend/app/core/window_flags.py` keeps the tour's mark behind `/api/window/flags`; `src-tauri/src/window_store.rs` keeps the page's storage.
+- The menu keys are `frontend/src/ui/menu-keys.ts`, lists `dropdown.ts` (`data-native` keeps a select as the system draws it), the side panel's edge `side-seam.ts`.
+- The checks keep pip's downloads between runs.
+
 ## 0.15.0
 
 FormLingo for Android, a tutor that can run with the language model service you choose, OpenCode and Ollama in the agent dock, and FormLingo's own titlebar on Linux and Windows.

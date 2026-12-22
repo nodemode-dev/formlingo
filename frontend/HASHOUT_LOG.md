@@ -2,6 +2,28 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The menu bar takes the keyboard, and lists are the window's own · 0.16.0 (src/ui/menu-keys.ts, src/ui/menubar.ts, src/ui/popup.ts, src/ui/dropdown.ts, src/styles/dropdown.css, src/styles/family.css, src/app.ts)
+
+`menu-keys.ts` is FormVis's keyboard for the bar: Alt alone, Alt with a letter, F10, arrows, Home, End, typed letters, Tab and Escape, with the focus going back where it was. The popups gained what it needs (`items`, `deepest`, `enter`, `leave`); a bar menu opened with the mouse no longer takes the focus from the text you were in, and a right-click menu gives it back. Every row has the tick column, so labels line up in every menu. Scrolling a menu closes its submenu, resizing the window closes every menu. On a narrow window the bar scrolls sideways and an opened menu's button is brought into view.
+
+`dropdown.ts` shows every `select` as the window's own list, those added later too, with a search field above 15 options (the languages). The `select` stays in the page and stays the truth, so no caller changed: a choice sets its value and fires `change`, and an observer follows options, `disabled` and `hidden` set in code. `data-native` opts a select out.
+
+## The side panel's width, the Agents row and the gear · 0.16.0 (src/ui/side-seam.ts, src/ui/workspaces.ts, src/ui/topbar.ts, src/styles/formlingo.css, index.html)
+
+The panel is beside every workspace, so it folds to icons as before instead of hiding, and now has FormDeck's seam: 180 to 420 px, folding below 120, double click or Enter for 232, arrows, Home and End. The width is `--side-w` on the root, set by the first script of index.html from `formlingo.sideWidth`, so the first frame has it. Agents is the last group, as in the family's Home. Preferences is the last button of the top bar, after the dock's.
+
+## Preferences moves, its rail takes keys, and Agents is a section · 0.16.0 (src/ui/prefs-frame.ts, src/ui/prefs.ts, src/ui/agents-prefs.ts, src/ui/providers-prefs.ts, src/styles/family.css)
+
+The two panels and their wire were there. Added: dragging by the head (`formlingo.dialogSpots`, always reachable), one tab stop on the rail with Up, Down, Home and End, Tab kept inside, and below 900 px the icon rail. Reopening shows the section the rail marks; before, the page was back at the top while the rail marked the last one. The new section Agents holds the dock, its tour and the outside agents. The line about keys said they are sealed in a file; they go to the keychain first, and it says so.
+
+## The agent dock's tour shows once · 0.16.0 (src/dock-tour.ts, src/dock-adapter.ts)
+
+The shared dock keeps its "seen" in the page's storage, and closing the dock during the tour did not set it. The dock module is locked by its manifest, so `dock-tour.ts` closes both gaps from outside: `firstRun` answers from the engine's mark, and an observer on the tour's own node sets the mark whenever a tour ends (Done, Skip, Esc, the dock closed on it). An older window's own "seen" is carried over. Until the mark has been read the tour does not start. "Show Agent Dock Tour Again" clears both, and so does Reset All Preferences.
+
+## The splash shows the owl · 0.16.0 (public/splash.html)
+
+It still drew the template's letter F. It has the mark, FormVis's colours and font list, no font file, and a bar in the mark's colours. The time is still 2.6 seconds, in the page and in the shell.
+
 ## The Android dock reaches Ollama by its address · 0.15.0 (src/dock-ollama.ts, src/dock-adapter.ts, src/styles/android.css)
 
 formcel and formfabric give their Android dock an Ollama tab, and FormLingo's had only Providers and Termux agents, so Ollama on Android meant finding the Ollama row in Preferences. The tab (Android only, registered with `addDockTab` before the Termux tab) shows the Ollama provider's address and model. Load Models saves the address with `providers.set` and asks `/api/providers/models/ollama`, so the server answering is the check; choosing a model saves it with `use: true`, making Ollama the chosen provider, and Send the tutor to Ollama sets `tutor` to `provider:ollama`. It paints with `patchList` and `setValue` and repaints only on a settings change, and the address field is left alone while it has focus.

@@ -2,6 +2,24 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A key saved before the list of keys shows at once · 0.16.0 (app/core/key_index.py, app/core/keys.py)
+
+`adopt()` ran only when Preferences asked, and only while `keys.json` was absent, so a key saved by an earlier version read as missing until then, or for good when another key was used first. The first `summary()` of a run now adopts, and `adopt()` goes by the marker `.adopted` inside `keys.json`, merging the store's names under what the file already says. A keychain that refuses leaves no marker, so Preferences asks again. `keys.summary()` runs `_ready()` first and returns the reason when the store cannot start.
+
+## Key status never opens the keychain, and the window's marks live in the data folder · 0.16.0 (app/core/key_index.py, app/core/window_flags.py, app/core/keys.py, app/tutor/providers.py, app/routers/providers.py, app/routers/system.py)
+
+Listing the providers read every provider's key to say whether it was kept, so opening Preferences could raise a keychain prompt on a Mac. `key_index.py` is the family's wrapper round `form_secrets.py` (which stays unchanged): `keys.json` lists the names kept and their last four characters, never a key, and status answers come from it. A key is read only when a feature uses it, then held for the session. `keys.py` calls `adopt()` first, once: keys saved before `keys.json` existed are listed by name from the store's own index (their last four characters show after the next use). Without that call before the first `get` or `put`, the file would start with one name and hide the others. A key of an early 0.15 build that cannot be opened still says so. The key field of `PUT /api/providers/key` has no length limit in its model any more, since FastAPI repeats a refused value in its answer; `key_set` checks the length and says so in a fixed sentence.
+
+`window_flags.py` keeps yes-or-no marks in `window-flags.json`, read and written by `/api/window/flags` with the window key. It holds one mark, whether the agent dock's tour has been shown; the page's own storage belongs to one port, so a new port brought the tour back.
+
+## No WMI question at start, run mcp, and a start that says where it hangs · 0.16.0 (engine_start.py, formlingo_engine.py, app/core/runtime.py)
+
+**The pipe from the window (2026-12-21).** `own_stdin()`, called by `prepare()`, moves stdin to a private descriptor and gives 0 the null device before anything loads. On Windows the C runtime locks descriptor 0 while a read waits; NumPy's OpenBLAS (its Fortran runtime looks at stdin as it loads), or a program that inherits the pipe, then waits for ever. This, not WMI, is what stopped FormWav 2.48.5: no report has shown the WMI hang described below, so that part is a precaution. GFORTRAN_STDIN_UNIT=-1 is set with `os.putenv`, so programs given a copy of `os.environ` do not get it. Checked on Linux with a shim that adds Windows' lock; not run on Windows.
+
+`engine_start.py` is the family's file, the same in every Form app; change it only for all of them. Python 3.12's `platform` module asks WMI on Windows with no time limit, so on a PC whose WMI never answers the engine hung before its first line and the window never opened (FormWav 2.48.5 found it). `prepare()` is the first call in `main`, before any app import: it takes that question away, and turns `run mcp`, `mcp`, `--mcp` and `--mcp-stdio` into the command line's own `mcp`. `run mcp --check` starts the server as a child, asks initialize and tools/list, and prints one JSON line. The catalogue has no command named `mcp`, so `run NAME` keeps its meaning.
+
+The log file now opens right after the data folder is claimed, with the line "engine starting", since `watch_start` needs a log to write to while the imports run: after 30 seconds without a running server it names the line the start is on. The server's own start opens the log a second time ("engine started") because uvicorn's configuration resets its loggers' handlers; `start_logging` drops the first handler before it adds the next.
+
 ## The engine runs on Android · 0.15.0 (formlingo_android.py, requirements_android.txt, app/core/config.py, app/models/runtimes.py, app/translate/route.py, app/tutor/providers.py)
 
 FormLingo is in the family's group A (contract C5): on Android, Chaquopy runs this same engine inside the app and a WebView shows the window, as in FormPDF. `formlingo_android.py` is what the Kotlin side calls: it picks a free port on 127.0.0.1, sets the data folder to the app's private files, `FORMLINGO_PLATFORM=android`, and `FORMLINGO_WINDOW_KEY_STDOUT=1` so the window key is never written into the page (the WebView adds it at document start, as the desktop shell does), serves uvicorn with h11 and wsproto on a thread, and answers the address and the window key on two lines. `alive()` lets the app clear its engine provider when the server thread ends.

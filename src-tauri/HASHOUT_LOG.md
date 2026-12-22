@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The window's own settings survive a new port · 0.16.0 (src/window_store.rs, src/main.rs, build.rs, capabilities/default.json)
+
+A web view keeps the page's storage per address, port included. The engine asks for its last port, but when another program holds it, the theme, the side panel's width and the other choices kept in the window were gone. `window_store.rs` is FormPath's: the page's storage is copied to `window-store.json` in the app's config folder a quarter of a second after a change, and put back by an initialization script before any page script runs. Only the engine's own address is served, a copy over 8 MB is refused, and no key is in it (the window key is in session storage, provider keys in the key store).
+
 ## FormLingo's own titlebar on Linux and Windows, the desktop's as a Linux setting · 0.15.0 (src/titlebar.rs, src/main.rs, build.rs, capabilities/default.json)
 
 The family's rule for menus (contract C4, discussion #43): on Linux and Windows the main window has no system frame (`decorations: false`) and the window draws one row with the app's mark, its menus, the centred title, its tools and minimise, maximise or restore and close; macOS keeps its frame with the traffic lights and the system menu bar. Linux gets a setting to use the desktop's own titlebar instead.

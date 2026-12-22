@@ -17,7 +17,7 @@ The side bar switches between eight workspaces. Ctrl (Cmd on a Mac) with a numbe
 | Words | Ctrl+7 | Decks at the left, Words in the middle |
 | Models | Ctrl+8 | Models |
 
-Panels can be dragged and resized. **View > Maximize Panel** (Ctrl+Shift+M) gives one panel the whole workspace. **Window > Reset This Workspace** and **Reset All Workspaces** put the layouts back.
+Drag the side bar's edge to make it wider or narrower (double-click it for the first width); the arrow on the edge folds it to icons. Panels can be dragged and resized. **View > Maximize Panel** (Ctrl+Shift+M) gives one panel the whole workspace. **Window > Reset This Workspace** and **Reset All Workspaces** put the layouts back.
 
 ## Menus
 
@@ -28,8 +28,10 @@ Panels can be dragged and resized. **View > Maximize Panel** (Ctrl+Shift+M) give
 | View | Switch Light and Dark, Zoom In (Ctrl+=), Zoom Out (Ctrl+-), Actual Size (Ctrl+0), Maximize Panel (Ctrl+Shift+M) |
 | Learn | Continue Learning (Ctrl+L), Start Review (Ctrl+Shift+V), Study the Phrasebook, Make a Lesson..., formai.quest..., then the Learn, Review, Talk and Words workspaces |
 | Translate | Translate, Translate a Document... (Ctrl+Shift+O), Read an Image..., Swap Languages (Ctrl+Shift+S), Copy Translation, Save to Phrasebook (Ctrl+Shift+P), Make a Lesson from This Text, then Conversation, Person A Speaks (Ctrl+Shift+1), Person B Speaks (Ctrl+Shift+2), Stop Speaking (Ctrl+.) |
-| Window | The eight workspaces, Reset This Workspace, Reset All Workspaces, Agent Dock, New Terminal Tab |
+| Window | The eight workspaces, Reset This Workspace, Reset All Workspaces, Agent Dock, New Terminal Tab, Show Agent Dock Tour Again |
 | Help | Keyboard Shortcuts (Ctrl+/), Search Commands, About FormLingo |
+
+On Linux and Windows, Alt goes to the menu bar, Alt with a menu's first letter opens it, and F10 opens File. In a menu, the arrow keys move, Home and End go to the first and last row, typed letters jump to a row, and Escape closes it.
 
 On a Mac, Ctrl in these keys is Cmd. Undo and Redo reach changes to your learning data that the engine can undo; some actions, such as clearing History, say that they cannot be undone.
 

@@ -1,7 +1,7 @@
 {
   "name": "formlingo",
   "private": true,
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "FormLingo · local first language learning and translator: lessons, review, speaking and an offline translator, no account",
   "license": "Apache-2.0",
   "type": "module",

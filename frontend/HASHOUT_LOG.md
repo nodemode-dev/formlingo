@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Right-click never opens the browser's menu · 0.16.1 (src/ui/browser-menu.ts, src/main.ts, public/splash.html)
+
+The window is a web page, so a right-click opened the browser's menu (Back, Refresh, Save as, Print). `browser-menu.ts` is the family's file, the same bytes in every app: one listener on `document`, in the bubble phase. The splash has no module and carries its own line.
+
+The menu stays only where text is typed. `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches, so the module lists the input types that take no text. The terminal is kept because xterm moves its text box under the pointer, so the menu there is Cut, Copy, Paste. Android is skipped: there a long press selects text and no browser menu exists.
+
 ## The menu bar takes the keyboard, and lists are the window's own · 0.16.0 (src/ui/menu-keys.ts, src/ui/menubar.ts, src/ui/popup.ts, src/ui/dropdown.ts, src/styles/dropdown.css, src/styles/family.css, src/app.ts)
 
 `menu-keys.ts` is FormVis's keyboard for the bar: Alt alone, Alt with a letter, F10, arrows, Home, End, typed letters, Tab and Escape, with the focus going back where it was. The popups gained what it needs (`items`, `deepest`, `enter`, `leave`); a bar menu opened with the mouse no longer takes the focus from the text you were in, and a right-click menu gives it back. Every row has the tick column, so labels line up in every menu. Scrolling a menu closes its submenu, resizing the window closes every menu. On a narrow window the bar scrolls sideways and an opened menu's button is brought into view.

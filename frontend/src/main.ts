@@ -1,5 +1,6 @@
 import './ui/boot-scale';
 import { startApp } from './app';
+import { hideBrowserMenu } from './ui/browser-menu';
 import './ui/themes';
 import './ui/workspaces';
 import './ui/home';
@@ -29,4 +30,5 @@ import './ui/drop';
 import './ui/android';
 import './dock-adapter';
 
+hideBrowserMenu();
 startApp();

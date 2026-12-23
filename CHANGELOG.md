@@ -2,6 +2,18 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.16.1
+
+A small fix release: right-clicking the window no longer opens the browser's menu.
+
+For the person using it:
+
+- **Window:** right-clicking no longer opens the browser's menu (Back, Refresh, Save as, Print). Text fields and the terminal keep Cut, Copy and Paste.
+
+For developers:
+
+- `frontend/src/ui/browser-menu.ts` is the family's file, called in `main.ts` before the app starts; the splash and the shell's crash page on macOS have one line of their own.
+
 ## 0.16.0
 
 The window works the way the other Form apps do, the agent dock's tour shows only once, and one command starts the MCP server.

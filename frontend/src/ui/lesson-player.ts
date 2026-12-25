@@ -314,6 +314,7 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
       setDisabled(go, false);
       return;
     }
+    quiet();
     const left = !!checked.skipped;
     if (checked.correct) right += 1;
     if (!left) combo = checked.correct ? combo + 1 : 0;

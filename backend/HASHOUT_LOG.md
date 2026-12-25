@@ -2,6 +2,14 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## An undo step holds only the rows it changed · 0.17.1 (app/doc/document.py)
+
+A step held two whole documents, and every change, a wrong answer in a lesson included, wrote all steps to `undo.json` again: with 600 words and 300 translations, sixty edits took 47 seconds on the test machine and left 76 MB. A step is now the way back only: for a list `[at, drop, rows]` (in place of `drop` rows from `at`, put `rows`), for `settings` the object before. Undo turns it round into the redo step (`_go_back`), so nothing is kept twice. The same edits take 2 seconds and leave a few KB. `RECORDED` collections are never in a step, which is what keeps Undo from taking back a lesson. `HISTORY_SIZE` bounds steps that hold much (Clear Phrasebook), always keeping the newest.
+
+`undo.json` is written only when the steps change. The document says at which revision that was (`undo`), and the history counts only when its own revision is that one, so an answer in a lesson no longer costs a second file. A document without `undo` is from 0.16.1 or before: its history is not read, and the next change replaces it with a small one. 0.16.1 skips the new steps, since it takes only lists of three. `put` saves nothing when nothing changed.
+
+Checked against the old module: 300 random series of edits, records, undo and redo gave the same data and the same lists, also after a restart.
+
 ## Two processes on one data folder keep each other's work · 0.17.1 (app/doc/document.py, app/automation/stdio.py, app/automation/cli.py)
 
 Each process held the whole document and wrote the whole document, so an agent's headless server started before the app, and the app, erased each other's changes: the later write won. The headless entry below ("two processes never write at once") was only true at the moment the server started.
@@ -12,7 +20,7 @@ Taking `engine.lock` in the headless server was not done: the app would then ref
 
 ## A data file that cannot be used is kept aside and said · 0.17.1 (app/doc/document.py, app/main.py, app/routers/live.py, app/automation/mcp.py)
 
-`Document.load` took every failure for a first run: a damaged `formlingo.json` gave an empty document without a word, and the next change wrote over it. Now only a missing file is a first run. A file that is not JSON, has another format, or holds a collection of the wrong kind is moved to `formlingo.broken-[date]-[time].json` first; what could be read is kept, and the new file is written at once, so the next start reads the same. `undo.json` goes aside with it: after a file left empty by a power cut it is the only copy of the phrases (and in a file of 0.16.1, of everything). `notice()` looks for such files in the folder, so the sentence survives a restart and reaches the window (`/api/doc`), `formlingo_status`, `cli doc` and the log until the person removes the file.
+`Document.load` took every failure for a first run: a damaged `formlingo.json` gave an empty document without a word, and the next change wrote over it. Now only a missing file is a first run. A file that is not JSON, has another format, or holds a collection of the wrong kind is moved to `formlingo.broken-[date]-[time].json` first; what could be read is kept, and the new file is written at once, so the next start reads the same. `undo.json` goes aside with it: up to 0.16.1 it held whole documents, so after a file left empty by a power cut it can be the only copy. `notice()` looks for such files in the folder, so the sentence survives a restart and reaches the window (`/api/doc`), `formlingo_status`, `cli doc` and the log until the person removes the file.
 
 A file that is there but cannot be read (locked, no permission), or that carries a higher `version`, is not damaged: `DataFileError` refuses, nothing is moved or written, and the next call tries again. `main.py` answers it with 503 and the sentence; `live.py` asks for the document before it accepts, so the window backs off instead of reconnecting in a loop. The document is now flushed to the disk before the move into place, since a power cut could leave an empty file behind the new name.
 

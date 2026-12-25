@@ -17,6 +17,7 @@ GATE_WAIT = 10.0
 FORMAT = "formlingo-doc"
 VERSION = 1
 HISTORY = 200
+HISTORY_SIZE = 4_000_000
 COLLECTIONS = ("phrasebook", "history", "decks", "words", "courses", "progress", "lessons", "settings")
 RECORDED = ("history", "progress", "words")
 
@@ -27,6 +28,35 @@ def empty() -> dict:
 
 def _number(value) -> int:
     return value if isinstance(value, int) else 0
+
+
+def _way_back(now, before):
+    if not isinstance(now, list):
+        return before
+    short = min(len(now), len(before))
+    at = next((i for i in range(short) if now[i] != before[i]), short)
+    tail = next((i for i in range(short - at) if now[-1 - i] != before[-1 - i]), short - at)
+    return [at, len(now) - at - tail, before[at:len(before) - tail]]
+
+
+def _go_back(now, held) -> tuple:
+    if not isinstance(now, list):
+        return held, now
+    at, drop, rows = held
+    return now[:at] + rows + now[at + drop:], [at, len(rows), now[at:at + drop]]
+
+
+def _steps(rows) -> list[tuple[str, dict]]:
+    blank = {name: value for name, value in empty().items() if name not in RECORDED}
+
+    def fits(name: str, held) -> bool:
+        if isinstance(blank.get(name), list):
+            return isinstance(held, list) and [type(x) for x in held] == [int, int, list]
+        return name in blank and isinstance(held, dict)
+    return [
+        (s[0], s[1]) for s in (rows if isinstance(rows, list) else [])
+        if isinstance(s, list) and len(s) == 2 and isinstance(s[1], dict) and all(fits(name, held) for name, held in s[1].items())
+    ]
 
 
 def _hold(gate) -> bool:
@@ -69,8 +99,9 @@ class Document:
         self.data: dict = empty()
         self.revision = 0
         self.next_id = 1
-        self.undo_stack: list[tuple[str, dict, dict]] = []
-        self.redo_stack: list[tuple[str, dict, dict]] = []
+        self.undo_stack: list[tuple[str, dict]] = []
+        self.redo_stack: list[tuple[str, dict]] = []
+        self.stepped = 1
         self.mark: tuple[int, int] | None = None
         self.busy = False
         self.load()
@@ -135,25 +166,28 @@ class Document:
         damaged = stored is not rows or any(name in rows and name not in good for name in blank)
         if self.mark is not None and (damaged or _number(data.get("revision")) < self.revision):
             self._set_aside(self.path)
-            self._changed()
+            self._changed(True)
             return
         self.data = {**blank, **good}
         self.revision = _number(data.get("revision"))
         self.next_id = max(_number(data.get("next")), self.next_id)
         if damaged:
             self._set_aside(self.history_path(), self.path)
-            self._changed()
+            self._changed(True)
             return
         self.mark = mark
         self.undo_stack.clear()
         self.redo_stack.clear()
+        self.stepped = _number(data.get("undo")) or self.revision + 1
+        if self.stepped > self.revision:
+            return
         try:
             steps = json.loads(self.history_path().read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return
-        if isinstance(steps, dict) and steps.get("revision") == self.revision:
-            self.undo_stack.extend(tuple(s) for s in steps.get("undo", []) if isinstance(s, list) and len(s) == 3)
-            self.redo_stack.extend(tuple(s) for s in steps.get("redo", []) if isinstance(s, list) and len(s) == 3)
+        if isinstance(steps, dict) and steps.get("revision") == self.stepped:
+            self.undo_stack.extend(_steps(steps.get("undo")))
+            self.redo_stack.extend(_steps(steps.get("redo")))
 
     def history_path(self) -> Path:
         return self.path.with_name(HISTORY_NAME)
@@ -183,7 +217,7 @@ class Document:
         path.parent.mkdir(parents=True, exist_ok=True)
         part = path.with_name(path.name + f".part-{os.getpid()}")
         with part.open("w", encoding="utf-8") as out:
-            out.write(json.dumps(body, indent=2, ensure_ascii=False) + "\n")
+            out.write(json.dumps(body, indent=2 if path == self.path else None, ensure_ascii=False) + "\n")
             if path == self.path:
                 out.flush()
                 os.fsync(out.fileno())
@@ -204,8 +238,9 @@ class Document:
             self.mark = mark
 
     def save(self) -> None:
-        self._write(self.path, {"format": FORMAT, "version": VERSION, "revision": self.revision, "next": self.next_id, "data": self.data})
-        self._write(self.history_path(), {"revision": self.revision, "undo": self.undo_stack, "redo": self.redo_stack})
+        self._write(self.path, {"format": FORMAT, "version": VERSION, "revision": self.revision, "undo": self.stepped, "next": self.next_id, "data": self.data})
+        if self.stepped == self.revision:
+            self._write(self.history_path(), {"revision": self.stepped, "undo": self.undo_stack, "redo": self.redo_stack})
 
     def snapshot(self) -> dict:
         with self.lock:
@@ -219,10 +254,21 @@ class Document:
             self.next_id += 1
             return value
 
-    def _changed(self) -> None:
+    def _changed(self, step: bool = False) -> None:
         self.revision += 1
+        if step:
+            self.stepped = self.revision
         self.save()
         events.publish({"type": "doc", "revision": self.revision})
+
+    def _trim(self) -> None:
+        del self.undo_stack[:-HISTORY]
+        room = HISTORY_SIZE
+        for i in range(len(self.undo_stack) - 1, 0, -1):
+            room -= len(json.dumps(self.undo_stack[i][1], ensure_ascii=False))
+            if room < 0:
+                del self.undo_stack[:i]
+                return
 
     def change(self, label: str, work):
         with self._writing():
@@ -232,11 +278,12 @@ class Document:
             except BaseException:
                 self.data = before
                 raise
-            if self.data != before:
-                self.undo_stack.append((label, before, copy.deepcopy(self.data)))
-                del self.undo_stack[:-HISTORY]
+            changed = [name for name in before if self.data[name] != before[name]]
+            if changed:
+                self.undo_stack.append((label, {name: _way_back(self.data[name], before[name]) for name in changed if name not in RECORDED}))
                 self.redo_stack.clear()
-                self._changed()
+                self._trim()
+                self._changed(True)
             return result
 
     def record(self, collection: str, row: dict, keep: int = 0, replaces=None) -> dict:
@@ -252,8 +299,10 @@ class Document:
 
     def put(self, collection: str, change) -> object:
         with self._writing():
+            before = json.dumps(self.data[collection])
             result = change(self.data[collection])
-            self._changed()
+            if json.dumps(self.data[collection]) != before:
+                self._changed()
             return result
 
     def drop(self, collection: str, keep) -> int:
@@ -269,28 +318,26 @@ class Document:
         with self.lock:
             return {"undo": [s[0] for s in reversed(self.undo_stack)], "redo": [s[0] for s in reversed(self.redo_stack)]}
 
-    def _step(self, source: list, target: list, index: int, steps: int) -> dict:
+    def _step(self, source: list, target: list, steps: int) -> dict:
         labels: list[str] = []
         with self._writing():
             for _ in range(max(1, steps)):
                 if not source:
                     break
-                step = source.pop()
-                restored = copy.deepcopy(step[index])
-                for name in RECORDED:
-                    restored[name] = self.data[name]
-                self.data = restored
-                target.append(step)
-                labels.append(step[0])
+                label, held = source.pop()
+                back = {name: _go_back(self.data[name], value) for name, value in held.items()}
+                self.data.update({name: value for name, (value, _) in back.items()})
+                target.append((label, {name: value for name, (_, value) in back.items()}))
+                labels.append(label)
             if labels:
-                self._changed()
+                self._changed(True)
             return {"revision": self.revision, "labels": labels, "label": labels[-1] if labels else ""}
 
     def undo(self, steps: int = 1) -> dict:
-        return self._step(self.undo_stack, self.redo_stack, 1, steps)
+        return self._step(self.undo_stack, self.redo_stack, steps)
 
     def redo(self, steps: int = 1) -> dict:
-        return self._step(self.redo_stack, self.undo_stack, 2, steps)
+        return self._step(self.redo_stack, self.undo_stack, steps)
 
 
 _doc: dict = {"value": None}

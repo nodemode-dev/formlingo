@@ -2,6 +2,14 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Two processes on one data folder keep each other's work · 0.17.1 (app/doc/document.py, app/automation/stdio.py, app/automation/cli.py)
+
+Each process held the whole document and wrote the whole document, so an agent's headless server started before the app, and the app, erased each other's changes: the later write won. The headless entry below ("two processes never write at once") was only true at the moment the server started.
+
+`Document` now follows its file. `mark` is the time and size of the file as last read or written; `document()` and every change look at it, and read the file again when another process has written it (`follow`), then publish `doc` so the window paints it. `_writing` holds `document.lock` (flock, or `msvcrt.locking` on Windows) from that look to the move into place, since looking alone still lost one save in fifty when two processes saved without pause. Where a file system has no locks, the look just before the move refuses the change instead. Windows refuses the move while another process reads the file, so there it is tried again for up to a second. The Windows calls were not run on Windows. A file on disk with a lower revision than ours does not continue our work (an old copy put back, or a 0.16.1 server with its stale document): it goes aside, and ours is written.
+
+Taking `engine.lock` in the headless server was not done: the app would then refuse to open for as long as an agent program runs, while the server tells the agent to ask the person to open it. Instead a server started without `--headless` looks at `engine.port` before each tool call and hands the call to the engine once the app is open, so the person is asked there and sees the change; when the app closes it works alone again. Everything but tool calls is answered here, the answers being the same.
+
 ## A data file that cannot be used is kept aside and said · 0.17.1 (app/doc/document.py, app/main.py, app/routers/live.py, app/automation/mcp.py)
 
 `Document.load` took every failure for a first run: a damaged `formlingo.json` gave an empty document without a word, and the next change wrote over it. Now only a missing file is a first run. A file that is not JSON, has another format, or holds a collection of the wrong kind is moved to `formlingo.broken-[date]-[time].json` first; what could be read is kept, and the new file is written at once, so the next start reads the same. `undo.json` goes aside with it: after a file left empty by a power cut it is the only copy of the phrases (and in a file of 0.16.1, of everything). `notice()` looks for such files in the folder, so the sentence survives a restart and reaches the window (`/api/doc`), `formlingo_status`, `cli doc` and the log until the person removes the file.

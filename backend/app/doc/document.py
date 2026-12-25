@@ -4,6 +4,7 @@ import logging
 import os
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 from app.core import config
@@ -11,6 +12,8 @@ from app.doc import events
 
 FILE_NAME = "formlingo.json"
 HISTORY_NAME = "undo.json"
+GATE_NAME = "document.lock"
+GATE_WAIT = 10.0
 FORMAT = "formlingo-doc"
 VERSION = 1
 HISTORY = 200
@@ -26,6 +29,35 @@ def _number(value) -> int:
     return value if isinstance(value, int) else 0
 
 
+def _hold(gate) -> bool:
+    try:
+        if os.name == "nt":
+            import msvcrt
+
+            gate.seek(0)
+            msvcrt.locking(gate.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(gate, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except (BlockingIOError, PermissionError):
+        return False
+    except OSError:
+        return True
+    return True
+
+
+def _let_go(gate) -> None:
+    if os.name == "nt":
+        import msvcrt
+
+        gate.seek(0)
+        try:
+            msvcrt.locking(gate.fileno(), msvcrt.LK_UNLCK, 1)
+        except OSError:
+            return
+
+
 class DataFileError(RuntimeError):
     pass
 
@@ -39,9 +71,50 @@ class Document:
         self.next_id = 1
         self.undo_stack: list[tuple[str, dict, dict]] = []
         self.redo_stack: list[tuple[str, dict, dict]] = []
+        self.mark: tuple[int, int] | None = None
+        self.busy = False
         self.load()
 
+    def _stamp(self, path: Path) -> tuple[int, int] | None:
+        try:
+            found = path.stat()
+        except OSError:
+            return None
+        return found.st_mtime_ns, found.st_size
+
+    def follow(self) -> None:
+        if self.busy or not self.lock.acquire(blocking=False):
+            return
+        try:
+            if self._stamp(self.path) not in (None, self.mark):
+                self.load()
+                events.publish({"type": "doc", "revision": self.revision})
+        finally:
+            self.lock.release()
+
+    @contextmanager
+    def _writing(self):
+        with self.lock:
+            if self.busy:
+                yield
+                return
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self.path.with_name(GATE_NAME).open("a+b") as gate:
+                until = time.monotonic() + GATE_WAIT
+                while not _hold(gate):
+                    if time.monotonic() > until:
+                        raise DataFileError("Another FormLingo is writing the data file and does not finish, so nothing was changed. Close it, then try again.")
+                    time.sleep(0.01)
+                self.follow()
+                self.busy = True
+                try:
+                    yield
+                finally:
+                    self.busy = False
+                    _let_go(gate)
+
     def load(self) -> None:
+        mark = self._stamp(self.path)
         try:
             raw = self.path.read_bytes()
         except FileNotFoundError:
@@ -59,20 +132,28 @@ class Document:
         blank, stored = empty(), data.get("data")
         rows = stored if isinstance(stored, dict) else {}
         good = {name: rows[name] for name in blank if isinstance(rows.get(name), type(blank[name]))}
-        self.data.update(good)
+        damaged = stored is not rows or any(name in rows and name not in good for name in blank)
+        if self.mark is not None and (damaged or _number(data.get("revision")) < self.revision):
+            self._set_aside(self.path)
+            self._changed()
+            return
+        self.data = {**blank, **good}
         self.revision = _number(data.get("revision"))
-        self.next_id = max(_number(data.get("next")), 1)
-        if stored is not rows or any(name in rows and name not in good for name in blank):
+        self.next_id = max(_number(data.get("next")), self.next_id)
+        if damaged:
             self._set_aside(self.history_path(), self.path)
             self._changed()
             return
+        self.mark = mark
+        self.undo_stack.clear()
+        self.redo_stack.clear()
         try:
             steps = json.loads(self.history_path().read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return
         if isinstance(steps, dict) and steps.get("revision") == self.revision:
-            self.undo_stack = [tuple(s) for s in steps.get("undo", []) if isinstance(s, list) and len(s) == 3]
-            self.redo_stack = [tuple(s) for s in steps.get("redo", []) if isinstance(s, list) and len(s) == 3]
+            self.undo_stack.extend(tuple(s) for s in steps.get("undo", []) if isinstance(s, list) and len(s) == 3)
+            self.redo_stack.extend(tuple(s) for s in steps.get("redo", []) if isinstance(s, list) and len(s) == 3)
 
     def history_path(self) -> Path:
         return self.path.with_name(HISTORY_NAME)
@@ -106,7 +187,21 @@ class Document:
             if path == self.path:
                 out.flush()
                 os.fsync(out.fileno())
-        os.replace(part, path)
+        mark = self._stamp(part)
+        if path == self.path and self._stamp(path) not in (None, self.mark):
+            part.unlink()
+            raise DataFileError("Another FormLingo wrote the data file at the same moment, so this change was not kept. Try it again.")
+        until = time.monotonic() + 1
+        while True:
+            try:
+                os.replace(part, path)
+                break
+            except PermissionError:
+                if os.name != "nt" or time.monotonic() > until:
+                    raise
+                time.sleep(0.02)
+        if path == self.path:
+            self.mark = mark
 
     def save(self) -> None:
         self._write(self.path, {"format": FORMAT, "version": VERSION, "revision": self.revision, "next": self.next_id, "data": self.data})
@@ -118,9 +213,11 @@ class Document:
             return {"data": copy.deepcopy(self.data), "revision": self.revision, **({"notice": notice} if notice else {})}
 
     def new_id(self, prefix: str = "n") -> str:
-        value = f"{prefix}{self.next_id}"
-        self.next_id += 1
-        return value
+        with self.lock:
+            self.follow()
+            value = f"{prefix}{self.next_id}"
+            self.next_id += 1
+            return value
 
     def _changed(self) -> None:
         self.revision += 1
@@ -128,7 +225,7 @@ class Document:
         events.publish({"type": "doc", "revision": self.revision})
 
     def change(self, label: str, work):
-        with self.lock:
+        with self._writing():
             before = copy.deepcopy(self.data)
             try:
                 result = work(self)
@@ -143,7 +240,7 @@ class Document:
             return result
 
     def record(self, collection: str, row: dict, keep: int = 0, replaces=None) -> dict:
-        with self.lock:
+        with self._writing():
             rows = self.data[collection]
             if replaces is not None:
                 rows[:] = [r for r in rows if not replaces(r)]
@@ -154,13 +251,13 @@ class Document:
             return row
 
     def put(self, collection: str, change) -> object:
-        with self.lock:
+        with self._writing():
             result = change(self.data[collection])
             self._changed()
             return result
 
     def drop(self, collection: str, keep) -> int:
-        with self.lock:
+        with self._writing():
             before = len(self.data[collection])
             self.data[collection] = [r for r in self.data[collection] if keep(r)]
             gone = before - len(self.data[collection])
@@ -174,7 +271,7 @@ class Document:
 
     def _step(self, source: list, target: list, index: int, steps: int) -> dict:
         labels: list[str] = []
-        with self.lock:
+        with self._writing():
             for _ in range(max(1, steps)):
                 if not source:
                     break
@@ -204,4 +301,6 @@ def document() -> Document:
     with _doc_lock:
         if _doc["value"] is None:
             _doc["value"] = Document(config.data_dir() / FILE_NAME)
-        return _doc["value"]
+        doc = _doc["value"]
+    doc.follow()
+    return doc

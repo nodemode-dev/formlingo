@@ -231,7 +231,7 @@ def cmd_mcp(pos: list, opts: dict) -> int:
         return stdio.serve_bridge(connect)
     if not opts.get("--headless") and engine():
         return stdio.serve_bridge()
-    return stdio.serve_headless()
+    return stdio.serve_headless(watch=not opts.get("--headless"))
 
 
 def cmd_translate(pos: list, opts: dict) -> dict:

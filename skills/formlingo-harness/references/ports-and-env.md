@@ -41,6 +41,7 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | --- | --- |
 | `formlingo.json` | The document: format `formlingo-doc`, its revision, the next id and the collections. Written whole and moved into place, so a crash never leaves half a file. `undo.json` beside it keeps the undo history. |
 | `formlingo.broken-[date]-[time].json` | A `formlingo.json` the engine could not use, moved aside with its bytes unchanged before a fresh one was written; `undo.broken-[date]-[time].json` is the undo history of that time. The window, `formlingo_status` and `cli doc` say so while it is there. |
+| `document.lock` | Empty. Held for the moment of a change, so two processes on one folder (the app and an agent's headless server or `cli`) take turns; each reads the document again when the other has written it. |
 | `models/` | Downloaded models, one folder per model id, with `licences.json` recording each accepted licence. `FORMLINGO_MODELS_DIR` moves it. |
 | `session.token` | The window key of this start, mode 0600; sent as the header `x-formlingo-token`. |
 | `engine.lock` | The pid of the engine that holds the folder, so a second engine on the same folder refuses to start. |

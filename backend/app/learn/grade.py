@@ -44,6 +44,33 @@ def distance(a: str, b: str) -> int:
     return prev[-1]
 
 
+def likeness(given: str, want: str) -> float:
+    return max(0.0, 1 - distance(given, want) / max(1, len(want)))
+
+
+def respell(heard: str, want: str, spellings: dict[str, str]) -> list[tuple[str, int]]:
+    keys = sorted((k for k in spellings if k not in want), key=len, reverse=True)
+    out: list[tuple[str, int]] = []
+    i = 0
+    while i < len(heard):
+        key = next((k for k in keys if heard.startswith(k, i)), "")
+        out += [(c, i) for c in (spellings[key] if key else heard[i])]
+        i += len(key) or 1
+    return out
+
+
+def spoken(answer: str, want: str, language: str = "", spellings: dict[str, str] | None = None) -> dict:
+    if unspaced(want):
+        text = plain(want)
+        heard = "".join(c for c, _ in respell(plain(answer), text, spellings or {}))
+        score, of, missed = likeness(bare(heard, language), bare(text, language)), "sentence", []
+    else:
+        words, said = bare(want, language).split(), bare(answer, language).split()
+        missed = [w for w in words if w not in said]
+        score, of = (len(words) - len(missed)) / max(1, len(words)), "words"
+    return {"correct": score >= 0.7, "almost": 0.7 <= score < 1, "note": f"FormLingo heard {round(score * 100)} percent of the {of}.", "expected": want, "score": round(score, 2), "missed": missed}
+
+
 def _slip(given: str, want: str) -> bool:
     if given.replace(" ", "") == want.replace(" ", ""):
         return True

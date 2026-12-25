@@ -166,10 +166,8 @@ def answer(doc, session: str, index: int, answer: str, ms: int = 0, skipped: boo
         wrong = [p for p in ex["pairs"] if grade.plain(given.get(p["left"], "")) != grade.plain(p["right"])]
         result = {"correct": not wrong, "almost": False, "note": "" if not wrong else "Not all pairs matched.", "expected": "; ".join(f"{p['left']} = {p['right']}" for p in ex["pairs"]), "missed": [p["left"] for p in wrong]}
     elif ex["kind"] == "speak":
-        heard, want = grade.bare(answer).split(), grade.bare(ex["answer"][0]).split()
-        hit = sum(1 for w in want if w in heard)
-        score = hit / max(1, len(want))
-        result = {"correct": score >= 0.7, "almost": 0.7 <= score < 1, "note": f"FormLingo heard {round(score * 100)} percent of the words.", "expected": ex["answer"][0], "score": round(score, 2), "missed": [w for w in want if w not in heard]}
+        lang = _language(doc, s["course"])
+        result = grade.spoken(answer, ex["answer"][0], lang, courses.spellings(lang))
     else:
         cid = ex["item"].partition(":")[0] or s["course"]
         result = grade.check(answer, ex["answer"], _others(cid), _language(doc, cid, ex["item"]), typed=ex["kind"] in ("type", "listen"))

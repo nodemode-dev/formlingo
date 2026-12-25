@@ -43,6 +43,7 @@ A course is one JSON file. FormLingo reads its own from `backend/app/learn/cours
 | `units[].lessons[]` | Lesson ids are unique across every course, so start them with the course id. Lessons unlock in the order they are written. |
 | `items` | At least four per lesson, so choice exercises have choices. `text` is in the taught language, `meaning` in the other; `reading` is optional (romaji, pinyin). |
 | `sentences` | Optional but recommended: they make the build, listen and speak exercises. Each has `text` and `meaning`, and may have `reading`. |
+| `spellings` | Optional, beside `units`: other ways to write words of the course, each with the way the course writes it, for example `{ "私": "わたし" }`. A course written in kana needs it, because Whisper writes what it hears with kanji. Used for speaking only. |
 
 Texts are at most 400 characters. Keep items short: a word or a phrase.
 
@@ -57,3 +58,5 @@ New items are introduced with a multiple choice first. Then come, shuffled: choo
 Punctuation and capitals never count. In an answer you type, a missing accent, a missing space, or one small typo for every eight letters (two swapped letters count as one) passes as "almost" with the right spelling shown. An answer that is another word of the same course is wrong, so "hermana" is not accepted for "hermano". A choice or a built sentence is right or wrong, never "almost".
 
 A mark that makes a different letter or word is not an accent. The voicing marks of Japanese (パン is not ハン), the tones of Vietnamese and Thai, the vowel signs of Hindi, Bengali and Thai, and the Russian й and Ukrainian ї have to be right. Japanese, Chinese and Korean answers get no typo at all, since one character there can be a whole word.
+
+A sentence you say is right when at least 70 percent of its words were heard. Where a language is written without spaces between words, as Japanese, Chinese and Thai are, the characters are compared instead, and the score says how much of the sentence was heard.

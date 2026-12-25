@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Speaking is compared by characters where a script has no word spaces · 0.17.1 (app/learn/grade.py, app/learn/course.py, app/learn/courses/ja.json, app/cmd/commands/learn.py, app/speech/pronounce.py, app/tutor/session.py)
+
+A spoken sentence was scored by its words, split at spaces, and Japanese has none: a sentence was one word, so the score was 0 or 100, and nearly always 0. `grade.spoken` compares characters when the sentence itself holds kana, Han, Thai, Lao, Khmer or Burmese letters, at the same 70 percent; every other language keeps the word measure. The pronunciation view does the same, one letter with its marks at a time, and joins neighbours with the same result so the window shows parts, not single characters. A correction in Talk (`is_fix`) had the same fault and was never shown for these languages.
+
+Characters alone were not enough: the Japanese course is in kana and Whisper writes kanji, so "わたしはケンです" came back as "私はケンです" and six of its twelve sentences stayed under 70 percent when said right. A course may now carry `spellings`, a table from another way of writing to its own, applied to what was heard and never to a spelling the sentence itself uses. The tables of all courses of a language are read together, because `speech.pronounce` knows the language and not the course. Whisper is still not given the expected sentence (see the tutor's entry below).
+
 ## An accent is only what a script treats as one, and a typo needs eight letters · 0.17.1 (app/learn/grade.py, app/cmd/commands/learn.py)
 
 `bare` dropped every non-spacing mark. That is right for Latin, Greek and Cyrillic accents and for Hebrew and Arabic vowel points, which are often left out in writing, but in kana it turned パン into ハン, and in Thai, Hindi and Bengali it dropped tones and vowels. Marks from U+0900 to U+1CFF, everything in kana, and й and ї now stay; the Hindi nukta is still forgiven, since it is widely left out. Vietnamese writes its tones with the same marks as Spanish accents, so there the language decides, and `lesson.answer` passes it from the item's own course (or the phrasebook row), not from the session, since a review mixes courses. The same course now gives the list of other words.

@@ -39,6 +39,8 @@ def is_fix(said: str, fixed: str) -> bool:
     a, b = grade.plain(said), grade.plain(fixed)
     if not b or a == b:
         return False
+    if grade.unspaced(b):
+        return min(grade.likeness(a, b), grade.likeness(b, a)) >= 0.6
     mine, theirs = grade.bare(said).split(), grade.bare(fixed).split()
     shared = sum(1 for w in mine if w in theirs)
     return shared / max(1, len(mine)) >= 0.6 and shared / max(1, len(theirs)) >= 0.6

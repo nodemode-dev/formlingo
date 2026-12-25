@@ -54,6 +54,7 @@ class Course:
     lessons: dict[str, Lesson]
     items: dict[str, Item]
     origin: str
+    spellings: dict[str, str] = field(default_factory=dict)
 
     def order(self) -> list[str]:
         return [lid for u in self.units for lid in u["lessons"]]
@@ -113,7 +114,9 @@ def parse(data: dict, origin: str) -> Course:
         if not unit["lessons"]:
             raise CourseError(f"Unit {uid} has no lessons.")
         units.append(unit)
-    return Course(cid, lang, src, _text(data, "title", "The course", 80), str(data.get("summary") or ""), units, lessons, items, origin)
+    spellings = data.get("spellings")
+    spelled = {k: v for k, v in spellings.items() if k and isinstance(v, str)} if isinstance(spellings, dict) else {}
+    return Course(cid, lang, src, _text(data, "title", "The course", 80), str(data.get("summary") or ""), units, lessons, items, origin, spelled)
 
 
 def _folders() -> list[tuple[Path, str]]:
@@ -158,6 +161,14 @@ def get(course_id: str) -> Course:
     if c is None:
         raise CourseError(f"There is no course {course_id}. course.list names them.")
     return c
+
+
+def spellings(language: str) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for c in courses().values():
+        if c.language == language:
+            out.update(c.spellings)
+    return out
 
 
 def find_lesson(lesson_id: str) -> tuple[Course, Lesson]:

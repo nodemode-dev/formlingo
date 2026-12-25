@@ -19,7 +19,7 @@ A scene gives the tutor a role and a setting (seven built in, or one you describ
 
 ## Pronunciation
 
-After a speak exercise, each word of the sentence is shown clear, unclear (heard with low confidence), different (another word was heard) or missed. This comes from the speech model's word timings and confidence, aligned to the sentence you meant; it tells you which words did not come through, not which sound in them was off.
+After a speak exercise, each word of the sentence is shown clear, unclear (heard with low confidence), different (another word was heard) or missed. This comes from the speech model's word timings and confidence, aligned to the sentence you meant; it tells you which words did not come through, not which sound in them was off. Languages written without spaces, such as Japanese, are shown in the parts of the sentence that came through and the parts that did not.
 
 ## Speed
 

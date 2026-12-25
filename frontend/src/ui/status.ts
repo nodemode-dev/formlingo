@@ -1,5 +1,5 @@
 import { onShellMounted } from '../app';
-import { api } from '../io/api';
+import { api, ApiError } from '../io/api';
 import { live, type LinkState } from '../io/live';
 import { VERSION } from '../version';
 import { models } from '../io/models';
@@ -57,7 +57,7 @@ onShellMounted(({ hosts }) => {
     if (tone !== 'error') timer = window.setTimeout(rest, CLEAR_AFTER_MS);
   };
   onNotice(({ text, tone }) => say(text, tone));
-  docStore.onFailure(() => say('The engine did not send its state; it may still be starting.', 'error'));
+  docStore.onFailure((err) => say(err instanceof ApiError && err.status === 503 ? err.message : 'The engine did not send its state; it may still be starting.', 'error'));
   live.onState((s) => { if (s === 'open' && message.dataset.tone === 'error') rest(); });
 
   const look = (): void => {

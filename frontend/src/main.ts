@@ -25,6 +25,7 @@ import './ui/help';
 import './ui/topbar';
 import './ui/titlebar';
 import './ui/status';
+import './ui/kept-file';
 import './ui/desktop-entry';
 import './ui/drop';
 import './ui/android';

@@ -10,6 +10,8 @@ Problems seen while building and testing FormLingo, and what fixes them. Start w
 | Translate says a model is missing | No translation model covers the pair | Models: download M2M100, or the OPUS-MT pair |
 | The first tutor reply or image read takes 15 to 30 seconds | The model loads on first use; a 2-core CPU is slow | Later replies are faster; a current laptop is several times faster |
 | "The FormLingo engine at 127.0.0.1:8430 serves another data folder" | Another FormLingo runs with a different data folder | Stop it, or give this one its own port with `FORMLINGO_PORT` |
+| "Data File Kept Aside", and words, lessons or phrases are missing | `formlingo.json` was damaged, for example by a full disk or another program | Nothing was thrown away: the file is in the data folder as `formlingo.broken-[date]-[time].json`. Close FormLingo, repair that file or take a backup, and put it back as `formlingo.json` |
+| "The data file ... was written by a newer FormLingo" | An older FormLingo opened the data of a newer one | Install the newest FormLingo; the file was left as it is |
 | Port 5430 or 8430 in use | Another program, or a FormLingo left running | `./formlingo doctor` names the port; stop the other program |
 | A panel added in a new version is missing | A layout saved by a version before 0.9.0 | Window, Reset This Workspace (0.9.0 and later add new panels automatically) |
 | The desktop bundle fails with "Text file busy" | A FormLingo started from `src-tauri/target` is still running | Close it and build again |

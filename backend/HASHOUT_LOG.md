@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A data file that cannot be used is kept aside and said · 0.17.1 (app/doc/document.py, app/main.py, app/routers/live.py, app/automation/mcp.py)
+
+`Document.load` took every failure for a first run: a damaged `formlingo.json` gave an empty document without a word, and the next change wrote over it. Now only a missing file is a first run. A file that is not JSON, has another format, or holds a collection of the wrong kind is moved to `formlingo.broken-[date]-[time].json` first; what could be read is kept, and the new file is written at once, so the next start reads the same. `undo.json` goes aside with it: after a file left empty by a power cut it is the only copy of the phrases (and in a file of 0.16.1, of everything). `notice()` looks for such files in the folder, so the sentence survives a restart and reaches the window (`/api/doc`), `formlingo_status`, `cli doc` and the log until the person removes the file.
+
+A file that is there but cannot be read (locked, no permission), or that carries a higher `version`, is not damaged: `DataFileError` refuses, nothing is moved or written, and the next call tries again. `main.py` answers it with 503 and the sentence; `live.py` asks for the document before it accepts, so the window backs off instead of reconnecting in a loop. The document is now flushed to the disk before the move into place, since a power cut could leave an empty file behind the new name.
+
 ## A key saved before the list of keys shows at once · 0.16.0 (app/core/key_index.py, app/core/keys.py)
 
 `adopt()` ran only when Preferences asked, and only while `keys.json` was absent, so a key saved by an earlier version read as missing until then, or for good when another key was used first. The first `summary()` of a run now adopts, and `adopt()` goes by the marker `.adopted` inside `keys.json`, merging the store's names under what the file already says. A keychain that refuses leaves no marker, so Preferences asks again. `keys.summary()` runs `_ready()` first and returns the reason when the store cannot start.

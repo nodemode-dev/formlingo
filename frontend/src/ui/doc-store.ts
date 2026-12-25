@@ -59,7 +59,7 @@ export class DocStore {
       if (this.seen.get(name) !== text) { this.seen.set(name, text); changed.add(name); }
     }
     if (next.revision === this.current.revision && !changed.size) return;
-    this.current = { data, revision: next.revision };
+    this.current = { data, revision: next.revision, notice: next.notice };
     for (const fn of this.listeners) fn({ doc: this.current, changed });
   }
 }

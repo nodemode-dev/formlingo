@@ -2,7 +2,7 @@ import asyncio
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
-from app.doc.document import document
+from app.doc.document import DataFileError, document
 
 router = APIRouter(tags=["live"])
 MAX_CLIENTS = 32
@@ -43,6 +43,11 @@ hub = Hub()
 async def live(socket: WebSocket) -> None:
     if len(hub.clients) >= MAX_CLIENTS:
         await socket.close(code=4429)
+        return
+    try:
+        document()
+    except DataFileError:
+        await socket.close(code=4503)
         return
     await socket.accept()
     hub.clients.add(socket)

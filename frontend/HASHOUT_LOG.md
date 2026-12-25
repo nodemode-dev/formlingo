@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A data file kept aside is said in a dialog · 0.17.1 (src/ui/kept-file.ts, src/ui/doc-store.ts, src/ui/status.ts, src/io/api.ts, src/styles/dialogs.css)
+
+The engine sends a `notice` with the document while a data file it could not use lies in the data folder. A toast would be gone before it is read, and this is about lost work, so it is a dialog. Closing it keeps the sentence in `formlingo.keptFileSeen`; the same file is not said twice, a new one is. When the engine refuses because the file cannot be read, the status bar shows the engine's own sentence instead of "it may still be starting".
+
 ## Right-click never opens the browser's menu · 0.16.1 (src/ui/browser-menu.ts, src/main.ts, public/splash.html)
 
 The window is a web page, so a right-click opened the browser's menu (Back, Refresh, Save as, Print). `browser-menu.ts` is the family's file, the same bytes in every app: one listener on `document`, in the bubble phase. The splash has no module and carries its own line.

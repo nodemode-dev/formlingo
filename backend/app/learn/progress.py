@@ -38,9 +38,10 @@ def add_xp(p: dict, amount: int, day: date | None = None) -> dict:
     ensure(p)
     d = day or today()
     key = d.isoformat()
-    p["days"][key] = p["days"].get(key, 0) + amount
+    before = p["days"].get(key, 0)
+    p["days"][key] = before + amount
     p["xp"] += amount
-    reached = p["days"][key] >= p["goal"] and p["goal_day"] != key
+    reached = p["days"][key] >= p["goal"] and p["goal_day"] != key and (before < p["goal"] or p["goal_day"] < key)
     events: list[str] = []
     if reached:
         last = date.fromisoformat(p["goal_day"]) if p["goal_day"] else None

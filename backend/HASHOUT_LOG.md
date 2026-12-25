@@ -24,7 +24,7 @@ The typo allowance is one per eight letters with no minimum, as the entry for le
 
 ## A day counts whichever way its goal came to be met · 0.17.1 (app/learn/progress.py, app/cmd/commands/learn.py)
 
-`add_xp` asked whether this XP crossed the goal, so a goal lowered under what was already earned was never crossed: no streak, no freeze, and Home said "-10 XP to go". It now asks whether the day stands at or over its goal and has not been counted yet (`goal_day`). `goal.set` asks the same at once, with 0 XP, so a person who lowers the goal and is done for the day has the day; the note goes out as a `daily` event. A goal raised after it was met does not take the day back, since `goal_day` stays.
+`add_xp` asked whether this XP crossed the goal, so a goal lowered under what was already earned was never crossed: no streak, no freeze, and Home said "-10 XP to go". It now asks whether the day stands at or over its goal and has not been counted yet (`goal_day`). `goal.set` asks the same at once, with 0 XP, so a person who lowers the goal and is done for the day has the day; the note goes out as a `daily` event. A goal raised after it was met does not take the day back, since `goal_day` stays. When the computer's date goes back (a flight west, a corrected clock), a day before `goal_day` counts only if this XP takes it over the goal, as it did before; otherwise the same two days would lengthen the streak again and again.
 
 Removed line: `reached = before < p["goal"] <= p["days"][key]`.
 

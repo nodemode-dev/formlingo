@@ -126,6 +126,16 @@ def _others(cid: str) -> list[str]:
         return []
 
 
+def _language(doc, cid: str, item: str = "") -> str:
+    if cid == "pb":
+        row = next((p for p in doc.data["phrasebook"] if f"pb:{p['id']}" == item), {})
+        return row.get("to" if row.get("to") != _native(doc) else "from", "")
+    try:
+        return courses.get(cid).language
+    except CourseError:
+        return ""
+
+
 @command(
     "lesson.answer",
     "Check Answer",
@@ -161,7 +171,8 @@ def answer(doc, session: str, index: int, answer: str, ms: int = 0, skipped: boo
         score = hit / max(1, len(want))
         result = {"correct": score >= 0.7, "almost": 0.7 <= score < 1, "note": f"FormLingo heard {round(score * 100)} percent of the words.", "expected": ex["answer"][0], "score": round(score, 2), "missed": [w for w in want if w not in heard]}
     else:
-        result = grade.check(answer, ex["answer"], _others(s["course"]))
+        cid = ex["item"].partition(":")[0] or s["course"]
+        result = grade.check(answer, ex["answer"], _others(cid), _language(doc, cid, ex["item"]), typed=ex["kind"] in ("type", "listen"))
     first = index not in s["results"]
     if first:
         s["results"][index] = {**result, "ms": ms, "given": answer}

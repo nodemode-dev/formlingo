@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## An accent is only what a script treats as one, and a typo needs eight letters · 0.17.1 (app/learn/grade.py, app/cmd/commands/learn.py)
+
+`bare` dropped every non-spacing mark. That is right for Latin, Greek and Cyrillic accents and for Hebrew and Arabic vowel points, which are often left out in writing, but in kana it turned パン into ハン, and in Thai, Hindi and Bengali it dropped tones and vowels. Marks from U+0900 to U+1CFF, everything in kana, and й and ї now stay; the Hindi nukta is still forgiven, since it is widely left out. Vietnamese writes its tones with the same marks as Spanish accents, so there the language decides, and `lesson.answer` passes it from the item's own course (or the phrasebook row), not from the session, since a review mixes courses. The same course now gives the list of other words.
+
+The typo allowance is one per eight letters with no minimum, as the entry for lessons below always said; the old floor of one accepted "cosa" for "casa". Kana, Han and Hangul get none, and a difference in tones or voicing alone never counts as a typo. A missing space or apostrophe is still almost, because no letter differs. Choices and tiles are compared exactly: "the mouse" passed as a typo of "the house". Full-width and Arabic punctuation and invisible joiners joined the ignored characters, since the free typo had been hiding them. An answer that is exactly another item of the course is wrong also when the two differ by an accent only.
+
 ## An added course stays inside the courses folder · 0.17.1 (app/learn/course.py, app/learn/maker.py, app/cmd/commands/mine.py)
 
 `course.file_name()` is the one way from a course's id to its file's name: the file is always saved in the courses folder, and an id that is not a plain file name on Windows, macOS and Linux is refused with a sentence. The check sits where the name is made, not in `parse`: a file placed in the folder by hand may carry any id, and refusing to read it would take a course away. `maker._file()` first looks for the file that already holds the id, so a replaced course never leaves two files with one id, and never writes over a file that holds another course. The id is written without outer spaces, as `parse` reads it.

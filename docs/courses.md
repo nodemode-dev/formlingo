@@ -54,4 +54,6 @@ New items are introduced with a multiple choice first. Then come, shuffled: choo
 
 ## Checking answers
 
-Punctuation and capitals never count. A missing accent, or one small typo (two swapped letters count as one), passes as "almost" with the right spelling shown. An answer that is another word of the same course is wrong, so "hermana" is not accepted for "hermano".
+Punctuation and capitals never count. In an answer you type, a missing accent, a missing space, or one small typo for every eight letters (two swapped letters count as one) passes as "almost" with the right spelling shown. An answer that is another word of the same course is wrong, so "hermana" is not accepted for "hermano". A choice or a built sentence is right or wrong, never "almost".
+
+A mark that makes a different letter or word is not an accent. The voicing marks of Japanese (パン is not ハン), the tones of Vietnamese and Thai, the vowel signs of Hindi, Bengali and Thai, and the Russian й and Ukrainian ї have to be right. Japanese, Chinese and Korean answers get no typo at all, since one character there can be a whole word.

@@ -70,6 +70,7 @@ def listing(doc, filter: str = "") -> dict:
     "Write the phrasebook to a CSV file (source, translation, from, to) that spreadsheets and flashcard apps open.",
     params=(Param("path", "string", "Full path of the .csv file to write; an existing file is replaced.", True, 2000),),
     read_only=True,
+    writes=True,
 )
 def export(doc, path: str) -> dict:
     import csv

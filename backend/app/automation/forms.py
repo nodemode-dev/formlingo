@@ -25,13 +25,13 @@ def command_tools() -> list[dict]:
     out = []
     for entry in registry.commands():
         step = "one undo step" if entry.undoable else "kept as a record, not an undo step"
-        note = " Only reads." if entry.read_only else f" Changes the document; {step}. An outside agent waits for the person to allow it in the window."
+        note = " Only reads." if not entry.writes else f" Changes the document; {step}. An outside agent waits for the person to allow it in the window."
         out.append({
             "name": tool_name(entry.name),
             "title": entry.title,
             "description": entry.summary + note,
             "inputSchema": entry.schema(),
-            "annotations": annotations(entry.read_only, destructive=not entry.read_only),
+            "annotations": annotations(not entry.writes, destructive=entry.writes),
         })
     return out
 

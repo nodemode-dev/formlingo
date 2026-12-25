@@ -8,7 +8,7 @@ export async function runCommand(name: string, params: Record<string, unknown> =
   try {
     const reply = await api.run(name, params);
     const cmd = catalogue.find(name);
-    if (cmd?.readOnly) showAnswer(cmd, reply);
+    if (cmd?.answers) showAnswer(cmd, reply);
     return true;
   } catch (err) {
     noticeError(err);

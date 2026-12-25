@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A reply is shown for commands that answer, not only for those that read · 0.17.1 (src/io/catalogue.ts, src/ui/run.ts)
+
+The catalogue no longer calls Check Answer and Export Phrasebook read-only, since they write. `answers` keeps their reply on screen when they are run from the palette.
+
 ## A data file kept aside is said in a dialog · 0.17.1 (src/ui/kept-file.ts, src/ui/doc-store.ts, src/ui/status.ts, src/io/api.ts, src/styles/dialogs.css)
 
 The engine sends a `notice` with the document while a data file it could not use lies in the data folder. A toast would be gone before it is read, and this is about lost work, so it is a dialog. Closing it keeps the sentence in `formlingo.keptFileSeen`; the same file is not said twice, a new one is. When the engine refuses because the file cannot be read, the status bar shows the engine's own sentence instead of "it may still be starting".

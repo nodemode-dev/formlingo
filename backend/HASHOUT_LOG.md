@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Checking an answer and exporting the phrasebook ask first · 0.17.1 (app/cmd/registry.py, app/automation/forms.py, app/automation/mcp.py, app/cmd/commands/learn.py, app/cmd/commands/phrasebook.py)
+
+`read_only` meant three things: run under the lock with no undo step, show the reply in the window, and nothing changes. `lesson.answer` (a row in Mistakes) and `phrase.export` (a CSV file) need the first two, but not the third, so their tools said "Only reads." and an outside agent ran them without the person being asked. `writes=True` now says the third apart: it is true for every command that is not `read_only`, the MCP gate and the tools' annotations go by it, and the catalogue's `readOnly` is its opposite. The runner still goes by `read_only`. Such a command carries `answers` in the catalogue, by which the window still shows its reply. Every other `read_only` command was read again: none writes the document or a file of the person's.
+
 ## A day counts whichever way its goal came to be met · 0.17.1 (app/learn/progress.py, app/cmd/commands/learn.py)
 
 `add_xp` asked whether this XP crossed the goal, so a goal lowered under what was already earned was never crossed: no streak, no freeze, and Home said "-10 XP to go". It now asks whether the day stands at or over its goal and has not been counted yet (`goal_day`). `goal.set` asks the same at once, with 0 XP, so a person who lowers the goal and is done for the day has the day; the note goes out as a `daily` event. A goal raised after it was met does not take the day back, since `goal_day` stays.

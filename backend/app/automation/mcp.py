@@ -165,7 +165,7 @@ class Server:
             return _result({"ok": False, "error": "There is no command %s. formlingo_list_commands lists them." % name}, True)
         if entry.window_only:
             return _result({"ok": False, "error": entry.window_only_refusal(), "refused": True, "window_only": True}, True)
-        if not entry.read_only:
+        if entry.writes:
             clean = entry.clean(params)
             self.gate(tool, consent.plain_command(entry.title, entry.name), consent.plain_arguments(clean))
         r = runner.run(name, params)

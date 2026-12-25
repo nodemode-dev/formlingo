@@ -17,7 +17,7 @@ Courses are JSON files (`docs/courses.md` in the repository has the format). Pro
    - `build`: the tiles in order, joined by spaces.
    - `match`: one `left=right` line per pair.
    - `speak`: the words heard (from `speech.transcribe`); at least 70 percent of the words must be there.
-   The answer is `{correct, almost, note, expected}`. Only the first answer to an exercise counts.
+   The answer is `{correct, almost, note, expected}`. Only the first answer to an exercise counts. A wrong one goes to the person's Mistakes, so an agent outside the window waits for their permission at each answer unless they always allow it.
 4. `cmd_lesson_finish {session}`: XP, words added to review, the course moves on, the streak updates. The answer lists `events` such as "Daily goal reached."
 
 Do not answer a learner's lesson for them. Running a lesson end to end is for testing on a throwaway data folder (`--settings-dir ''`), or when the person asks you to explain an exercise.

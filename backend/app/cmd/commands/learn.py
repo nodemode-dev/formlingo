@@ -138,6 +138,7 @@ def _others(cid: str) -> list[str]:
         Param("skipped", "boolean", "True to skip a speaking or listening exercise, for when you cannot speak or listen now: it is left out of the score and is not a mistake.", False),
     ),
     read_only=True,
+    writes=True,
 )
 def answer(doc, session: str, index: int, answer: str, ms: int = 0, skipped: bool = False) -> dict:
     s = _session(session)

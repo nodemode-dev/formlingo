@@ -4,6 +4,7 @@ from datetime import date, timedelta
 
 from app.cmd.commands import daily as daily_cmd
 from app.cmd.registry import CommandError, Param, command
+from app.doc import events
 from app.learn import course as courses
 from app.learn import exercises, grade, progress, review
 from app.learn.course import CourseError
@@ -314,7 +315,9 @@ def get_progress(doc) -> dict:
 def set_goal(doc, xp: int) -> dict:
     if xp not in progress.GOALS:
         raise CommandError("The daily goal is one of 10, 20, 30 or 50 XP.")
-    doc.put("progress", lambda p: progress.ensure(p).update(goal=xp))
+    got = doc.put("progress", lambda p: progress.set_goal(p, xp))
+    if got:
+        events.publish({"type": "daily", "events": got})
     return progress.summary(doc.data["progress"])
 
 

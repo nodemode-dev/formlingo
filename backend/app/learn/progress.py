@@ -38,12 +38,11 @@ def add_xp(p: dict, amount: int, day: date | None = None) -> dict:
     ensure(p)
     d = day or today()
     key = d.isoformat()
-    before = p["days"].get(key, 0)
-    p["days"][key] = before + amount
+    p["days"][key] = p["days"].get(key, 0) + amount
     p["xp"] += amount
-    reached = before < p["goal"] <= p["days"][key]
+    reached = p["days"][key] >= p["goal"] and p["goal_day"] != key
     events: list[str] = []
-    if reached and p["goal_day"] != key:
+    if reached:
         last = date.fromisoformat(p["goal_day"]) if p["goal_day"] else None
         missed = _gap_days(p, last, d) if last else []
         if last and not missed:
@@ -61,6 +60,11 @@ def add_xp(p: dict, amount: int, day: date | None = None) -> dict:
             p["freezes"] += 1
             events.append("You earned a streak freeze.")
     return {"today": p["days"][key], "goal": p["goal"], "reached": reached, "streak": p["streak"], "events": events}
+
+
+def set_goal(p: dict, goal: int, day: date | None = None) -> list[str]:
+    ensure(p)["goal"] = goal
+    return add_xp(p, 0, day)["events"]
 
 
 def summary(p: dict, day: date | None = None) -> dict:

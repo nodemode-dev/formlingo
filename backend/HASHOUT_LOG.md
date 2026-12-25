@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A day counts whichever way its goal came to be met · 0.17.1 (app/learn/progress.py, app/cmd/commands/learn.py)
+
+`add_xp` asked whether this XP crossed the goal, so a goal lowered under what was already earned was never crossed: no streak, no freeze, and Home said "-10 XP to go". It now asks whether the day stands at or over its goal and has not been counted yet (`goal_day`). `goal.set` asks the same at once, with 0 XP, so a person who lowers the goal and is done for the day has the day; the note goes out as a `daily` event. A goal raised after it was met does not take the day back, since `goal_day` stays.
+
+Removed line: `reached = before < p["goal"] <= p["days"][key]`.
+
 ## An undo step holds only the rows it changed · 0.17.1 (app/doc/document.py)
 
 A step held two whole documents, and every change, a wrong answer in a lesson included, wrote all steps to `undo.json` again: with 600 words and 300 translations, sixty edits took 47 seconds on the test machine and left 76 MB. A step is now the way back only: for a list `[at, drop, rows]` (in place of `drop` rows from `at`, put `rows`), for `settings` the object before. Undo turns it round into the redo step (`_go_back`), so nothing is kept twice. The same edits take 2 seconds and leave a few KB. `RECORDED` collections are never in a step, which is what keeps Undo from taking back a lesson. `HISTORY_SIZE` bounds steps that hold much (Clear Phrasebook), always keeping the newest.

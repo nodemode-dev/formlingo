@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Preferences, Network names Ollama's address · 0.17.1 (src/ui/prefs.ts)
+
+Since 0.15.0 Ollama's address is a setting and may be another computer's, but the section spoke only of the chosen provider, and the wiki still said Ollama is this computer. Both now say where the tutor's words go.
+
 ## A reply is shown for commands that answer, not only for those that read · 0.17.1 (src/io/catalogue.ts, src/ui/run.ts)
 
 The catalogue no longer calls Check Answer and Export Phrasebook read-only, since they write. `answers` keeps their reply on screen when they are run from the palette.

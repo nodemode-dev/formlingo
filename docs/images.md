@@ -10,7 +10,7 @@ How FormLingo reads the text in a photo or screenshot, where that runs, and what
 | In Ollama | The Ollama model the tutor would use, when it can see images (for example `gemma4:e2b`) | Ollama answering at the address in Preferences, Providers |
 | With a provider | The model chosen for the provider picked in Preferences, Providers, when it can see images | Its model and, for a service on the internet, its API key |
 
-This computer is used when both Gemma files are installed; otherwise Ollama, when it answers; otherwise the chosen provider, when it has its model and key. On this computer and in Ollama nothing is sent off your network; with a provider the image goes to that provider's address. The image reader and the tutor share one loaded model, so reading an image does not hold a second copy in memory.
+This computer is used when both Gemma files are installed; otherwise Ollama, when it answers; otherwise the chosen provider, when it has its model and key. On this computer nothing is sent anywhere; in Ollama the image goes to Ollama's address, which is this computer unless you changed it; with a provider the image goes to that provider's address. The image reader and the tutor share one loaded model, so reading an image does not hold a second copy in memory.
 
 ## Reading an image
 

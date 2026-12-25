@@ -11,7 +11,7 @@ How the tutor works, where it runs, and what it is good and not good at.
 | With a provider | The model chosen for the provider picked in Preferences, Providers: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, LM Studio, or your own OpenAI-compatible service | Its model and, for a service on the internet, its API key, entered in Preferences, Providers |
 | Automatically | This computer when it is ready, otherwise Ollama, otherwise the chosen provider when it has its model and key | |
 
-Choose in Preferences, Speech, Talk tutor (the `tutor` setting). On this computer and in Ollama nothing is sent off your network. With a provider, what you say to the tutor goes to that provider's address with its key; keys are sealed in FormLingo's data folder and never written into your lessons.
+Choose in Preferences, Speech, Talk tutor (the `tutor` setting). On this computer nothing is sent anywhere. In Ollama, what you say goes to Ollama's address, which is this computer unless you changed it. With a provider, what you say to the tutor goes to that provider's address with its key; keys are kept in the system keychain, or sealed in a file where none answers, and never written into your lessons.
 
 ## A chat
 

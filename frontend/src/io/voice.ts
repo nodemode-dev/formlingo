@@ -39,20 +39,43 @@ export class Recorder {
   private node: ScriptProcessorNode | null = null;
   private chunks: Float32Array[] = [];
   private timer = 0;
+  private turn = 0;
+  private opening: Promise<void> | null = null;
   level = 0;
   onLevel: ((level: number) => void) | null = null;
   onLimit: (() => void) | null = null;
 
   get recording(): boolean { return !!this.node; }
 
-  async start(): Promise<void> {
-    if (this.node) return;
+  start(): Promise<void> {
+    if (this.node) return Promise.resolve();
+    if (!this.opening) {
+      const turn = this.turn;
+      this.opening = this.open(turn).finally(() => { if (turn === this.turn) this.opening = null; });
+    }
+    return this.opening;
+  }
+
+  release(): boolean {
+    const busy = !!this.node || !!this.opening;
+    this.turn += 1;
+    this.opening = null;
+    this.chunks = [];
+    if (this.node || this.stream) void this.stop();
+    return busy;
+  }
+
+  private async open(turn: number): Promise<void> {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('This window cannot use a microphone.');
+    let stream: MediaStream;
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
     } catch {
+      if (turn !== this.turn) return;
       throw new Error('FormLingo may not use the microphone. Allow it for this window in your system or browser settings, then try again.');
     }
+    if (turn !== this.turn) { stream.getTracks().forEach((t) => t.stop()); return; }
+    this.stream = stream;
     this.ctx = new AudioContext();
     const source = this.ctx.createMediaStreamSource(this.stream);
     this.node = this.ctx.createScriptProcessor(4096, 1, 1);
@@ -67,7 +90,7 @@ export class Recorder {
     };
     source.connect(this.node);
     this.node.connect(this.ctx.destination);
-    this.timer = window.setTimeout(() => this.onLimit?.(), MAX_SECONDS * 1000);
+    this.timer = window.setTimeout(() => { if (this.onLimit) this.onLimit(); else this.release(); }, MAX_SECONDS * 1000);
   }
 
   async stop(): Promise<Blob | null> {

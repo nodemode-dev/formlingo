@@ -4,7 +4,7 @@ How FormLingo hears you, how it speaks, and how fast it is.
 
 ## Hearing
 
-The window records from the microphone only while its button is pressed, turns the sound into a 16 kHz mono WAV in the window itself, and sends it to the engine on 127.0.0.1, which deletes it after reading it. Files you open (.wav, .mp3, .m4a, .ogg, .opus, .flac, .webm) are read in place. The engine decodes the audio itself (soundfile for WAV, FLAC and Ogg; PyAV for the rest), trims silence, and runs Whisper with faster-whisper on the CPU with int8 weights. One recording may be up to 15 minutes; the window stops a recording after two minutes.
+The window records from the microphone only while its button is pressed, turns the sound into a 16 kHz mono WAV in the window itself, and sends it to the engine on 127.0.0.1, which deletes it after reading it. Files you open (.wav, .mp3, .m4a, .ogg, .opus, .flac, .webm) are read in place. The engine decodes the audio itself (soundfile for WAV, FLAC and Ogg; PyAV for the rest), trims silence, and runs Whisper with faster-whisper on the CPU with int8 weights. One recording may be up to 15 minutes; the window stops a recording after two minutes, and at once, without keeping it, when you skip or leave a speaking exercise or leave Talk.
 
 Which model: the one chosen in Preferences, Speech (stored as the `speech` setting), or the smallest installed when it is set to "Smallest installed" or the chosen one is not installed.
 

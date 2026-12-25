@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The microphone closes when its exercise or Talk is left · 0.17.1 (src/io/voice.ts, src/ui/lesson-player.ts, src/ui/talk-panels.ts)
+
+Only a second press released the microphone, so Skip, Continue or another workspace left it recording until the window closed, and the two minute limit did nothing where no `onLimit` was set. `Recorder.release()` lets go of it and drops what was recorded; the player calls it on every new exercise, on Check and Skip and when its panel is hidden, and Talk when it is hidden and whenever its microphone is locked (a new scene, a typed message). At two minutes both now do what a press does, as Translate and Conversation already did, and a recorder without a handler releases itself.
+
+The system's question for the microphone can stay open for a while. A release during that time is remembered (`turn`), so the microphone is closed again as soon as it opens, and a second press joins the first request instead of opening a second stream that nothing could close. `stop()` is unchanged: it returns the sound.
+
 ## Preferences, Network names Ollama's address · 0.17.1 (src/ui/prefs.ts)
 
 Since 0.15.0 Ollama's address is a setting and may be another computer's, but the section spoke only of the chosen provider, and the wiki still said Ollama is this computer. Both now say where the tutor's words go.

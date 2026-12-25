@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## An added course stays inside the courses folder · 0.17.1 (app/learn/course.py, app/learn/maker.py, app/cmd/commands/mine.py)
+
+`course.file_name()` is the one way from a course's id to its file's name: the file is always saved in the courses folder, and an id that is not a plain file name on Windows, macOS and Linux is refused with a sentence. The check sits where the name is made, not in `parse`: a file placed in the folder by hand may carry any id, and refusing to read it would take a course away. `maker._file()` first looks for the file that already holds the id, so a replaced course never leaves two files with one id, and never writes over a file that holds another course. The id is written without outer spaces, as `parse` reads it.
+
 ## Checking an answer and exporting the phrasebook ask first · 0.17.1 (app/cmd/registry.py, app/automation/forms.py, app/automation/mcp.py, app/cmd/commands/learn.py, app/cmd/commands/phrasebook.py)
 
 `read_only` meant three things: run under the lock with no undo step, show the reply in the window, and nothing changes. `lesson.answer` (a row in Mistakes) and `phrase.export` (a CSV file) need the first two, but not the third, so their tools said "Only reads." and an outside agent ran them without the person being asked. `writes=True` now says the third apart: it is true for every command that is not `read_only`, the MCP gate and the tools' annotations go by it, and the catalogue's `readOnly` is its opposite. The runner still goes by `read_only`. Such a command carries `answers` in the catalogue, by which the window still shows its reply. Every other `read_only` command was read again: none writes the document or a file of the person's.

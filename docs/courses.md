@@ -38,7 +38,7 @@ A course is one JSON file. FormLingo reads its own from `backend/app/learn/cours
 | Field | Rule |
 | --- | --- |
 | `format`, `version` | `formlingo-course` and `1`. |
-| `id` | Short and unique among your courses; it prefixes every item (`es-food:cuchillo`), so review cards stay tied to it. |
+| `id` | Short and unique among your courses; it prefixes every item (`es-food:cuchillo`), so review cards stay tied to it. Adding a course names its file after the id, so use letters, digits, dashes and underscores; an id that cannot be a file name is refused. |
 | `language`, `from` | Language codes FormLingo knows (`languages.list`): the language taught, and the one meanings are written in. |
 | `units[].lessons[]` | Lesson ids are unique across every course, so start them with the course id. Lessons unlock in the order they are written. |
 | `items` | At least four per lesson, so choice exercises have choices. `text` is in the taught language, `meaning` in the other; `reading` is optional (romaji, pinyin). |

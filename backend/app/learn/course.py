@@ -1,4 +1,5 @@
 import json
+import re
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -8,12 +9,20 @@ from app.models.languages import LANGUAGES
 
 FORMAT = "formlingo-course"
 BUILT_IN = Path(__file__).resolve().parent / "courses"
+UNSAFE = re.compile(r'[<>:"/\\|?*\x00-\x1f\x7f\ud800-\udfff]|^\.|\.\.')
+DEVICE = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)(\..*)?", re.I)
 _lock = threading.Lock()
 _cache: dict = {"stamp": None, "courses": {}}
 
 
 class CourseError(ValueError):
     pass
+
+
+def file_name(course_id: str) -> str:
+    if UNSAFE.search(course_id) or DEVICE.fullmatch(course_id):
+        raise CourseError("This course's id cannot be used as a file name. An id is made of letters, digits, dashes and underscores, for example es-food.")
+    return f"{course_id}.json"
 
 
 @dataclass

@@ -173,6 +173,22 @@ def build(text: str, lang: str, native: str, title: str, origin: str) -> dict:
     return data
 
 
+def _file(folder: Path, course_id: str) -> Path:
+    for p in sorted(folder.glob("*.json"), reverse=True):
+        try:
+            held = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(held, dict) and str(held.get("id")).strip() == course_id:
+            return p
+    name = courses.file_name(course_id)
+    path, n = folder / name, 2
+    while path.exists():
+        path = folder / f"{course_id}-{n}.json"
+        n += 1
+    return path
+
+
 def save(data: dict) -> dict:
     try:
         c = courses.parse(data, "yours")
@@ -185,9 +201,12 @@ def save(data: dict) -> dict:
         if clash:
             raise MakeError(f"The lesson id {sorted(clash)[0]} is already used by {other.title}; lesson ids must be unique across courses (start them with the course id).")
     folder = config.data_dir() / "courses"
+    try:
+        path = _file(folder, c.id)
+    except courses.CourseError as err:
+        raise MakeError(str(err)) from None
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{c.id}.json"
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    path.write_text(json.dumps({**data, "id": c.id}, ensure_ascii=False, indent=1), encoding="utf-8")
     return {**c.entry(), "file": str(path), "first": c.order()[0]}
 
 

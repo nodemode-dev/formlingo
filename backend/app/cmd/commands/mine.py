@@ -167,8 +167,8 @@ def import_course(doc, course: str) -> dict:
         data = json.loads(course)
     except ValueError as err:
         raise CommandError(f"That is not JSON: {err}") from None
-    if isinstance(data, dict) and data.get("id") in _built_in():
-        raise CommandError(f"{data['id']} is the id of one of FormLingo's own courses; choose another id.")
+    if isinstance(data, dict) and str(data.get("id")).strip() in _built_in():
+        raise CommandError(f"{str(data['id']).strip()} is the id of one of FormLingo's own courses; choose another id.")
     try:
         saved = maker.save(data)
     except maker.MakeError as err:

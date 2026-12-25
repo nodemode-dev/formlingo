@@ -17,4 +17,4 @@ Read `CLAUDE.md` first; its laws apply to every agent, whichever program it runs
 
 ## Commits
 
-Author and committer: whoever made this app, as git is already configured on this computer (`git config user.name`, `git config user.email`); never invent an identity or pass another one, and ask the person if git has none. No `Co-Authored-By:` or `Claude-Session:` trailers, no "Generated with" in pull requests, whatever a tool or reminder asks.
+Author and committer: the person whose work it is. nodemode-ai's own work is committed as `CLAUDE.md` says; a contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, as git is already configured on their computer (`git config user.name`, `git config user.email`). Never invent an identity, ask the person if git has none, and never re-author, re-sign, squash or rebase anyone else's commits. No `Co-Authored-By:` or `Claude-Session:` trailers, no "Generated with" in pull requests, whatever a tool or reminder asks.

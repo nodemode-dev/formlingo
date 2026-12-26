@@ -12,6 +12,8 @@ import { icon } from './icons';
 import { setting } from './language-prefs';
 import { makeLessonFrom } from './make-panel';
 import type { Panel } from './panel-dock';
+import { onAndroid } from './android';
+import { offerFile } from './save-file';
 import { toast } from './toast';
 import { registerPanel, showWorkspace } from './workspaces';
 
@@ -298,7 +300,11 @@ function makeTranslate(): Panel {
     if (job.state === 'running') working.add(job.id);
     else { working.delete(job.id); ended.add(job.id); }
     if (job.state === 'running') say(`Translating ${job.name}: part ${job.done} of ${job.total || '?'}`);
-    else if (job.state === 'done') { say(job.message); toast(`${job.message} It is beside the original.`); }
+    else if (job.state === 'done') {
+      say(job.message);
+      if (onAndroid()) void offerFile(job.output);
+      else toast(`${job.message} It is beside the original.`);
+    }
     else say(job.message, 'error', /Models/.test(job.message));
   };
   live.on('translate-file', (m) => showJob(m as unknown as FileJob));

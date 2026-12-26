@@ -8,6 +8,8 @@ import { setting } from './language-prefs';
 import { makeLessonFrom } from './make-panel';
 import { noticeError } from './notice';
 import type { Panel } from './panel-dock';
+import { onAndroid } from './android';
+import { saveOut } from './save-file';
 import { toast } from './toast';
 import { commands } from './commands';
 import { registerPanel, showWorkspace } from './workspaces';
@@ -168,6 +170,7 @@ function makeTranscript(): Panel {
   });
   q(node, '.fl-ts-save').addEventListener('click', () => {
     if (!turns.length) return;
+    if (onAndroid()) { void saveOut('conversation.txt', (path) => api.run('conversation.save', { path, text: transcriptText() })); return; }
     void pickFiles({ title: 'Save Transcript', mode: 'save', extensions: ['txt'], defaultName: 'conversation.txt' }).then((p) => {
       if (!p?.[0]) return;
       const path = p[0].toLowerCase().endsWith('.txt') ? p[0] : `${p[0]}.txt`;

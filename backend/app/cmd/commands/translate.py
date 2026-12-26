@@ -3,6 +3,7 @@ import time
 from pathlib import Path
 
 from app.cmd.registry import CommandError, Param, command
+from app.core import config
 from app.doc import events
 from app.translate import detect, documents, route
 from app.translate.service import MAX_TEXT, TranslateError, translate
@@ -51,7 +52,7 @@ def _file_job(job: dict, path: str, to: str, src: str) -> None:
         events.publish({"type": "translate-file", **job})
     try:
         out = documents.translate_file(path, to, src, progress)
-        job.update(state="done", output=out["output"], message=f"Saved {Path(out['output']).name}.")
+        job.update(state="done", output=out["output"], message=f"{'Translated' if config.is_android() else 'Saved'} {Path(out['output']).name}.")
     except TranslateError as err:
         job.update(state="failed", message=str(err))
     except Exception as err:

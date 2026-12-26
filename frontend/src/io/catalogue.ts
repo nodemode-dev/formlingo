@@ -68,7 +68,8 @@ export class Catalogue {
     if (this.loading) return this.loading;
     this.loading = api.commands().then((raw) => {
       const items = Array.isArray(raw) ? raw : ((raw as Raw | null)?.commands ?? []);
-      const next = (Array.isArray(items) ? items : []).map(command).filter((c): c is CatalogueCommand => c !== null);
+      const android = document.documentElement.dataset.platform === 'android';
+      const next = (Array.isArray(items) ? items : []).map(command).filter((c): c is CatalogueCommand => c !== null && !(android && c.params.some((p) => p.name === 'path' && p.required)));
       if (JSON.stringify(next) === JSON.stringify(this.list)) return;
       this.list = next;
       for (const fn of this.listeners) fn(this.list);

@@ -10,10 +10,29 @@ START_LIMIT = 90.0
 _HELD: dict = {}
 
 
-def _free_port() -> int:
+def _free_port(port: int = 0) -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-        probe.bind(("127.0.0.1", 0))
+        if port:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        probe.bind(("127.0.0.1", port))
         return probe.getsockname()[1]
+
+
+def _steady_port(folder: Path) -> int:
+    folder.mkdir(parents=True, exist_ok=True)
+    kept = folder / "window-port.txt"
+    try:
+        port = int(kept.read_text(encoding="utf-8"))
+        if 1024 <= port <= 65535:
+            return _free_port(port)
+    except (OSError, ValueError):
+        pass
+    port = _free_port()
+    try:
+        kept.write_text(str(port), encoding="utf-8")
+    except OSError:
+        pass
+    return port
 
 
 def _environment(home: str, port: int) -> Path:
@@ -62,7 +81,7 @@ def start(home: str, secret_key=None) -> str:
     _HELD.clear()
     if secret_key is None:
         raise RuntimeError("the app gave the engine no data key from the Android Keystore, so saved keys cannot be opened")
-    port = _free_port()
+    port = _steady_port(Path(home) / "FormLingo")
     data = _environment(home, port)
 
     import uvicorn
@@ -96,8 +115,16 @@ def start(home: str, secret_key=None) -> str:
             raise RuntimeError(f"the engine did not start within {int(START_LIMIT)} seconds")
         time.sleep(0.05)
     log.info("android engine serving on 127.0.0.1:%s with data in %s", port, data)
-    _HELD.update(server=server, thread=thread, address=f"http://127.0.0.1:{port}\n{guard.TOKEN}")
+    _HELD.update(server=server, thread=thread, data=data, address=f"http://127.0.0.1:{port}\n{guard.TOKEN}")
     return _HELD["address"]
+
+
+def window_script() -> str:
+    if not _HELD.get("address"):
+        return ""
+    from app.services import window_store
+
+    return window_store.script(_HELD["data"], _HELD["address"].split("\n", 1)[0])
 
 
 def alive() -> bool:

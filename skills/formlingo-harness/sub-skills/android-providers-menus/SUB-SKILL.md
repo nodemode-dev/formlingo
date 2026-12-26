@@ -9,14 +9,15 @@ description: Explains where FormLingo's Android app, its language model provider
 
 | Part | Where |
 | --- | --- |
-| Engine entry | `backend/formlingo_android.py` (`start(home)` answers the address and the window key on two lines, `alive()`, `stop()`), with `FORMLINGO_PLATFORM=android`; `config.is_android()` reads it |
+| Engine entry | `backend/formlingo_android.py` (`start(home)` answers the address and the window key on two lines, `window_script()` the script that puts the kept window settings back, `alive()`, `stop()`), with `FORMLINGO_PLATFORM=android`; `config.is_android()` reads it |
 | Packages | `backend/requirements_android.txt`: no model runtimes and no pseudo-terminal package |
 | Shell | `android/` (Kotlin, Chaquopy 17.2.0, AGP 8.13.2, `minSdk 34`, `arm64-v8a`), `applicationId` `ai.nodemode.formlingo` |
 | Shared files | `Termux.kt` and `EngineProvider.kt`: the family's copies, changed only in the package line; never edit them here |
 | Build | `setup/build_android [VERSION]` writes `release-dist/formlingo-[version]-android-arm64.apk`; `setup/android_wheels.py` builds pydantic-core; `setup/notices_android.py` writes the APK's notices |
 | Window | `frontend/src/ui/android.ts`, `frontend/src/styles/android.css`, `frontend/src/dock-termux.ts`; the boot script in `frontend/index.html` sets `data-platform` and `data-form` before the first paint |
+| Saving | `saveOut` in `frontend/src/ui/save-file.ts`: the command writes to the Outbox (`backend/app/services/outbox.py`), the shell's `save` opens Android's sheet, the notice waits for the name it answers |
 
-Rules: whatever needs CTranslate2, faster-whisper, onnxruntime or llama.cpp answers a plain sentence on Android (`runtimes.sentence`, `route.needs`, `Local.ready`); never add a runtime that has no Android build without guarding it the same way. The engine provider is cleared when the engine fails to start or its thread ends. Check without a device: a venv with only `requirements_android.txt`, then `formlingo_android.start(folder)` and `GET /api/health`; `cd android && ./gradlew --no-daemon -q help` configures the project.
+Rules: whatever needs CTranslate2, faster-whisper, onnxruntime or llama.cpp answers a plain sentence on Android (`runtimes.sentence`, `route.needs`, `Local.ready`); never add a runtime that has no Android build without guarding it the same way. The engine provider is cleared when the engine fails to start or its thread ends. Chaquopy unpacks a package only when it is imported, so data shipped as a package must be imported first. Check without a device: a Python 3.13 venv with only `requirements_android.txt`, then `python setup/android_start_check` (`build_android` and CI run it too); `cd android && ./gradlew --no-daemon -q help` configures the project.
 
 ## Providers (contract C2)
 

@@ -9,6 +9,8 @@ import { pickFiles } from './file-dialog';
 import { icon } from './icons';
 import { openLesson } from './learn-panels';
 import type { Panel } from './panel-dock';
+import { onAndroid } from './android';
+import { saveOut } from './save-file';
 import { toast } from './toast';
 import { registerPanel, showPanel, showWorkspace } from './workspaces';
 
@@ -173,6 +175,7 @@ function makeMine(): Panel {
           const row = el(`<div class="fl-mine-row" role="listitem"><div class="fl-mine-text"><p class="fl-mine-title"></p><p class="fl-mine-sum"></p></div><button class="cv-btn cv-btn-ghost fl-mine-open" type="button">Open</button><button class="cv-btn cv-btn-ghost fl-mine-export" type="button" title="Save as a .flpack file to share">Share</button><button class="cv-icon-btn fl-mine-remove" type="button" title="Remove" aria-label="Remove">${icon('close16', 14)}</button></div>`);
           q(row, '.fl-mine-open').addEventListener('click', () => { void learn.startCourse(c.id).then(() => { learnChanged(); showWorkspace('Learn'); }, (err) => toast(String(err), 'error')); });
           q(row, '.fl-mine-export').addEventListener('click', () => {
+            if (onAndroid()) { void saveOut(`${c.id}.flpack`, (path) => api.run('course.export', { id: c.id, path })); return; }
             void pickFiles({ title: 'Share Lesson Pack', mode: 'save', extensions: ['flpack'], defaultName: `${c.id}.flpack` }).then((p) => {
               if (!p?.[0]) return;
               void api.run('course.export', { id: c.id, path: p[0] }).then((r) => toast((r as { result: { said: string } }).result.said), (err) => toast(err instanceof Error ? err.message : String(err), 'error'));

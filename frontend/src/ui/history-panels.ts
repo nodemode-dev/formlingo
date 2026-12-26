@@ -1,8 +1,10 @@
 import { api } from '../io/api';
+import { onAndroid } from './android';
 import { confirmAction } from './dialogs';
 import { makeEntryList } from './entry-list';
 import { pickFiles } from './file-dialog';
 import { noticeError } from './notice';
+import { saveOut } from './save-file';
 import { toast } from './toast';
 import { openInTranslate } from './translate-panel';
 import { registerPanel } from './workspaces';
@@ -32,7 +34,7 @@ registerPanel('phrasebook', 'Phrasebook', () => makeEntryList({
   clearLabel: 'Clear',
   action: {
     label: 'Export',
-    run: () => void pickFiles({ title: 'Export Phrasebook', mode: 'save', extensions: ['csv'], defaultName: 'phrasebook.csv' }).then((p) => {
+    run: () => void (onAndroid() ? saveOut('phrasebook.csv', (path) => api.run('phrase.export', { path })) : pickFiles({ title: 'Export Phrasebook', mode: 'save', extensions: ['csv'], defaultName: 'phrasebook.csv' })).then((p) => {
       if (!p?.[0]) return;
       const path = p[0].toLowerCase().endsWith('.csv') ? p[0] : `${p[0]}.csv`;
       void api.run('phrase.export', { path }).then((r) => toast((r as { result: { said: string } }).result.said), noticeError);

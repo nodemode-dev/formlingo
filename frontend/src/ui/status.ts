@@ -9,6 +9,7 @@ import { q, setAttr, setHidden, setText } from './dom';
 import { onNotice, type Tone } from './notice';
 
 const LINK: Record<LinkState, string> = { idle: 'Starting', connecting: 'Connecting to the engine', open: 'Engine connected', closed: 'Engine not reachable' };
+const LINK_SHOWN_MS = 800;
 const CLEAR_AFTER_MS = 6000;
 const HEALTH_EVERY_MS = 15000;
 const RESTART = 'The engine is running older code than is on disk: restart the app to use the new code.';
@@ -22,7 +23,13 @@ onShellMounted(({ hosts }) => {
   const rev = q(bar, '.ui-status-rev');
   setText(q(bar, '.ui-status-version'), `FormLingo ${VERSION}`);
 
+  let linkTimer = 0;
   const paintLink = (s: LinkState): void => {
+    window.clearTimeout(linkTimer);
+    if (s === 'connecting' && link.dataset.state === 'open') {
+      linkTimer = window.setTimeout(() => { setAttr(link, 'data-state', s); setText(linkText, LINK[s]); }, LINK_SHOWN_MS);
+      return;
+    }
     setAttr(link, 'data-state', s);
     setText(linkText, LINK[s]);
   };

@@ -1,8 +1,9 @@
-import { api, type Collection, type DocData, type LingoDoc } from '../io/api';
+import { api, onStanding, type Collection, type DocData, type LingoDoc } from '../io/api';
 import { live } from '../io/live';
 
 export interface DocChange { doc: LingoDoc; changed: Set<Collection> }
 
+const ECHO_MS = 150;
 const EMPTY: DocData = { phrasebook: [], history: [], decks: [], words: [], courses: [], lessons: [], progress: {}, settings: {} };
 
 export class DocStore {
@@ -28,6 +29,10 @@ export class DocStore {
   start(): void {
     live.onDoc((e) => { if (e.revision !== this.current.revision) void this.load(); });
     live.onState((s) => { if (s === 'open') void this.load(); });
+    onStanding((revision) => {
+      if (revision <= this.current.revision) return;
+      window.setTimeout(() => { if (revision > this.current.revision) void this.load(); }, ECHO_MS);
+    });
     void this.load();
   }
 

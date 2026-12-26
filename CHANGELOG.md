@@ -2,6 +2,26 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.17.0
+
+FormLingo opens on Android, and saves files where you choose. The Android changes were checked on a computer that imitates Android, not on a phone or tablet.
+
+For the person using it:
+
+- **Android, start:** the app showed only `{"detail":"Not Found"}` instead of its window. When FormLingo cannot start, the screen now gives the reason and a Try again button.
+- **Android, saving:** Export in the Phrasebook, Save in the transcript and Share in Yours open Android's own save sheet. Before, the files stayed inside the app, where nothing else could reach them. "Saved" comes once the file is written, and closing the sheet says nothing.
+- **Android, opening:** choosing a file inside FormLingo uses Android's own file chooser.
+- **Android, settings:** the theme, the layout and the other window settings stay after a restart.
+- **Android, typing and touch:** lists and menus stay open when the keyboard appears, the field you type in stays in view, and buttons and panel edges are larger. On a phone every panel is a tab, so Path, History, Phrasebook, Progress, Decks and Scenes can be reached.
+- **Android, privacy:** the usage statistics that Google's web view can send are turned off.
+- **Window:** when the link to the engine goes silent, for example after a long time in the background, FormLingo finds out, connects again and shows what it missed. This holds on computers too.
+
+For developers:
+
+- `backend/formlingo_android.py` imports `formlingo_res`, because Chaquopy unpacks a package only when it is imported. `window_script()` puts the kept window settings back.
+- `frontend/src/ui/save-file.ts` saves through `FormlingoAndroid.save` and the Outbox (`backend/app/services/outbox.py`).
+- `setup/android_start_check` starts the staged engine as the app would, before every APK and in the checks; `setup/no_telemetry.py` fails when a package that reports use is required.
+
 ## 0.16.1
 
 A small fix release: right-clicking the window no longer opens the browser's menu.

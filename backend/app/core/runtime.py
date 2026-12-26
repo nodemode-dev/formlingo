@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -59,6 +60,12 @@ def apply_switches(argv: list[str]) -> list[str]:
     return rest
 
 
+def _without_token(record: logging.LogRecord) -> bool:
+    if isinstance(record.args, tuple):
+        record.args = tuple(re.sub(r"([?&]token=)[^&\s\"]+", r"\1...", a) if isinstance(a, str) else a for a in record.args)
+    return True
+
+
 def log_path(data: Path) -> Path:
     folder = data / "Logs"
     folder.mkdir(parents=True, exist_ok=True)
@@ -79,6 +86,7 @@ def start_logging(data: Path, word: str = "started") -> Path:
     for name in _LOGGERS:
         log = logging.getLogger(name)
         log.addHandler(handler)
+        log.addFilter(_without_token)
         if name == "formlingo" or log.level == logging.NOTSET or log.level > level:
             log.setLevel(level)
     logging.getLogger("formlingo").info("engine %s, pid %s, data folder %s", word, os.getpid(), data)

@@ -1,4 +1,5 @@
 import { api } from './api';
+import { live } from './live';
 
 export interface CourseEntry { id: string; language: string; from: string; title: string; summary: string; origin: string; units: number; lessons: number; items: number; done: number }
 export interface PathLesson { id: string; title: string; state: 'done' | 'next' | 'open' | 'locked'; items: number }
@@ -67,3 +68,4 @@ export function onSessionStart(fn: Listener): void { starters.add(fn); }
 export function startSession(s: Session, label: string): void { for (const fn of starters) fn(s, label); }
 export function onLearnChange(fn: () => void): () => void { changed.add(fn); return () => { changed.delete(fn); }; }
 export function learnChanged(): void { for (const fn of changed) fn(); }
+live.onReopen(learnChanged);

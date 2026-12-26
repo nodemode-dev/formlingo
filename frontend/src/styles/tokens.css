@@ -309,6 +309,7 @@ body.theme-light .cv-menu, body.theme-light .cv-dialog, body.theme-light .cv-toa
   --touch: 44px;
   --touch-lg: 48px;
   --touch-title-h: 52px;
+  --touch-reach: 22px;
   --status-h: var(--cv-status-h);
   --status-rev-w: 15ch;
   --panel-w: 264px;

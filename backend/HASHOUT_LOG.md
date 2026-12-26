@@ -2,6 +2,26 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Android: the window opens, a failed start says why, and settings stay · 0.17.0 (formlingo_android.py, requirements_android.txt, app/main.py, app/services/window_store.py, app/routers/window_store.py, app/routers/terminal.py, app/services/chat.py)
+
+**The window's files.** Chaquopy puts a package on the disk only when it is imported. `_environment` now imports `formlingo_res`, so the window is found and `/` no longer answers `{"detail":"Not Found"}` (ticket 16).
+
+**Starting.** A failed start carries the engine's own exception instead of an exit code. `start` answers the kept address only while the engine lives, and waits up to 10 seconds for a closing one, so it can start twice in one process. uvicorn writes the live link's address, which carries the window key, at the info level, so the key reached Android's log and, on a computer, the log file. `runtime._without_token` filters the engine's loggers on every system and writes `token=...` in its place.
+
+**Kept settings.** A WebView keeps localStorage by address and each start had a new port, so the theme and layout were lost. The last port is tried first (`window-port.txt`). `window_store.py` also keeps a copy in `window-store.json` (0600, 8 MB at most); `window_script()` gives the shell a script that puts it back before the page's first script and saves changes through `PUT /api/window/store` (window key, 404 elsewhere). Entries that look like secrets, or hold a token, are left out.
+
+**Words.** Terminal tabs (503) and Chat (424) say they need a computer. click and pycparser, which were installed unlisted, are in `requirements_android.txt`.
+
+Checked with only Android's packages and Chaquopy's file placement imitated: starts, restarts after a kill, no 500 from the GET routes without a path parameter; theme and side panel width back from the first frame on another port. Not run on a device.
+
+## Files on their way out of the Android app · 0.17.0 (app/services/outbox.py, app/routers/outbox.py, app/translate/documents.py, app/cmd/commands/translate.py)
+
+`POST /api/android/outbox?name=` (window key, 404 elsewhere, 200 MB at most) puts a file in a folder of its own in `Outbox`, under a safe name. The shell copies from there and nowhere else. The outbox is emptied at each start. A translated document is written there too, so its message says "Translated", not "Saved". The size limit was not tried.
+
+## The live link answers, and one dead window holds up nobody · 0.17.0 (app/routers/live.py)
+
+A `ping` gets a `pong` with its number, so the window can tell a silent link from a quiet one. Each window has its own queue and a 5 second limit on sending; the limit itself was not tried.
+
 ## A key saved before the list of keys shows at once · 0.16.0 (app/core/key_index.py, app/core/keys.py)
 
 `adopt()` ran only when Preferences asked, and only while `keys.json` was absent, so a key saved by an earlier version read as missing until then, or for good when another key was used first. The first `summary()` of a run now adopts, and `adopt()` goes by the marker `.adopted` inside `keys.json`, merging the store's names under what the file already says. A keychain that refuses leaves no marker, so Preferences asks again. `keys.summary()` runs `_ready()` first and returns the reason when the store cannot start.

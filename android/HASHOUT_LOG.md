@@ -2,6 +2,18 @@
 
 Why the Android app is the way it is, newest first. Read before editing.
 
+## Save sheets, kept settings, and a start that can be tried again · 0.17.0 (Engine.kt, MainActivity.kt, Files.kt, strings.xml, AndroidManifest.xml)
+
+Ticket 16: the app showed `{"detail":"Not Found"}`. Chaquopy unpacks a package only when it is imported, and nothing imported `formlingo_res`, which holds the window (see the engine's log).
+
+- `save` hands one file and `saveFolder` one folder from `FormLingo/Outbox` to Android's own sheet. The answer is the name it got, or '' when closed or failed; only a failure shows `save_failed`. One sheet at a time: a second call answers the first with ''. The window does not call `saveFolder` yet.
+- `Engine` keeps only a good start, and calls `stop` before the next one. A failed start shows its reason with Try again; an old WebView has no button, because trying again cannot help.
+- `windowScript()` adds the engine's kept settings script before the page loads. The page hears `form-resume` in onResume; the WebView is paused in onStop.
+- A touch or pen screen no longer counts as a mouse, which gave tablets the desktop layout.
+- WebView's usage statistics are off (`MetricsOptOut`).
+
+Checked: the Kotlin, the release manifest and the resources compile with SDK 35. No APK was built and nothing was run on a device or emulator. A failed copy can leave an empty document where the person chose to save.
+
 ## FormLingo for Android, FormPDF's shell · 0.15.0
 
 FormLingo is in the family's group A (contract C5): the app is FormPDF's Kotlin shell, as FormAnything carries it, with FormLingo's names, its own launcher icons (from `src-tauri/icons/android`), its file types and its engine entry. AGP 8.13.2, Kotlin 2.2.21, Chaquopy 17.2.0 with Python 3.13, Gradle 8.14.3, Java 17, `minSdk 34`, `targetSdk` and `compileSdk 35`, `arm64-v8a` only, `applicationId` `ai.nodemode.formlingo` (formcompiler's `catalog.identifier`). The release key is read from `FORMAI_ANDROID_*`, with FormPDF's `FORMPDF_ANDROID_*` names as fallbacks, and the debug key is used when neither is set.

@@ -1,6 +1,6 @@
 [package]
 name = "formlingo"
-version = "0.16.1"
+version = "0.17.0"
 description = "FormLingo desktop shell"
 license = "Apache-2.0"
 edition = "2021"

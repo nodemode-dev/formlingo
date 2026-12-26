@@ -99,11 +99,21 @@ export async function call<T>(method: string, path: string, body?: unknown, time
   return await res.json() as T;
 }
 
+const standings = new Set<(revision: number) => void>();
+export function onStanding(fn: (revision: number) => void): void { standings.add(fn); }
+
+async function change(path: string, body?: unknown, timeout = TIMEOUT_MS): Promise<unknown> {
+  const reply = await call<unknown>('POST', path, body, timeout);
+  const revision = (reply as { revision?: unknown } | undefined)?.revision;
+  if (typeof revision === 'number') for (const fn of standings) fn(revision);
+  return reply;
+}
+
 export const api = {
   health: (): Promise<Health> => call('GET', '/api/health'),
   commands: (): Promise<unknown> => call('GET', '/api/commands'),
   doc: (): Promise<LingoDoc> => call('GET', '/api/doc'),
-  run: (name: string, params: Record<string, unknown> = {}, timeout = TIMEOUT_MS): Promise<unknown> => call('POST', '/api/commands/run', { name, params }, timeout),
-  undo: (): Promise<unknown> => call('POST', '/api/undo'),
-  redo: (): Promise<unknown> => call('POST', '/api/redo'),
+  run: (name: string, params: Record<string, unknown> = {}, timeout = TIMEOUT_MS): Promise<unknown> => change('/api/commands/run', { name, params }, timeout),
+  undo: (): Promise<unknown> => change('/api/undo'),
+  redo: (): Promise<unknown> => change('/api/redo'),
 };

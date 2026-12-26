@@ -1,3 +1,4 @@
+import importlib
 import logging
 import os
 import socket
@@ -15,7 +16,7 @@ def _free_port() -> int:
         return probe.getsockname()[1]
 
 
-def _environment(home: str, here: Path, port: int) -> Path:
+def _environment(home: str, port: int) -> Path:
     data = Path(home) / "FormLingo"
     data.mkdir(parents=True, exist_ok=True)
     os.environ["HOME"] = home
@@ -24,9 +25,10 @@ def _environment(home: str, here: Path, port: int) -> Path:
     os.environ["FORMLINGO_PLATFORM"] = "android"
     os.environ["FORMLINGO_DESKTOP"] = "1"
     os.environ["FORMLINGO_WINDOW_KEY_STDOUT"] = "1"
-    dist = here / "formlingo_res" / "frontend_dist"
-    if (dist / "index.html").is_file():
-        os.environ["FORMLINGO_DIST"] = str(dist)
+    dist = Path(importlib.import_module("formlingo_res").__file__).resolve().parent / "frontend_dist"
+    if not (dist / "index.html").is_file():
+        raise RuntimeError("the window's files are not in this build")
+    os.environ["FORMLINGO_DIST"] = str(dist)
     return data
 
 
@@ -37,9 +39,8 @@ def start(home: str, secret_key=None) -> str:
         return _HELD["address"]
     if secret_key is None:
         raise RuntimeError("the app gave the engine no data key from the Android Keystore, so saved keys cannot be opened")
-    here = Path(__file__).resolve().parent
     port = _free_port()
-    data = _environment(home, here, port)
+    data = _environment(home, port)
 
     import uvicorn
 

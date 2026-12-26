@@ -94,7 +94,7 @@ def start(home: str, secret_key=None) -> str:
 
     failure: list[BaseException] = []
     server = uvicorn.Server(uvicorn.Config(_noting(app, failure), host="127.0.0.1", port=port, loop="asyncio", http="h11", ws="wsproto",
-                                           lifespan="on", log_level="info", access_log=False, timeout_graceful_shutdown=3))
+                                           lifespan="on", log_level="warning", access_log=False, timeout_graceful_shutdown=3))
 
     def serve() -> None:
         try:

@@ -44,6 +44,15 @@ const ALL: Area[] = [...AREAS, 'float'];
 
 const g = (panels: string[], size = 1): GroupSpec => ({ panels, active: panels[0], size });
 
+/** A phone has no room for side panels, so every panel is a tab of the centre. */
+function oneColumn(layout: Layout): Layout {
+  const all = AREAS.flatMap((a) => layout[a] ?? []);
+  if (all.length < 2) return layout;
+  const first = layout.center[0] ?? all[0];
+  const panels = [...new Set([first, ...all].flatMap((grp) => grp.panels))];
+  return { ...layout, left: [], center: [{ panels, active: first.active ?? panels[0], size: 1 }], right: [], bottom: [] };
+}
+
 const CENTER_MIN = 520;
 const CENTER_LEAST = 400;
 const SIDE_MIN = 220;
@@ -360,10 +369,12 @@ export class Dock {
         setClass(s, 'is-dragging', false);
         s.removeEventListener('pointermove', move);
         s.removeEventListener('pointerup', up);
+        s.removeEventListener('pointercancel', up);
         this.save();
       };
       s.addEventListener('pointermove', move);
       s.addEventListener('pointerup', up);
+      s.addEventListener('pointercancel', up);
     });
   }
 
@@ -395,6 +406,7 @@ export class Dock {
 
   applyLayout(layout: Layout, name: string): void {
     this.workspace = name;
+    if (document.documentElement.dataset.form === 'phone') layout = oneColumn(layout);
     this.layout = structuredClone(layout);
     this.maximized = null;
     setClass(this.el, 'is-maximized', false);

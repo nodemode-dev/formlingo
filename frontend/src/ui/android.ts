@@ -2,6 +2,7 @@ import { setting } from './language-prefs';
 import { openPaths } from './drop';
 import { toast } from './toast';
 import { openInTranslate } from './translate-panel';
+import { mountTyping } from './typing';
 
 export type FormFactor = 'desktop' | 'tablet' | 'phone';
 
@@ -72,4 +73,5 @@ if (onAndroid()) {
   };
   paint();
   window.addEventListener('form-platform', paint);
+  mountTyping();
 }

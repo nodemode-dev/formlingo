@@ -2,6 +2,14 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The Android engine is started before every APK, and no telemetry ships · 0.17.0 (android_start_check, no_telemetry.py, build_android, ../.github/workflows/ci.yml)
+
+0.16.1 built a good APK whose window never opened, because nothing started what was staged. `android_start_check` does, with only the packages of `requirements_android.txt` and with Chaquopy's file placement (a package is on the disk only once it is imported): it opens the window, walks reading routes and commands, takes a lesson, saves a phrase and a key, reopens, kills the engine and does it again. It opens no quest command that sends anything, and does not open the streams. `build_android` runs it before Gradle; `FORMLINGO_ANDROID_CHECK_PYTHON` names a Python that already has the packages. CI runs it as `android-start` on Python 3.13.
+
+`no_telemetry.py` fails when a requirements or lock file brings in a package that reports use. CI runs it in the backend job.
+
+Run here: the check passes on source and on a staged folder with a built window; with the start file of 0.16.1 it fails with the ticket's own answer. `build_android` as a whole and the CI jobs were not run.
+
 ## One MCP command, declared in the manifest · 0.16.0 (../formlingo, ../formlingo.bat, agents.py)
 
 `run mcp` is the family's command. The launchers match exactly the pair and hand it to the engine; `mcp` and `--mcp` stay for good, so the agent files already written on people's computers keep working and `.mcp.json` and its siblings still say `mcp`. `agents sync` writes `mcp.launch` into the manifest from the code: the folder Tauri bundles, the name the freeze gives the engine, and the `engine_start.prepare()` call; `agents check` fails when one of them goes missing.

@@ -1,10 +1,14 @@
 # Manual: FormLingo on Android
 
-FormLingo for Android (new in v0.15.0) is the same window and engine as the desktop app, on Android 14 or later with a 64-bit ARM processor (arm64): phones, tablets, Samsung DeX and Chromebooks. It is in testing: the APK is built by the release pipeline, but it had not been run on a device when this page was written. For how it is built, see [[Android]].
+FormLingo for Android (new in v0.15.0) is the same window and engine as the desktop app, on Android 14 or later with a 64-bit ARM processor (arm64): phones, tablets, Samsung DeX and Chromebooks. It is in testing: v0.17.0 was checked on a computer that imitates Android, not on a phone or tablet. For how it is built, see [[Android]].
 
 ## Install
 
 Download `formlingo-<version>-android-arm64.apk` from the `vX.Y.Z` release and open it on the device; Android asks you to allow installs from the app you opened it with. If an older FormLingo was signed with a different key, remove it first.
+
+## When it does not start
+
+Versions 0.15.0 to 0.16.1 showed only `{"detail":"Not Found"}`; v0.17.0 fixes that. If FormLingo cannot start, the screen gives the reason, which you can select and copy, and **Try again**.
 
 ## Layout
 
@@ -12,9 +16,9 @@ Download `formlingo-<version>-android-arm64.apk` from the `vX.Y.Z` release and o
 | --- | --- |
 | A wide window (1024 dp or more) with a mouse or touchpad, for example DeX or a Chromebook | The desktop layout |
 | A tablet (600 dp or more) | Touch-sized controls |
-| A phone | One column, with the side bar folded to its icons |
+| A phone | One column with every panel as a tab, and the side bar folded to its icons |
 
-The whole menu row is at the top on every device and scrolls sideways when it does not fit.
+The whole menu row is at the top on every device and scrolls sideways when it does not fit. The theme, the layout and the other window settings stay after a restart. While you type, the field stays in view above the keyboard.
 
 ## What works and what does not
 
@@ -28,11 +32,11 @@ Each desktop-only feature says that it is not available in FormLingo for Android
 
 ## Opening and sharing files in
 
-Open or share a text, Markdown, subtitle (`.srt`, `.vtt`), PDF, Word (`.docx`) or picture (PNG, JPEG, WebP) with FormLingo from a file manager or another app. It is copied into FormLingo's own storage (up to 50 MB) and opened as on a computer; shared text opens in Translate. Audio files are not taken, because hearing needs faster-whisper.
+Open or share a text, Markdown, subtitle (`.srt`, `.vtt`), PDF, Word (`.docx`) or picture (PNG, JPEG, WebP) with FormLingo from a file manager or another app. It is copied into FormLingo's own storage (up to 50 MB) and opened as on a computer; shared text opens in Translate. Audio files are not taken, because hearing needs faster-whisper. Opening a file from inside FormLingo shows Android's own file chooser.
 
 ## Saving files
 
-Known gap: FormLingo for Android does not use Android's save screen (ACTION_CREATE_DOCUMENT) in this version. **Export** in the Phrasebook, **Save** in the Conversation transcript and **Share** in Yours (a `.flpack` lesson pack) open FormLingo's own file browser, which saves inside the app's private storage, where other apps and your file manager cannot reach the file. Until this changes, copy text out with **Copy** instead.
+**Export** in the Phrasebook, **Save** in the Conversation transcript and **Share** in Yours (a `.flpack` lesson pack) open Android's save sheet: choose the folder and the name there. FormLingo says "Saved" with that name once the file is written. Closing the sheet saves nothing and says nothing.
 
 ## Agents through Termux
 

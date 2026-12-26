@@ -2,6 +2,7 @@ import { setting } from './language-prefs';
 import { openPaths } from './drop';
 import { toast } from './toast';
 import { openInTranslate } from './translate-panel';
+import { mountTyping } from './typing';
 
 export type FormFactor = 'desktop' | 'tablet' | 'phone';
 
@@ -11,6 +12,7 @@ export interface AndroidBridge {
   termuxProbe(token: string): void;
   termuxAllow(token: string): void;
   termuxStart(token: string, id: string): void;
+  save(token: string, path: string, name: string, mime: string): void;
 }
 
 type Win = Window & {
@@ -36,13 +38,13 @@ export function formFactor(): FormFactor {
 
 export const androidBridge = (): AndroidBridge | undefined => (window as Win).FormlingoAndroid;
 
-export function askAndroid(send: (token: string) => void): Promise<string> {
+export function askAndroid(send: (token: string) => void, wait = WAIT_MS): Promise<string> {
   const token = `t${++serial}`;
   return new Promise((done) => {
-    const timer = window.setTimeout(() => {
+    const timer = !wait ? 0 : window.setTimeout(() => {
       waiting.delete(token);
       done('');
-    }, WAIT_MS);
+    }, wait);
     waiting.set(token, (text) => {
       window.clearTimeout(timer);
       done(text);
@@ -72,4 +74,5 @@ if (onAndroid()) {
   };
   paint();
   window.addEventListener('form-platform', paint);
+  mountTyping();
 }

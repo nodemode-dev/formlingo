@@ -14,8 +14,59 @@
   --chip: var(--touch-md);
 }
 
-:root[data-form="phone"] .fl-brand-name, :root[data-form="phone"] .fl-tools-gap { display: none; }
-:root[data-form="phone"] .fl-tools .ui-icon-btn:not([data-cmd="dock.toggle"]):not([data-cmd="window.preferences"]) { display: none; }
+:root:is([data-form="tablet"], [data-form="phone"]) :is(button, input:not([type="checkbox"], [type="radio"])) { min-width: var(--touch-sm); min-height: var(--touch-sm); }
+:root:is([data-form="tablet"], [data-form="phone"]) :is(.cv-menu-item, .ui-dd-item) { min-height: var(--touch-md); }
+:root:is([data-form="tablet"], [data-form="phone"]) .fx-group-head { height: var(--touch); }
+:root:is([data-form="tablet"], [data-form="phone"]) .fx-group-tabs { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+:root:is([data-form="tablet"], [data-form="phone"]) .fx-swatch-grid { grid-template-columns: repeat(auto-fill, var(--touch-sm)); }
+:root:is([data-form="tablet"], [data-form="phone"]) .fx-accent-custom { width: var(--touch-sm); height: var(--touch-sm); }
+:root:is([data-form="tablet"], [data-form="phone"]) .ft-dock-head .ft-dock-ibtn { min-width: var(--touch-sm); min-height: var(--touch-sm); }
+:root:is([data-form="tablet"], [data-form="phone"]) .ft-dock-tab-x { width: var(--touch-sm); height: var(--touch-sm); }
+:root:is([data-form="tablet"], [data-form="phone"]) .fl-tr-foot { flex-wrap: wrap; height: auto; padding-block: var(--space-1); }
+
+:root:is([data-form="tablet"], [data-form="phone"]) .fx-dock:not(.no-left) { --fx-sl: var(--touch-reach); }
+:root:is([data-form="tablet"], [data-form="phone"]) .fx-dock:not(.no-right) { --fx-sr: var(--touch-reach); }
+:root:is([data-form="tablet"], [data-form="phone"]) .fx-dock:not(.no-bottom) { --fx-sb: var(--touch-reach); }
+:root:is([data-form="tablet"], [data-form="phone"]) .fx-split::after { background: var(--line-3); }
+:root:is([data-form="tablet"], [data-form="phone"]) .fx-split-v::after { height: var(--touch-lg); }
+:root:is([data-form="tablet"], [data-form="phone"]) .fx-split-h::after { width: var(--touch-lg); }
+:root:is([data-form="tablet"], [data-form="phone"]) .fx-split.is-dragging::after { background: var(--accent-color); }
+:root:is([data-form="tablet"], [data-form="phone"]) .fx-float-grip { width: var(--touch-reach); height: var(--touch-reach); touch-action: none; }
+:root:is([data-form="tablet"], [data-form="phone"]) .fx-group[data-area="float"] .fx-group-head { touch-action: none; }
+:root:is([data-form="tablet"], [data-form="phone"]) .ft-dock { overflow: visible; }
+:root:is([data-form="tablet"], [data-form="phone"]) .ft-dock-grip::before { content: ""; position: absolute; inset: calc(6px - var(--touch-reach)) 0 0; }
+:root:is([data-form="tablet"], [data-form="phone"])[data-ft-dock-side="right"] .ft-dock-grip::before { inset: 0 0 0 calc(6px - var(--touch-reach)); }
+
+:root:is([data-form="tablet"], [data-form="phone"]) .fl-side-brand { display: none; }
+:root:is([data-form="tablet"], [data-form="phone"]) .fl-side-scroll { height: calc(100% - var(--touch-title-h)); margin-top: var(--touch-title-h); padding-top: 0; }
+:root:is([data-form="tablet"], [data-form="phone"]) .fl-side-fold { top: var(--space-2); right: var(--space-2); left: auto; width: var(--touch-md); height: var(--touch-md); margin: 0; border-left: var(--line-w) solid var(--line-2); border-radius: var(--radius-md); }
+:root:is([data-form="tablet"], [data-form="phone"]):not([data-side="rail"]) .fl-side-item { min-height: var(--touch-md); }
+
+:root[data-keyboard] { --status-h: 0px; }
+:root[data-keyboard] .ui-status { border: 0; overflow: hidden; }
+:root[data-keyboard]:not([data-keyboard="dock"]):not([data-ft-dock-side="right"]) .ui-app { --ui-dock-h: 0px; }
+:root[data-keyboard]:not([data-keyboard="dock"]):not([data-ft-dock-side="right"]) .ft-dock { overflow: hidden; }
+:root[data-keyboard="dock"]:not([data-ft-dock-side="right"]) .ui-app { grid-template-rows: var(--topbar-h) 0 minmax(0, 1fr) 0; }
+:root[data-keyboard="main"] .fx-dock { grid-template-rows: minmax(0, 1fr) 0 0; }
+:root[data-keyboard="bottom"] .fx-dock { grid-template-rows: 0 0 minmax(0, 1fr); }
+:root[data-keyboard="main"] .fx-area[data-area="bottom"], :root[data-keyboard="bottom"] .fx-area:not([data-area="bottom"]) { overflow: hidden; }
+
+@media (max-height: 420px) {
+  :root[data-keyboard="main"] .fl-tr { grid-template-rows: 0 minmax(0, 1fr); }
+  :root[data-keyboard="main"] .fl-tr-bar { min-height: 0; padding-block: 0; border: 0; overflow: hidden; }
+  @container fl-tr (max-width: 760px) {
+    :root[data-keyboard="main"] .fl-tr-panes { grid-template-rows: minmax(0, 1fr) 0; }
+    :root[data-keyboard="main"] .fl-tr-pane.is-out { border: 0; }
+  }
+}
+
+:root[data-form="phone"] .fl-brand,:root[data-form="phone"] .fl-tools-gap { display: none; }
+:root[data-form="phone"] .fl-titlebar { grid-template-columns: minmax(0, 1fr) auto; padding-left: var(--space-1); }
+:root[data-form="phone"] .fl-titlebar > .fl-menubar-host { grid-area: 1 / 1; }
+:root[data-form="phone"] .fl-titlebar > .fl-tools { grid-area: 1 / 2; }
+:root[data-form="phone"] .cv-menubar { gap: 0; }
+:root[data-form="phone"] .cv-menu-btn { padding: 0 6px; }
+:root[data-form="phone"] .fl-tools .ui-icon-btn:not([data-cmd="dock.toggle"]) { display: none; }
 
 .fl-termux-body { display: grid; align-content: start; gap: var(--space-2); min-height: 0; overflow-y: auto; }
 .fl-termux-said { min-height: calc(2 * var(--fs-12) * var(--lh)); margin: 0; }

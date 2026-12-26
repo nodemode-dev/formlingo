@@ -1,5 +1,6 @@
 import { el, q, setClass, setDisabled, setText } from './dom';
 import { icon } from './icons';
+import { heightOnly } from './typing';
 
 export interface PopupItem {
   label: string;
@@ -194,6 +195,16 @@ export class PopupMenu {
     if (!this.parent) openRoots.push(this);
   }
 
+  /** Fits an open menu to a new window height. */
+  refit(): void {
+    this.closeSub();
+    const floor = this.floor ?? MENU_PAD;
+    this.panel.style.maxHeight = `${menuCap(floor)}px`;
+    const top = Math.max(floor, Math.min(this.panel.offsetTop, window.innerHeight - this.panel.offsetHeight - MENU_PAD));
+    this.panel.style.top = `${Math.round(top)}px`;
+    this.showMore(true);
+  }
+
   private openBeside(row: DOMRect): void {
     const floor = this.root().floor;
     this.panel.style.visibility = 'hidden';
@@ -271,4 +282,8 @@ document.addEventListener(
   true,
 );
 window.addEventListener('blur', () => closeAllMenus());
-window.addEventListener('resize', () => closeAllMenus());
+const keyboardOnly = heightOnly();
+window.addEventListener('resize', () => {
+  if (!keyboardOnly() || document.documentElement.dataset.platform !== 'android') return closeAllMenus();
+  for (const m of openRoots) m.refit();
+});

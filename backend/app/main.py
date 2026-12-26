@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core import config, guard, keys, runtime
 from app.routers.live import hub
-from app.services import consent, terminal
+from app.services import consent, outbox, terminal
 
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/javascript", ".mjs")
@@ -20,12 +20,14 @@ mimetypes.add_type("text/css", ".css")
 
 ROUTERS = [
     ("app.routers.system", "/api"),
+    ("app.routers.window_store", "/api"),
     ("app.routers.live", "/api"),
     ("app.routers.commands", "/api/commands"),
     ("app.routers.doc", "/api"),
     ("app.routers.files", "/api"),
     ("app.routers.speech", "/api"),
     ("app.routers.images", "/api"),
+    ("app.routers.outbox", "/api"),
     ("app.routers.terminal", "/api"),
     ("app.routers.agents", "/api"),
     ("app.routers.providers", "/api"),
@@ -41,6 +43,8 @@ async def lifespan(_: FastAPI):
     if not config.is_android() and not keys.started():
         keys.start()
     guard.write_token(data)
+    if config.is_android():
+        outbox.clear()
     loop = asyncio.get_running_loop()
     hub.bind(loop)
     terminal.bind(loop)

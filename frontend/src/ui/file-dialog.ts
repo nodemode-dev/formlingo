@@ -2,6 +2,8 @@ import { call } from '../io/api';
 import { Dialog } from './dialogs';
 import { el, escapeHtml, patchList, q, setClass, setHtml, setText } from './dom';
 import { icon } from './icons';
+import { onAndroid } from './android';
+import { chooseOnAndroid } from './save-file';
 
 export interface PickOptions {
   title: string;
@@ -42,6 +44,7 @@ export async function pickFiles(o: PickOptions): Promise<string[] | null> {
       console.warn('[formlingo] the system dialog did not open, so the built-in one is used', e);
     }
   }
+  if (onAndroid() && o.mode === 'open') return chooseOnAndroid(!!o.multiple);
   return browse(o);
 }
 

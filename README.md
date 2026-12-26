@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.16.1" src="https://img.shields.io/badge/version-0.16.1-eef0f4?style=flat-square">
+  <img alt="version 0.17.0" src="https://img.shields.io/badge/version-0.17.0-eef0f4?style=flat-square">
   <img alt="Python and FastAPI" src="https://img.shields.io/badge/engine-Python%20%2B%20FastAPI-3776AB?style=flat-square&logo=python&logoColor=white">
   <img alt="TypeScript and Vite" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.16.1" src="https://img.shields.io/badge/status-Live%20--%20v0.16.1-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.17.0" src="https://img.shields.io/badge/status-Live%20--%20v0.17.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -159,7 +159,8 @@ FormLingo for Android runs on Android 14 (API 34) and newer, on 64-bit Arm: tabl
 - Works: lessons, review, words, the phrasebook, quests, made lessons, and the Talk tutor and image reading with a provider from Preferences, Providers, or Ollama by its address on your network.
 - Not on Android: translating text and documents, hearing speech and the tutor on the device, which need runtimes (CTranslate2, faster-whisper, onnxruntime, llama.cpp) that have no Android build; each says so in the app.
 - The whole menu row is at the top of the window on every form factor, scrolling sideways when it does not fit.
-- Open or share a text, Markdown, subtitle, PDF, Word or image file with FormLingo and it opens as on the desktop; shared text opens in Translate.
+- Open or share a text, Markdown, subtitle, PDF, Word or image file with FormLingo and it opens as on the desktop; shared text opens in Translate. Exports open Android's own save sheet.
+- In testing: 0.17.0 was checked on a computer that imitates Android, not on a device.
 - The agent dock has Providers, Ollama (a server reached by its address, in Termux or on another computer, with its models listed and one chosen for the tutor) and Termux agents: Claude Code, Codex, OpenCode and Grok Build installed inside [Termux](https://termux.dev) start from there once the app may run commands in Termux and `allow-external-apps=true` is set in `~/.termux/termux.properties`; until then the tab shows those two steps.
 
 Build it with `setup/build_android [version]` (Java 17, the Android SDK, Node 22, Python 3.13 and Rust with the `aarch64-linux-android` target); the APK is `release-dist/formlingo-[version]-android-arm64.apk`. [`android/README.md`](android/README.md) says how it works.
@@ -196,7 +197,7 @@ On Windows use `formlingo_oc_install.bat` and `formlingo.bat`. `./formlingo doct
 The desktop app: `./formlingo install-desktop`, then `./formlingo desktop dev` to run it or `./build_app` to build and install it. The icons in `src-tauri/icons` are made from `assets/app-icon/source/formlingo_icon_dark.png` with `npx tauri icon`.
 
 > [!IMPORTANT]
-> **Status:** Live, 0.15.0. Built and released for macOS, Windows and Linux, with an Android app built from this source (`setup/build_android`), and it runs from source on all three desktops ([docs/desktop.md](docs/desktop.md)). See [`CHANGELOG.md`](CHANGELOG.md).
+> **Status:** Live, 0.17.0. Built and released for macOS, Windows and Linux, with an Android app built from this source (`setup/build_android`), and it runs from source on all three desktops ([docs/desktop.md](docs/desktop.md)). See [`CHANGELOG.md`](CHANGELOG.md).
 
 **Contributing:** read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and agents alike. [CONTRIBUTING.md](CONTRIBUTING.md) says what CI runs, [docs/](docs) how a new app is made from this one and how it is released.
 

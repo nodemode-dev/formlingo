@@ -29,6 +29,7 @@ export const translator = {
     run('translate.word', { word, from, to }),
   file: (path: string, from: string, to: string): Promise<{ job: FileJob; said: string }> =>
     run('translate.file', { path, from, to }),
+  files: (): Promise<{ jobs: FileJob[] }> => run('translate.files'),
   savePhrase: (source: string, target: string, from: string, to: string): Promise<{ existing?: boolean }> =>
     run('phrase.save', { source, target, from, to }),
 };

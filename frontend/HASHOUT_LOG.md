@@ -2,6 +2,28 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A silent link to the engine is found and replaced · 0.17.0 (src/io/live.ts, src/io/api.ts, src/io/learn.ts, src/io/translate.ts, src/ui/doc-store.ts, src/ui/translate-panel.ts, src/ui/status.ts)
+
+After a while in the background a socket can look open and carry nothing. The window asks every 20 seconds while visible, and at once on return; 3 seconds without an answer replaces the socket. `onReopen` lets listeners read again what they missed. The window's own command answers with a revision, which loads the change if no message has shown it within 150 ms. "Connecting to the engine" waits 0.8 seconds, so a replacement does not flash.
+
+Checked with a relay that goes silent, at 1280x800 and 412x915: a missed change showed 3.1 s after `form-resume`, 13.5 s when left alone; before, never. A real freeze on a device and the desktop shell were not run.
+
+## On Android a file is saved with Android's own sheet · 0.17.0 (src/ui/save-file.ts, src/ui/file-dialog.ts, src/ui/android.ts, src/ui/history-panels.ts, src/ui/conversation-panel.ts, src/ui/make-panel.ts, src/ui/translate-panel.ts, src/io/catalogue.ts)
+
+The built-in file dialog listed the app's private folders, where no other app can reach a file. `saveOut` asks the engine for a place in the outbox, lets the command write there and hands the file to the shell's `save`. The notice waits for the answer, however long the sheet is open, and uses the name it gives; closing the sheet says nothing. Phrasebook, transcript and lesson pack use it. `offerFile` does the same for a translated document and, after a cancel, keeps a Save button in the notice. Opening a file uses Android's chooser.
+
+Engine commands that need a typed path are left out of the menus and Search on Android; the panels' buttons remain.
+
+Checked with a stand-in shell at 1280x800 and 412x915: one save each, right name and contents. The real shell was not run.
+
+## Fields keep the keyboard, and fingers reach every control · 0.17.0 (src/ui/typing.ts, src/ui/dropdown.ts, src/ui/popup.ts, src/ui/menubar.ts, src/ui/panel-dock.ts, src/ui/android.ts, src/styles/android.css, src/styles/tokens.css)
+
+Android's keyboard changes only the window's height, and every list and menu closed on a resize, so the language list went away when its search field was tapped. `heightOnly()` tells the two apart: lists and menus are fitted again, `data-keyboard` gives the room to the part being typed in, and the field is scrolled into view. A change of width still closes them, and so does any resize on a desktop.
+
+Buttons and fields are at least 36 px and panel edges 22 px wide to a finger (`--touch-reach`). On a phone `oneColumn` makes every panel a tab of the centre; Path, History, Phrasebook, Progress, Decks and Scenes could not be reached there before.
+
+Checked at 1280x800, 800x1280, 412x915 and 915x412 in the current Chrome and Chrome 113, not on a device.
+
 ## Right-click never opens the browser's menu · 0.16.1 (src/ui/browser-menu.ts, src/main.ts, public/splash.html)
 
 The window is a web page, so a right-click opened the browser's menu (Back, Refresh, Save as, Print). `browser-menu.ts` is the family's file, the same bytes in every app: one listener on `document`, in the bubble phase. The splash has no module and carries its own line.

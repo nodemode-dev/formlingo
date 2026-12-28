@@ -35,7 +35,7 @@ The courses in `backend/app/learn/courses/` (Spanish, French, German, Italian, P
 | @tauri-apps/api 2.12.5 | Apache-2.0 OR MIT | `frontend/package.json` |
 | @tauri-apps/plugin-dialog 2.8.1 | Apache-2.0 OR MIT; the system Open and Save dialogs in the desktop app | `frontend/package.json` |
 | @xterm/xterm 6.0.0, @xterm/addon-fit 0.11.0 | MIT, Copyright (c) 2017-2019 The xterm.js authors and others; the agent dock's terminal, loaded only when a tab opens | `frontend/package.json` |
-| @tauri-apps/cli 2.12.5, typescript 7.0.2, vite 8.3.5 | Apache-2.0 OR MIT, Apache-2.0, MIT | build tools, not shipped |
+| @tauri-apps/cli 2.12.5, typescript 7.0.2, vite 8.3.8 | Apache-2.0 OR MIT, Apache-2.0, MIT | build tools, not shipped |
 
 ### Engine (backend)
 

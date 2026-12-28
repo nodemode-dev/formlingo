@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Vite 8.3.8 · 0.17.1 (package.json, package-lock.json)
+
+GHSA-p4f5-76q4-ffq7 (critical, Vite 8.3.0 to 8.3.6) lets a development server that is open to the network run foreign code. This one never is (`server.host` is false), and Vite does not ship in the app, so nobody was at risk. Pinned exactly; the lock file is npm's own and moves nothing but Vite.
+
 ## The microphone closes when its exercise or Talk is left · 0.17.1 (src/io/voice.ts, src/ui/lesson-player.ts, src/ui/talk-panels.ts)
 
 Only a second press released the microphone, so Skip, Continue or another workspace left it recording until the window closed, and the two minute limit did nothing where no `onLimit` was set. `Recorder.release()` lets go of it and drops what was recorded; the player calls it on every new exercise, on Check and Skip, again when their answer is there (the microphone can be pressed while it is on its way, and does nothing afterwards), and when its panel is hidden, and Talk when it is hidden and whenever its microphone is locked (a new scene, a typed message). At two minutes both now do what a press does, as Translate and Conversation already did, and a recorder without a handler releases itself.

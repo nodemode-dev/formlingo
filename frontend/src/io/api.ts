@@ -10,7 +10,7 @@ export interface DocData {
   settings: Record<string, unknown>;
 }
 export type Collection = keyof DocData;
-export interface LingoDoc { data: DocData; revision: number }
+export interface LingoDoc { data: DocData; revision: number; notice?: string }
 export interface Health { ok: boolean; version?: string; started?: number; restart?: boolean }
 
 export class ApiError extends Error {

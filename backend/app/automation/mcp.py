@@ -64,6 +64,7 @@ STEPS = {"steps": {"type": "integer", "minimum": 1, "maximum": 200, "description
 
 def t_status(server, a):
     doc = document()
+    notice = doc.notice()
     return _result({
         "app": config.APP_ID,
         "version": __version__,
@@ -73,6 +74,7 @@ def t_status(server, a):
         "data_folder": str(config.data_dir()),
         "engine": "headless" if server.who == HEADLESS else "running",
         "outside_agents": consent.state()["choice"],
+        **({"notice": notice} if notice else {}),
     })
 
 
@@ -105,7 +107,7 @@ def t_redo(server, a):
 
 
 FIXED = [
-    ("formlingo_status", "Read what this FormLingo is: its version, the document's revision and the size of each collection, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first.", _obj({}), forms.annotations(True), t_status),
+    ("formlingo_status", "Read what this FormLingo is: its version, the document's revision and the size of each collection, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). A notice is there when a data file that could not be used was kept aside: tell the person. Call it first.", _obj({}), forms.annotations(True), t_status),
     ("formlingo_list_commands", "List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the cmd_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word.", _obj({"filter": {"type": "string", "maxLength": 80}}), forms.annotations(True), t_list_commands),
     ("formlingo_get_doc", "Read the document: {data: {phrasebook, history, decks, words, courses, progress, lessons, settings}, revision}. The revision rises by one with every change, undo and redo included.", _obj({}), forms.annotations(True), t_get_doc),
     ("formlingo_execute",
@@ -163,7 +165,7 @@ class Server:
             return _result({"ok": False, "error": "There is no command %s. formlingo_list_commands lists them." % name}, True)
         if entry.window_only:
             return _result({"ok": False, "error": entry.window_only_refusal(), "refused": True, "window_only": True}, True)
-        if not entry.read_only:
+        if entry.writes:
             clean = entry.clean(params)
             self.gate(tool, consent.plain_command(entry.title, entry.name), consent.plain_arguments(clean))
         r = runner.run(name, params)

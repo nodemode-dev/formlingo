@@ -2,6 +2,31 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.17.1
+
+A fix release: your words, lessons and phrases are kept safe in more cases, lessons stay quick as your word list grows, and answers are graded by what each language needs.
+
+For the person using it:
+
+- **Your data:** when FormLingo's data file is damaged, FormLingo keeps it beside the new one and tells you where it is. Before, it started empty without a word and wrote over the file.
+- **Your data:** FormLingo and an agent program can work on your data at the same time and keep each other's changes. Before, whichever saved last erased the other's lessons, words and phrases.
+- **Lessons:** checking an answer and finishing a lesson stay quick however many words you have learned. Before, every change rewrote an undo file that could reach hundreds of megabytes. What you could undo before this update is not carried over.
+- **Daily goal:** lowering the goal below what you earned today counts the day and keeps your streak. Before, the day was lost.
+- **Microphone:** it closes as soon as you skip or leave a speaking exercise or leave Talk, and after two minutes at the latest. Before, it could stay on until you closed FormLingo.
+- **Speaking:** a sentence said right in Japanese, Chinese or Thai counts as right. Before, nearly every attempt in the Japanese course was scored 0 percent. Talk now shows its corrections for these languages too.
+- **Grading:** marks that change a word have to be right: ハン is no longer accepted for パン, and the same goes for the tones of Vietnamese and Thai and the vowel signs of Hindi, Bengali and Thai. A missing accent, as in "mama" for "mamá", still counts as almost right.
+- **Grading:** a typed answer may have one small typo for every eight letters, so "cosa" no longer passes for "casa". Japanese, Chinese and Korean answers get none, and a wrong choice or tile is always wrong.
+- **Lesson packs:** a pack you add is always saved in your courses folder, and never replaces a different course of yours.
+- **Agents:** an agent outside the window waits for your permission before it checks an answer or exports your phrasebook. When it was started before FormLingo, its requests go to the window as soon as you open the app.
+- **Privacy:** the Privacy page and Preferences, Network say where your words go when the tutor runs in Ollama on another computer.
+
+For developers:
+
+- `backend/app/doc/document.py`: an undo step holds only the rows it changed; `formlingo.json` has a new field, `undo`, and FormLingo 0.16.1 still opens it. Two processes on one data folder take turns through `document.lock` and read the document again when the other has written it. A file that cannot be read, or that a newer version wrote, is left alone and answered with 503 and a sentence.
+- `@command(..., writes=True)` marks a `read_only` command that still writes a row or a file, so the MCP server asks first; such a command carries `answers` in the catalogue.
+- A course may carry `spellings`, other ways to write its words, used when a spoken sentence is compared (`docs/courses.md`).
+- `CONTRIBUTING.md` says how contributors keep the credit for their commits.
+
 ## 0.17.0
 
 FormLingo opens on Android, and saves files where you choose. The Android changes were checked on a computer that imitates Android, not on a phone or tablet.

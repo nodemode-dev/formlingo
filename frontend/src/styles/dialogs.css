@@ -11,4 +11,5 @@
 
 .ui-field { display: grid; gap: var(--space-1); color: var(--text-secondary); font-size: var(--fs-12); }
 .ui-field-note { color: var(--text-muted); font-size: var(--fs-11); }
+.fl-kept-file { margin: 0; color: var(--text-primary); font-size: var(--fs-13); line-height: 1.5; user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
 .ui-answer { margin: 0; max-height: 50vh; overflow: auto; padding: var(--space-3); border: var(--line-w) solid var(--line-1); border-radius: var(--radius-md); background: var(--bg-input); color: var(--text-primary); font-family: var(--font-mono); user-select: text; -webkit-user-select: text; font-size: var(--fs-12); white-space: pre-wrap; overflow-wrap: anywhere; outline: none; }

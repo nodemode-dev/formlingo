@@ -11,7 +11,7 @@ How the tutor works, where it runs, and what it is good and not good at.
 | With a provider | The model chosen for the provider picked in Preferences, Providers: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, LM Studio, or your own OpenAI-compatible service | Its model and, for a service on the internet, its API key, entered in Preferences, Providers |
 | Automatically | This computer when it is ready, otherwise Ollama, otherwise the chosen provider when it has its model and key | |
 
-Choose in Preferences, Speech, Talk tutor (the `tutor` setting). On this computer and in Ollama nothing is sent off your network. With a provider, what you say to the tutor goes to that provider's address with its key; keys are sealed in FormLingo's data folder and never written into your lessons.
+Choose in Preferences, Speech, Talk tutor (the `tutor` setting). On this computer nothing is sent anywhere. In Ollama, what you say goes to Ollama's address, which is this computer unless you changed it. With a provider, what you say to the tutor goes to that provider's address with its key; keys are kept in the system keychain, or sealed in a file where none answers, and never written into your lessons.
 
 ## A chat
 
@@ -19,7 +19,7 @@ A scene gives the tutor a role and a setting (seven built in, or one you describ
 
 ## Pronunciation
 
-After a speak exercise, each word of the sentence is shown clear, unclear (heard with low confidence), different (another word was heard) or missed. This comes from the speech model's word timings and confidence, aligned to the sentence you meant; it tells you which words did not come through, not which sound in them was off.
+After a speak exercise, each word of the sentence is shown clear, unclear (heard with low confidence), different (another word was heard) or missed. This comes from the speech model's word timings and confidence, aligned to the sentence you meant; it tells you which words did not come through, not which sound in them was off. Languages written without spaces, such as Japanese, are shown in the parts of the sentence that came through and the parts that did not.
 
 ## Speed
 

@@ -7,10 +7,11 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.core import config, guard, keys, runtime
+from app.doc.document import DataFileError
 from app.routers.live import hub
 from app.services import consent, outbox, terminal
 
@@ -80,6 +81,10 @@ class Frontend(StaticFiles):
         return response
 
 
+async def data_file_refusal(_, err: DataFileError) -> JSONResponse:
+    return JSONResponse({"detail": str(err)}, status_code=503)
+
+
 def create_app() -> FastAPI:
     open_docs = os.environ.get("FORMLINGO_API_DOCS") == "1"
     app = FastAPI(
@@ -93,6 +98,7 @@ def create_app() -> FastAPI:
     app.add_middleware(importlib.import_module("app.services.agent_feed").AgentFeed)
     app.add_middleware(CORSMiddleware, allow_origins=config.cors_origins(), allow_methods=["*"], allow_headers=["*"])
     app.add_middleware(guard.Guard, origins=config.allowed_origins())
+    app.add_exception_handler(DataFileError, data_file_refusal)
     register(app)
     dist = config.dist_dir()
     if dist is not None:

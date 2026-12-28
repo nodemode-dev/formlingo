@@ -17,8 +17,27 @@ def _emit(out, text: str) -> None:
     out.flush()
 
 
-def serve_headless() -> int:
-    from app.automation.mcp import HEADLESS, Server
+def _calls_tool(text: str) -> bool:
+    try:
+        msg = json.loads(text)
+    except ValueError:
+        return False
+    return isinstance(msg, dict) and msg.get("method") == "tools/call"
+
+
+def _engine_opened() -> bool:
+    from app.core import config, runtime
+
+    try:
+        pid = int(json.loads((config.data_dir() / PORT_FILE).read_text(encoding="utf-8"))["pid"])
+        found = health(engine_url()) if runtime._alive(pid) else None
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError):
+        return False
+    return found is not None and found.get("data") == config.data_mark()
+
+
+def serve_headless(watch: bool = False) -> int:
+    from app.automation.mcp import HEADLESS, LEGACY, Server
 
     out = sys.stdout
     sys.stdout = sys.stderr
@@ -26,6 +45,10 @@ def serve_headless() -> int:
     for line in sys.stdin:
         line = line.strip()
         if not line:
+            continue
+        if watch and _calls_tool(line) and _engine_opened():
+            sys.stdout = out
+            serve_bridge(lines=[line], version=LEGACY[0] if server.legacy else "", agent="".join(ch for ch in server.client if ch.isprintable()))
             continue
         reply = server.handle_text(line)
         if reply is not None:
@@ -128,12 +151,10 @@ def forward(url: str, token: str, text: str, version: str = "", agent: str = "")
         return "lost: %s" % err, False
 
 
-def serve_bridge(connect: str = "") -> int:
+def serve_bridge(connect: str = "", lines=None, version: str = "", agent: str = "") -> int:
     out = sys.stdout
     sys.stdout = sys.stderr
-    version = ""
-    agent = ""
-    for line in sys.stdin:
+    for line in sys.stdin if lines is None else lines:
         line = line.strip()
         if not line:
             continue

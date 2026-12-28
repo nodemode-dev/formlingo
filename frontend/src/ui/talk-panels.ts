@@ -44,7 +44,12 @@ function makeTalk(): Panel {
   let streamed = '';
 
   const say = (text: string): void => setText(status, text);
-  const lock = (on: boolean): void => { setDisabled(input, on || !chat); setDisabled(send, on || !chat); setDisabled(mic, on || !chat); };
+  const quiet = (): void => {
+    if (!recorder.release()) return;
+    setAttr(mic, 'aria-pressed', 'false');
+    say('The recording was stopped.');
+  };
+  const lock = (on: boolean): void => { if (on) quiet(); setDisabled(input, on || !chat); setDisabled(send, on || !chat); setDisabled(mic, on || !chat); };
 
   const toolsFor = (b: HTMLElement, text: string, meaning: string): void => {
     const tools = q(b, '.fl-msg-tools');
@@ -126,6 +131,7 @@ function makeTalk(): Panel {
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); void ask(input.value); } });
   const recorder = new Recorder();
   recorder.onLevel = (lv) => setStyleVar(mic, '--fl-level', lv.toFixed(2));
+  recorder.onLimit = () => mic.click();
   mic.addEventListener('click', () => {
     if (recorder.recording) {
       setAttr(mic, 'aria-pressed', 'false');
@@ -141,7 +147,7 @@ function makeTalk(): Panel {
       });
       return;
     }
-    void recorder.start().then(() => { setAttr(mic, 'aria-pressed', 'true'); say('Speak now, then press the microphone again.'); }, (err) => say(err instanceof Error ? err.message : String(err)));
+    void recorder.start().then(() => { if (!recorder.recording) return; setAttr(mic, 'aria-pressed', 'true'); say('Speak now, then press the microphone again.'); }, (err) => say(err instanceof Error ? err.message : String(err)));
   });
 
   talkApi = {
@@ -160,7 +166,7 @@ function makeTalk(): Panel {
     busy(text) { lock(true); say(text); },
     fail(text) { lock(false); say(text); },
   };
-  return { id: 'talk', title: 'Talk', el: node };
+  return { id: 'talk', title: 'Talk', el: node, hidden: quiet };
 }
 
 function makeScenes(): Panel {

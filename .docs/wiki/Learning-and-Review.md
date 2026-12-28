@@ -7,7 +7,7 @@ Courses as data, lessons built from them, kind grading, FSRS-6 review, and a goa
 | `backend/app/learn/courses/` | The six built-in courses: es, fr, de, it, pt and ja |
 | `backend/app/learn/course.py` | Loading and checking courses, built-in and the data folder's `courses/` |
 | `backend/app/learn/exercises.py` | Building a session: choose, choose back, type, build, match, listen and speak |
-| `backend/app/learn/grade.py` | Accents and one typo pass as almost (two swapped letters count as one); another word of the course is wrong |
+| `backend/app/learn/grade.py` | In a typed answer, accents and one typo per eight letters pass as almost (two swapped letters count as one). Marks that change the word (Japanese voicing, Vietnamese and Thai tones, Indic vowel signs) must be right, Japanese, Chinese and Korean get no typo, and another word of the course is wrong |
 | `backend/app/learn/review.py` | FSRS-6 through the `fsrs` package, one rating per item per session (its worst), new items capped at good |
 | `backend/app/learn/progress.py` | XP, daily goal, streak, freezes earned every 7 days (at most 2), holiday pause, mistakes |
 | `backend/app/learn/daily.py` | Today's three quests (see [[Quests-and-formai-quest]]) |

@@ -13,7 +13,7 @@ The tutor needs a language model. Choose where it runs in **Preferences > Speech
 | In Ollama | A chat model in Ollama, at the address in Preferences > Providers | Ollama running, and a model pulled, for example `ollama pull gemma4:e2b` |
 | With the provider chosen in Providers | The model of the provider picked in Preferences > Providers | Its model, and for a service on the internet its API key |
 
-The note under the choice says whether each one is ready. On this computer and in Ollama nothing leaves your network. With a provider, what you say to the tutor goes to that provider. Scenes says which one is talking.
+The note under the choice says whether each one is ready. On this computer nothing is sent anywhere. In Ollama, what you say goes to Ollama's address in Preferences > Providers, which is this computer unless you changed it. With a provider, what you say to the tutor goes to that provider. Scenes says which one is talking.
 
 ## A chat
 

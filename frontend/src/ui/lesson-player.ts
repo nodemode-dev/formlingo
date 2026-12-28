@@ -45,6 +45,13 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
   let current: (() => string) | null = null;
   let ready: (() => boolean) = () => false;
   const recorder = new Recorder();
+  const quiet = (): void => {
+    if (!recorder.release()) return;
+    const mic = stage.querySelector<HTMLElement>('.fl-ex-mic');
+    const heard = stage.querySelector<HTMLElement>('.fl-ex-heard');
+    if (mic) setAttr(mic, 'aria-pressed', 'false');
+    if (heard) setText(heard, 'The recording was stopped.');
+  };
 
   const setFoot = (tone: 'idle' | 'right' | 'almost' | 'wrong' | 'done', title: string, note: string, label: string): void => {
     setAttr(foot, 'data-tone', tone);
@@ -102,6 +109,7 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
   };
 
   const render = (ex: Exercise): void => {
+    quiet();
     checked = null;
     started = performance.now();
     const lang = session?.language ?? '';
@@ -240,8 +248,9 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
           });
           return;
         }
-        void recorder.start().then(() => { setAttr(mic, 'aria-pressed', 'true'); setText(heard, 'Speak now, then press again.'); }, (err) => setText(heard, err instanceof Error ? err.message : String(err)));
+        void recorder.start().then(() => { if (!recorder.recording) return; setAttr(mic, 'aria-pressed', 'true'); setText(heard, 'Speak now, then press again.'); }, (err) => setText(heard, err instanceof Error ? err.message : String(err)));
       });
+      recorder.onLimit = () => mic.click();
       const hear = el<HTMLButtonElement>(`<button class="cv-btn cv-btn-ghost" type="button">${icon('listen', 14)}<span>Hear it first</span></button>`);
       hear.addEventListener('click', () => speak(ex.prompt ?? '', lang));
       body.append(el('<div class="fl-ex-speak"></div>'));
@@ -296,6 +305,7 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
     if (!session || !current) return;
     const ex = session.exercises[index];
     const answer = skipped ? '' : current();
+    quiet();
     setDisabled(go, true);
     try {
       checked = await learn.answer(session.session, index, answer, Math.round(performance.now() - started), skipped);
@@ -304,6 +314,7 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
       setDisabled(go, false);
       return;
     }
+    quiet();
     const left = !!checked.skipped;
     if (checked.correct) right += 1;
     if (!left) combo = checked.correct ? combo + 1 : 0;
@@ -369,6 +380,7 @@ export function makePlayer(o: PlayerOptions): Panel & { play(s: Session, label: 
     id: o.id,
     title: o.title,
     el: node,
+    hidden: quiet,
     play(s: Session, label: string) {
       session = s;
       index = 0;

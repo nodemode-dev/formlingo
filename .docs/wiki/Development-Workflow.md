@@ -39,7 +39,7 @@ There are no unit tests yet, by the owner's decision. Verification is the checks
 - **Pull requests:** everything reaches `main` through a pull request, merged with a merge commit, never squashed. The body has a summary, the commits, the version, the checks run, and a "Not run" list.
 - **Text:** no emoji anywhere, and no em dashes in markdown.
 
-- **Identity:** every commit has one author and committer, `nodemode-ai <mackin@nodemode.ai>`, with no attribution or co-author lines.
+- **Identity:** every commit of nodemode-ai's own work has one author and committer, `nodemode-ai <mackin@nodemode.ai>`. A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased. No attribution or co-author lines.
 - **Dates:** dates and times in the HASHOUT logs and the wiki are US Eastern.
 
 ## Releasing

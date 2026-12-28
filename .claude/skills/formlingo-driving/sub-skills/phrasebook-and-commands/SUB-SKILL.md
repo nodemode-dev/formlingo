@@ -15,6 +15,7 @@ Start with `formlingo_status` and `formlingo_get_doc` (`sub-skills/connect-and-s
 | `phrase.list` | `cmd_phrase_list` | optional `filter` | Lists the rows, or only those with the words on either side. Read only. |
 | `phrase.remove` | `cmd_phrase_remove` | `id`, as `phrase.list` gives it | Removes that row; an id that does not exist is refused. |
 | `phrase.clear` | `cmd_phrase_clear` | none | Removes every row in one step. |
+| `phrase.export` | `cmd_phrase_export` | `path`, the full path of a `.csv` file | Writes the rows to that file and replaces one already there, so it waits for the person like any change. |
 
 The live catalogue is the authority: every phase of FormLingo adds commands (models, translation, decks, lessons), and `formlingo_list_commands` shows them with their tools. Model downloads are commands too, but they are not undo steps.
 

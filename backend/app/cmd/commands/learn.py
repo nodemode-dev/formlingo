@@ -4,6 +4,7 @@ from datetime import date, timedelta
 
 from app.cmd.commands import daily as daily_cmd
 from app.cmd.registry import CommandError, Param, command
+from app.doc import events
 from app.learn import course as courses
 from app.learn import exercises, grade, progress, review
 from app.learn.course import CourseError
@@ -125,6 +126,16 @@ def _others(cid: str) -> list[str]:
         return []
 
 
+def _language(doc, cid: str, item: str = "") -> str:
+    if cid == "pb":
+        row = next((p for p in doc.data["phrasebook"] if f"pb:{p['id']}" == item), {})
+        return row.get("to" if row.get("to") != _native(doc) else "from", "")
+    try:
+        return courses.get(cid).language
+    except CourseError:
+        return ""
+
+
 @command(
     "lesson.answer",
     "Check Answer",
@@ -137,6 +148,7 @@ def _others(cid: str) -> list[str]:
         Param("skipped", "boolean", "True to skip a speaking or listening exercise, for when you cannot speak or listen now: it is left out of the score and is not a mistake.", False),
     ),
     read_only=True,
+    writes=True,
 )
 def answer(doc, session: str, index: int, answer: str, ms: int = 0, skipped: bool = False) -> dict:
     s = _session(session)
@@ -154,12 +166,11 @@ def answer(doc, session: str, index: int, answer: str, ms: int = 0, skipped: boo
         wrong = [p for p in ex["pairs"] if grade.plain(given.get(p["left"], "")) != grade.plain(p["right"])]
         result = {"correct": not wrong, "almost": False, "note": "" if not wrong else "Not all pairs matched.", "expected": "; ".join(f"{p['left']} = {p['right']}" for p in ex["pairs"]), "missed": [p["left"] for p in wrong]}
     elif ex["kind"] == "speak":
-        heard, want = grade.bare(answer).split(), grade.bare(ex["answer"][0]).split()
-        hit = sum(1 for w in want if w in heard)
-        score = hit / max(1, len(want))
-        result = {"correct": score >= 0.7, "almost": 0.7 <= score < 1, "note": f"FormLingo heard {round(score * 100)} percent of the words.", "expected": ex["answer"][0], "score": round(score, 2), "missed": [w for w in want if w not in heard]}
+        lang = _language(doc, s["course"])
+        result = grade.spoken(answer, ex["answer"][0], lang, courses.spellings(lang))
     else:
-        result = grade.check(answer, ex["answer"], _others(s["course"]))
+        cid = ex["item"].partition(":")[0] or s["course"]
+        result = grade.check(answer, ex["answer"], _others(cid), _language(doc, cid, ex["item"]), typed=ex["kind"] in ("type", "listen"))
     first = index not in s["results"]
     if first:
         s["results"][index] = {**result, "ms": ms, "given": answer}
@@ -314,7 +325,9 @@ def get_progress(doc) -> dict:
 def set_goal(doc, xp: int) -> dict:
     if xp not in progress.GOALS:
         raise CommandError("The daily goal is one of 10, 20, 30 or 50 XP.")
-    doc.put("progress", lambda p: progress.ensure(p).update(goal=xp))
+    got = doc.put("progress", lambda p: progress.set_goal(p, xp))
+    if got:
+        events.publish({"type": "daily", "events": got})
     return progress.summary(doc.data["progress"])
 
 

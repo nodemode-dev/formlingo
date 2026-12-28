@@ -45,9 +45,12 @@ class Command:
     extra: dict = field(default_factory=dict)
     window_only: bool = False
     undoable: bool = True
+    writes: bool = True
 
     def entry(self) -> dict:
-        out = {"name": self.name, "title": self.title, "summary": self.summary, "params": [p.entry() for p in self.params], "readOnly": self.read_only}
+        out = {"name": self.name, "title": self.title, "summary": self.summary, "params": [p.entry() for p in self.params], "readOnly": not self.writes}
+        if self.read_only and self.writes:
+            out["answers"] = True
         if self.window_only:
             out["windowOnly"] = True
         return out
@@ -90,9 +93,9 @@ class Command:
 COMMANDS: dict[str, Command] = {}
 
 
-def command(name: str, title: str, summary: str, params=(), read_only: bool = False, window_only: bool = False, undoable: bool = True):
+def command(name: str, title: str, summary: str, params=(), read_only: bool = False, window_only: bool = False, undoable: bool = True, writes: bool = False):
     def wrap(fn):
-        COMMANDS[name] = Command(name, title, summary, fn, tuple(params), read_only, window_only=window_only, undoable=undoable and not read_only)
+        COMMANDS[name] = Command(name, title, summary, fn, tuple(params), read_only, window_only=window_only, undoable=undoable and not read_only, writes=writes or not read_only)
         return fn
 
     return wrap

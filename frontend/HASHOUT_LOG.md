@@ -2,6 +2,28 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Vite 8.3.8 · 0.17.1 (package.json, package-lock.json)
+
+GHSA-p4f5-76q4-ffq7 (critical, Vite 8.3.0 to 8.3.6) lets a development server that is open to the network run foreign code. This one never is (`server.host` is false), and Vite does not ship in the app, so nobody was at risk. Pinned exactly; the lock file is npm's own and moves nothing but Vite.
+
+## The microphone closes when its exercise or Talk is left · 0.17.1 (src/io/voice.ts, src/ui/lesson-player.ts, src/ui/talk-panels.ts)
+
+Only a second press released the microphone, so Skip, Continue or another workspace left it recording until the window closed, and the two minute limit did nothing where no `onLimit` was set. `Recorder.release()` lets go of it and drops what was recorded; the player calls it on every new exercise, on Check and Skip, again when their answer is there (the microphone can be pressed while it is on its way, and does nothing afterwards), and when its panel is hidden, and Talk when it is hidden and whenever its microphone is locked (a new scene, a typed message). At two minutes both now do what a press does, as Translate and Conversation already did, and a recorder without a handler releases itself.
+
+The system's question for the microphone can stay open for a while. A release during that time is remembered (`turn`), so the microphone is closed again as soon as it opens, and a second press joins the first request instead of opening a second stream that nothing could close. `stop()` is unchanged: it returns the sound.
+
+## Preferences, Network names Ollama's address · 0.17.1 (src/ui/prefs.ts)
+
+Since 0.15.0 Ollama's address is a setting and may be another computer's, but the section spoke only of the chosen provider, and the wiki still said Ollama is this computer. Both now say where the tutor's words go.
+
+## A reply is shown for commands that answer, not only for those that read · 0.17.1 (src/io/catalogue.ts, src/ui/run.ts)
+
+The catalogue no longer calls Check Answer and Export Phrasebook read-only, since they write. `answers` keeps their reply on screen when they are run from the palette.
+
+## A data file kept aside is said in a dialog · 0.17.1 (src/ui/kept-file.ts, src/ui/doc-store.ts, src/ui/status.ts, src/io/api.ts, src/styles/dialogs.css)
+
+The engine sends a `notice` with the document while a data file it could not use lies in the data folder. A toast would be gone before it is read, and this is about lost work, so it is a dialog. Closing it keeps the sentence in `formlingo.keptFileSeen`; the same file is not said twice, a new one is. When the engine refuses because the file cannot be read, the status bar shows the engine's own sentence instead of "it may still be starting".
+
 ## A silent link to the engine is found and replaced · 0.17.0 (src/io/live.ts, src/io/api.ts, src/io/learn.ts, src/io/translate.ts, src/ui/doc-store.ts, src/ui/translate-panel.ts, src/ui/status.ts)
 
 After a while in the background a socket can look open and carry nothing. The window asks every 20 seconds while visible, and at once on return; 3 seconds without an answer replaces the socket. `onReopen` lets listeners read again what they missed. The window's own command answers with a revision, which loads the change if no message has shown it within 150 ms. "Connecting to the engine" waits 0.8 seconds, so a replacement does not flash.

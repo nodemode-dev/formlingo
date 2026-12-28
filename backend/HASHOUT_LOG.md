@@ -2,6 +2,54 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Speaking is compared by characters where a script has no word spaces · 0.17.1 (app/learn/grade.py, app/learn/course.py, app/learn/courses/ja.json, app/cmd/commands/learn.py, app/speech/pronounce.py, app/tutor/session.py)
+
+A spoken sentence was scored by its words, split at spaces, and Japanese has none: a sentence was one word, so the score was 0 or 100, and nearly always 0. `grade.spoken` compares characters when the sentence itself holds kana, Han, Thai, Lao, Khmer or Burmese letters, at the same 70 percent; every other language keeps the word measure. The pronunciation view does the same, one letter with its marks at a time, and joins neighbours with the same result so the window shows parts, not single characters. A correction in Talk (`is_fix`) had the same fault and was never shown for these languages.
+
+Characters alone were not enough: the Japanese course is in kana and Whisper writes kanji, so "わたしはケンです" came back as "私はケンです" and six of its twelve sentences stayed under 70 percent when said right. A course may now carry `spellings`, a table from another way of writing to its own, applied to what was heard and never to a spelling the sentence itself uses. The tables of all courses of a language are read together, because `speech.pronounce` knows the language and not the course. Whisper is still not given the expected sentence (see the tutor's entry below).
+
+## An accent is only what a script treats as one, and a typo needs eight letters · 0.17.1 (app/learn/grade.py, app/cmd/commands/learn.py)
+
+`bare` dropped every non-spacing mark. That is right for Latin, Greek and Cyrillic accents and for Hebrew and Arabic vowel points, which are often left out in writing, but in kana it turned パン into ハン, and in Thai, Hindi and Bengali it dropped tones and vowels. Marks from U+0900 to U+1CFF, everything in kana, and й and ї now stay; the Hindi nukta is still forgiven, since it is widely left out. Vietnamese writes its tones with the same marks as Spanish accents, so there the language decides, and `lesson.answer` passes it from the item's own course (or the phrasebook row), not from the session, since a review mixes courses. The same course now gives the list of other words.
+
+The typo allowance is one per eight letters with no minimum, as the entry for lessons below always said; the old floor of one accepted "cosa" for "casa". Kana, Han and Hangul get none, and a difference in tones or voicing alone never counts as a typo. A missing space or apostrophe is still almost, because no letter differs. Choices and tiles are compared exactly: "the mouse" passed as a typo of "the house". Full-width and Arabic punctuation and invisible joiners joined the ignored characters, since the free typo had been hiding them. An answer that is exactly another item of the course is wrong also when the two differ by an accent only.
+
+## An added course stays inside the courses folder · 0.17.1 (app/learn/course.py, app/learn/maker.py, app/cmd/commands/mine.py)
+
+`course.file_name()` is the one way from a course's id to its file's name: the file is always saved in the courses folder, and an id that is not a plain file name on Windows, macOS and Linux is refused with a sentence. The check sits where the name is made, not in `parse`: a file placed in the folder by hand may carry any id, and refusing to read it would take a course away. `maker._file()` first looks for the file that already holds the id, so a replaced course never leaves two files with one id, and never writes over a file that holds another course. The id is written without outer spaces, as `parse` reads it.
+
+## Checking an answer and exporting the phrasebook ask first · 0.17.1 (app/cmd/registry.py, app/automation/forms.py, app/automation/mcp.py, app/cmd/commands/learn.py, app/cmd/commands/phrasebook.py)
+
+`read_only` meant three things: run under the lock with no undo step, show the reply in the window, and nothing changes. `lesson.answer` (a row in Mistakes) and `phrase.export` (a CSV file) need the first two, but not the third, so their tools said "Only reads." and an outside agent ran them without the person being asked. `writes=True` now says the third apart: it is true for every command that is not `read_only`, the MCP gate and the tools' annotations go by it, and the catalogue's `readOnly` is its opposite. The runner still goes by `read_only`. Such a command carries `answers` in the catalogue, by which the window still shows its reply. Every other `read_only` command was read again: none writes the document or a file of the person's.
+
+## A day counts whichever way its goal came to be met · 0.17.1 (app/learn/progress.py, app/cmd/commands/learn.py)
+
+`add_xp` asked whether this XP crossed the goal, so a goal lowered under what was already earned was never crossed: no streak, no freeze, and Home said "-10 XP to go". It now asks whether the day stands at or over its goal and has not been counted yet (`goal_day`). `goal.set` asks the same at once, with 0 XP, so a person who lowers the goal and is done for the day has the day; the note goes out as a `daily` event. A goal raised after it was met does not take the day back, since `goal_day` stays. When the computer's date goes back (a flight west, a corrected clock), a day before `goal_day` counts only if this XP takes it over the goal, as it did before; otherwise the same two days would lengthen the streak again and again.
+
+Removed line: `reached = before < p["goal"] <= p["days"][key]`.
+
+## An undo step holds only the rows it changed · 0.17.1 (app/doc/document.py)
+
+A step held two whole documents, and every change, a wrong answer in a lesson included, wrote all steps to `undo.json` again: with 600 words and 300 translations, sixty edits took 47 seconds on the test machine and left 76 MB. A step is now the way back only: for a list `[at, drop, rows]` (in place of `drop` rows from `at`, put `rows`), for `settings` the object before. Undo turns it round into the redo step (`_go_back`), so nothing is kept twice. The same edits take 2 seconds and leave a few KB. `RECORDED` collections are never in a step, which is what keeps Undo from taking back a lesson. `HISTORY_SIZE` bounds steps that hold much (Clear Phrasebook), always keeping the newest.
+
+`undo.json` is written only when the steps change. The document says at which revision that was (`undo`), and the history counts only when its own revision is that one, so an answer in a lesson no longer costs a second file. A document without `undo` is from 0.16.1 or before: its history is not read, and the next change replaces it with a small one. 0.16.1 skips the new steps, since it takes only lists of three. `put` saves nothing when nothing changed.
+
+Checked against the old module: 300 random series of edits, records, undo and redo gave the same data and the same lists, also after a restart.
+
+## Two processes on one data folder keep each other's work · 0.17.1 (app/doc/document.py, app/automation/stdio.py, app/automation/cli.py)
+
+Each process held the whole document and wrote the whole document, so an agent's headless server started before the app, and the app, erased each other's changes: the later write won. The headless entry below ("two processes never write at once") was only true at the moment the server started.
+
+`Document` now follows its file. `mark` is the time and size of the file as last read or written; `document()` and every change look at it, and read the file again when another process has written it (`follow`), then publish `doc` so the window paints it. `_writing` holds `document.lock` (flock, or `msvcrt.locking` on Windows) from that look to the move into place, since looking alone still lost one save in fifty when two processes saved without pause. Where a file system has no locks, the look just before the move refuses the change instead. Windows refuses the move while another process reads the file, so there it is tried again for up to a second. The Windows calls were not run on Windows. A file on disk with a lower revision than ours does not continue our work (an old copy put back, or a 0.16.1 server with its stale document): it goes aside, and ours is written.
+
+Taking `engine.lock` in the headless server was not done: the app would then refuse to open for as long as an agent program runs, while the server tells the agent to ask the person to open it. Instead a server started without `--headless` looks at `engine.port` before each tool call and hands the call to the engine once the app is open, so the person is asked there and sees the change; when the app closes it works alone again. Everything but tool calls is answered here, the answers being the same.
+
+## A data file that cannot be used is kept aside and said · 0.17.1 (app/doc/document.py, app/main.py, app/routers/live.py, app/automation/mcp.py)
+
+`Document.load` took every failure for a first run: a damaged `formlingo.json` gave an empty document without a word, and the next change wrote over it. Now only a missing file is a first run. A file that is not JSON, has another format, or holds a collection of the wrong kind is moved to `formlingo.broken-[date]-[time].json` first; what could be read is kept, and the new file is written at once, so the next start reads the same. `undo.json` goes aside with it: up to 0.16.1 it held whole documents, so after a file left empty by a power cut it can be the only copy. `notice()` looks for such files in the folder, so the sentence survives a restart and reaches the window (`/api/doc`), `formlingo_status`, `cli doc` and the log until the person removes the file.
+
+A file that is there but cannot be read (locked, no permission), or that carries a higher `version`, is not damaged: `DataFileError` refuses, nothing is moved or written, and the next call tries again. `main.py` answers it with 503 and the sentence; `live.py` asks for the document before it accepts, so the window backs off instead of reconnecting in a loop. The document is now flushed to the disk before the move into place, since a power cut could leave an empty file behind the new name.
+
 ## Android: the window opens, a failed start says why, and settings stay · 0.17.0 (formlingo_android.py, requirements_android.txt, app/main.py, app/services/window_store.py, app/routers/window_store.py, app/routers/terminal.py, app/services/chat.py)
 
 **The window's files.** Chaquopy puts a package on the disk only when it is imported. `_environment` now imports `formlingo_res`, so the window is found and `/` no longer answers `{"detail":"Not Found"}` (ticket 16).

@@ -1,7 +1,7 @@
 import { api } from './api';
 
 export interface CommandParam { name: string; type: string; summary: string; required: boolean; maxLength?: number }
-export interface CatalogueCommand { name: string; title: string; summary: string; params: CommandParam[]; readOnly: boolean }
+export interface CatalogueCommand { name: string; title: string; summary: string; params: CommandParam[]; readOnly: boolean; answers: boolean }
 
 type Raw = Record<string, unknown>;
 
@@ -41,12 +41,14 @@ function command(raw: unknown): CatalogueCommand | null {
   const r = raw as Raw;
   const name = text(r.name);
   if (!name) return null;
+  const readOnly = r.read_only === true || r.readOnly === true;
   return {
     name,
     title: text(r.title) || name,
     summary: text(r.summary) || text(r.description),
     params: params(r.params),
-    readOnly: r.read_only === true || r.readOnly === true,
+    readOnly,
+    answers: readOnly || r.answers === true,
   };
 }
 

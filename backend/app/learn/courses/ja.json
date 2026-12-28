@@ -1,6 +1,7 @@
 {
   "format": "formlingo-course", "version": 1, "id": "ja", "language": "ja", "from": "en", "title": "Japanese",
   "summary": "Everyday Japanese to start with, with romaji beside every word: greetings and introductions, then the café.",
+  "spellings": { "私": "わたし", "初": "はじ", "元気": "げんき", "願": "ねが", "下さい": "ください", "水": "みず", "一つ": "ひとつ", "1つ": "ひとつ", "お茶": "おちゃ", "幾ら": "いくら", "会計": "かいけい" },
   "units": [
     { "id": "ja-1", "title": "Hello", "goal": "Greet someone and say who you are.", "lessons": [
       { "id": "ja-1-1", "title": "Greetings", "items": [

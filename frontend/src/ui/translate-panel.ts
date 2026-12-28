@@ -12,6 +12,8 @@ import { icon } from './icons';
 import { setting } from './language-prefs';
 import { makeLessonFrom } from './make-panel';
 import type { Panel } from './panel-dock';
+import { onAndroid } from './android';
+import { offerFile } from './save-file';
 import { toast } from './toast';
 import { registerPanel, showWorkspace } from './workspaces';
 
@@ -280,10 +282,12 @@ function makeTranslate(): Panel {
   q(node, '.fl-tr-listen-in').addEventListener('click', () => listen(input.value, langs.from === 'auto' ? last?.from ?? '' : langs.from));
   q(node, '.fl-tr-listen-out').addEventListener('click', () => listen(last?.text ?? '', last?.to ?? langs.to));
 
+  const working = new Set<string>();
+  const ended = new Set<string>();
   const runFile = async (path: string): Promise<void> => {
     try {
       const r = await translator.file(path, langs.from, langs.to);
-      say(r.said);
+      if (!ended.has(r.job.id)) { working.add(r.job.id); say(r.said); }
     } catch (err) {
       say(err instanceof Error ? err.message : String(err), 'error');
     }
@@ -291,11 +295,21 @@ function makeTranslate(): Panel {
   q(node, '.fl-tr-doc').addEventListener('click', () => {
     void pickFiles({ title: 'Translate a Document', mode: 'open', extensions: DOCS }).then((p) => { if (p?.[0]) void runFile(p[0]); });
   });
-  live.on('translate-file', (m) => {
-    const job = m as unknown as FileJob;
+  const showJob = (job: FileJob): void => {
+    if (ended.has(job.id)) return;
+    if (job.state === 'running') working.add(job.id);
+    else { working.delete(job.id); ended.add(job.id); }
     if (job.state === 'running') say(`Translating ${job.name}: part ${job.done} of ${job.total || '?'}`);
-    else if (job.state === 'done') { say(job.message); toast(`${job.message} It is beside the original.`); }
+    else if (job.state === 'done') {
+      say(job.message);
+      if (onAndroid()) void offerFile(job.output);
+      else toast(`${job.message} It is beside the original.`);
+    }
     else say(job.message, 'error', /Models/.test(job.message));
+  };
+  live.on('translate-file', (m) => showJob(m as unknown as FileJob));
+  live.onReopen(() => {
+    if (working.size) void translator.files().then((r) => { for (const job of r.jobs) if (working.has(job.id)) showJob(job); }, () => undefined);
   });
 
   api = {

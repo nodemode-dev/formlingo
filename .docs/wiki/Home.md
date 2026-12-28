@@ -19,7 +19,7 @@ FormLingo is a language learner and an offline translator that run on your own c
 | Desktop app | Built and released for macOS, Windows and Linux (deb, rpm, AppImage) by formcompiler |
 | Agents (MCP, skills, CLI) | Stable in testing |
 | Providers (OpenCode, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, your own) | **In testing**: no live provider call was run for v0.15.0 |
-| Android app | **In testing**: built by formcompiler's experimental android extra, never run on a device; translation and speech are desktop only; saves do not yet use ACTION_CREATE_DOCUMENT · see [[Android]] |
+| Android app | **In testing**: built by formcompiler's experimental android extra, never run on a device; translation and speech are desktop only; the engine's start is checked before every APK · see [[Android]] |
 | Own titlebar on Linux and Windows | **In testing**: not run on a real Linux or Windows desktop |
 
 ## Where to go

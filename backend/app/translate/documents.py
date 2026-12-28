@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from app.core import config
+from app.services import outbox
 from app.translate.service import TranslateError, resolve_source, translate
 
 KINDS = {".txt": "text", ".md": "text", ".docx": "word", ".pdf": "pdf"}
@@ -7,6 +9,8 @@ MAX_BYTES = 50 * 1024 * 1024
 
 
 def _out_path(src: Path, lang: str, suffix: str) -> Path:
+    if config.is_android():
+        src = outbox.place(src.name)
     base = src.with_name(f"{src.stem}.{lang}{suffix}")
     n = 2
     while base.exists():

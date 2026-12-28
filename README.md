@@ -159,7 +159,8 @@ FormLingo for Android runs on Android 14 (API 34) and newer, on 64-bit Arm: tabl
 - Works: lessons, review, words, the phrasebook, quests, made lessons, and the Talk tutor and image reading with a provider from Preferences, Providers, or Ollama by its address on your network.
 - Not on Android: translating text and documents, hearing speech and the tutor on the device, which need runtimes (CTranslate2, faster-whisper, onnxruntime, llama.cpp) that have no Android build; each says so in the app.
 - The whole menu row is at the top of the window on every form factor, scrolling sideways when it does not fit.
-- Open or share a text, Markdown, subtitle, PDF, Word or image file with FormLingo and it opens as on the desktop; shared text opens in Translate.
+- Open or share a text, Markdown, subtitle, PDF, Word or image file with FormLingo and it opens as on the desktop; shared text opens in Translate. Exports open Android's own save sheet.
+- In testing: 0.17.0 was checked on a computer that imitates Android, not on a device.
 - The agent dock has Providers, Ollama (a server reached by its address, in Termux or on another computer, with its models listed and one chosen for the tutor) and Termux agents: Claude Code, Codex, OpenCode and Grok Build installed inside [Termux](https://termux.dev) start from there once the app may run commands in Termux and `allow-external-apps=true` is set in `~/.termux/termux.properties`; until then the tab shows those two steps.
 
 Build it with `setup/build_android [version]` (Java 17, the Android SDK, Node 22, Python 3.13 and Rust with the `aarch64-linux-android` target); the APK is `release-dist/formlingo-[version]-android-arm64.apk`. [`android/README.md`](android/README.md) says how it works.

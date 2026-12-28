@@ -1,5 +1,6 @@
 import { el, setAttr, setClass, setHidden, setText } from './dom';
 import { icon } from './icons';
+import { heightOnly } from './typing';
 
 const SKIP = ':not(.ui-dd-native):not([multiple]):not([size]):not([data-native])';
 const PICK = `select${SKIP}`;
@@ -72,8 +73,25 @@ export function enhanceSelect(select: HTMLSelectElement): void {
       for (const r of rows) setClass(r.node, 'is-picked', r === all[picked]);
       if (scroll) all[picked].node.scrollIntoView({ block: 'nearest' });
     };
-    const outside = (e: Event): void => { if (!card.contains(e.target as Node) && !btn.contains(e.target as Node)) close(false); };
-    const leave = (): void => close(false);
+    const android = document.documentElement.dataset.platform === 'android';
+    const keyboardOnly = heightOnly();
+    const place = (): void => {
+      const at = btn.getBoundingClientRect();
+      card.style.minWidth = `${Math.round(at.width)}px`;
+      const { width: w, height: h } = card.getBoundingClientRect();
+      const below = at.bottom + PAD + h <= window.innerHeight - PAD;
+      card.style.left = `${Math.round(Math.max(PAD, Math.min(at.left, window.innerWidth - w - PAD)))}px`;
+      card.style.top = `${Math.round(below ? at.bottom + PAD : Math.max(PAD, at.top - PAD - h))}px`;
+    };
+    const outside = (e: Event): void => {
+      if (card.contains(e.target as Node) || btn.contains(e.target as Node)) return;
+      if (android && e.type === 'scroll') place();
+      else close(false);
+    };
+    const leave = (e: Event): void => {
+      if (android && e.type === 'resize' && keyboardOnly()) place();
+      else close(false);
+    };
     const close = (back: boolean): void => {
       if (pop !== card) return;
       pop = null;
@@ -111,15 +129,10 @@ export function enhanceSelect(select: HTMLSelectElement): void {
     pop = card;
     setAttr(btn, 'aria-expanded', 'true');
     setAttr(btn, 'aria-controls', id);
-    const at = btn.getBoundingClientRect();
-    card.style.minWidth = `${Math.round(at.width)}px`;
-    const { width: w, height: h } = card.getBoundingClientRect();
-    const below = at.bottom + PAD + h <= window.innerHeight - PAD;
-    card.style.left = `${Math.round(Math.max(PAD, Math.min(at.left, window.innerWidth - w - PAD)))}px`;
-    card.style.top = `${Math.round(below ? at.bottom + PAD : Math.max(PAD, at.top - PAD - h))}px`;
+    place();
     mark(Math.max(0, shown().findIndex((r) => r.option.selected)), true);
     card.style.visibility = '';
-    (search ?? list).focus({ preventScroll: true });
+    (android ? list : search ?? list).focus({ preventScroll: true });
     document.addEventListener('pointerdown', outside, true);
     document.addEventListener('scroll', outside, true);
     window.addEventListener('resize', leave);

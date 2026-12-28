@@ -47,13 +47,18 @@ export class MenuBar {
         }
       };
       btn.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || e.pointerType === 'touch') return;
         e.preventDefault();
         if (this.open === t) this.close();
         else this.show(t);
       });
-      btn.addEventListener('pointerenter', () => {
-        if (this.open && this.open !== t) this.show(t);
+      btn.addEventListener('click', (e) => {
+        if ((e as PointerEvent).pointerType !== 'touch') return;
+        if (this.open === t) this.close();
+        else this.show(t);
+      });
+      btn.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'touch' && this.open && this.open !== t) this.show(t);
       });
       this.el.appendChild(btn);
       this.menus.set(t, { btn, menu });

@@ -27,7 +27,7 @@ Click a word to see its word card, with its meanings and **Save to Phrasebook**.
 
 ## Translate a document
 
-**Translate a Document...** (Ctrl+Shift+O), or drop the file on the window. It takes `.txt`, `.md`, `.docx` and `.pdf`, and saves the translation beside the original. On Android a document you open is first copied into FormLingo's own storage, so its translation is saved there too (see [[Manual-Android]]).
+**Translate a Document...** (Ctrl+Shift+O), or drop the file on the window. It takes `.txt`, `.md`, `.docx` and `.pdf`, and saves the translation beside the original. This needs the desktop app: FormLingo for Android has no translation runtime (see [[Manual-Android]]).
 
 ## Read an image
 

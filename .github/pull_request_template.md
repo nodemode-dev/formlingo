@@ -26,7 +26,3 @@ What you ran and what it printed:
 Not run:
 
 - What you could not run, and why.
-
-## Merging
-
-Merge with a merge commit. Do not squash.

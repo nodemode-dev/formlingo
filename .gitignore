@@ -4,6 +4,7 @@ dist/
 backend/venv/
 backend/build/
 backend/dist-engine/
+backend/.lgpl-ffmpeg/
 __pycache__/
 *.pyc
 .env

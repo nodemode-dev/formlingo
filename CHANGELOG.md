@@ -26,6 +26,8 @@ For developers:
 - `@command(..., writes=True)` marks a `read_only` command that still writes a row or a file, so the MCP server asks first; such a command carries `answers` in the catalogue.
 - A course may carry `spellings`, other ways to write its words, used when a spoken sentence is compared (`docs/courses.md`).
 - `CONTRIBUTING.md` says how contributors keep the credit for their commits.
+- `install-desktop` builds FFmpeg 8.0.3 (LGPL) and PyAV 18.1.1 from source and needs nasm and pkg-config, on Windows Visual Studio's C++ tools and MSYS2. PyPI's PyAV links GPL encoders FormLingo does not use, and `freeze` refuses it. Each release attaches FFmpeg's source archive.
+- The desktop release's CTranslate2 holds none of Intel's libraries on 64-bit Intel and AMD computers. It comes from formai-binaries, `backend/requirements_desktop.txt` names it, and `freeze` refuses an engine that holds them. In a test on Linux it heard the same words, took 15 to 25 percent longer and needed a third less memory.
 
 ## 0.17.0
 

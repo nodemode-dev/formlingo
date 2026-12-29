@@ -2,6 +2,22 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The engine without Intel's libraries · 0.17.1 (../backend/requirements_desktop.txt, check_engine_libraries.py, freeze_backend, freeze_backend.bat)
+
+ctranslate2's own wheels for x86_64 hold Intel's Math Kernel Library, and on Windows and Intel Macs Intel's OpenMP library, under Intel's own licences. formai-binaries builds the same source with oneDNN. The last line of `requirements_desktop.txt` is that release's own list: one line per system with the wheel's address, its SHA-256 and a marker for Python 3.12. pip refuses a file that does not match. A published release there is never replaced; a new engine means a new tag in that address.
+
+`install_desktop` reads that file before `install_models`, whose `ctranslate2==4.9.2` accepts 4.9.2+formai.1, so the engine stays. `./formlingo install-models` in a source checkout still takes PyPI's wheel. The freeze refuses an engine that holds a file named after Intel's libraries or their words, which catches a build with another Python, where the list's markers do not apply. `--copy-metadata ctranslate2` packs the wheel's licence texts, which `--collect-binaries` leaves out. Tried on Linux with pip and a stand-in for the release.
+
+## The desktop engine's FFmpeg is built here, without GPL parts · 0.17.1 (build_lgpl_av, build_lgpl_av.bat, build_lgpl_ffmpeg_msys2, vendor_av_dlls.py, check_lgpl_av.py, ffmpeg_source; install_desktop, freeze_backend and their .bat files)
+
+PyPI's PyAV wheels carry libx264 and libx265, which are GPL-2.0-or-later. NOTICE.md called them LGPL. FormLingo is Apache-2.0 and only decodes sound, so `install-desktop` builds FFmpeg 8.0.3 without GPL parts and PyAV 18.1.1 against it, and `freeze_backend` refuses any other PyAV. The scripts are FormAT's; `ffmpeg_source` puts FFmpeg's source archive beside a release.
+
+`vendor_av_dlls.py` is FormCut's: since Python 3.8 Windows does not look on PATH for the DLLs an extension module needs, so they go beside PyAV, and the freeze collects them from there.
+
+On Windows the bash `install_desktop` calls the .bat file, because the build needs Visual Studio's compiler and MSYS2, which the .bat finds.
+
+PyAV is pinned at 18.1.1, FormAT's and FormCut's version. `./formlingo install-models` on someone's own computer still takes PyPI's wheel; nothing FormLingo hands out carries it.
+
 ## The Android engine is started before every APK, and no telemetry ships · 0.17.0 (android_start_check, no_telemetry.py, build_android, ../.github/workflows/ci.yml)
 
 0.16.1 built a good APK whose window never opened, because nothing started what was staged. `android_start_check` does, with only the packages of `requirements_android.txt` and with Chaquopy's file placement (a package is on the disk only once it is imported): it opens the window, walks reading routes and commands, takes a lesson, saves a phrase and a key, reopens, kills the engine and does it again. It opens no quest command that sends anything, and does not open the streams. `build_android` runs it before Gradle; `FORMLINGO_ANDROID_CHECK_PYTHON` names a Python that already has the packages. CI runs it as `android-start` on Python 3.13.

@@ -10,9 +10,13 @@ cd backend
 set "EXTRA="
 python -c "import winpty" >nul 2>nul && set "EXTRA=--hidden-import winpty --collect-binaries winpty"
 if exist "%ROOT%\backend\app\data" set EXTRA=%EXTRA% --add-data "%ROOT%\backend\app\data;app\data"
+if "%LGPL_FFMPEG_PREFIX%"=="" set "LGPL_FFMPEG_PREFIX=%ROOT%\backend\.lgpl-ffmpeg"
+python "%ROOT%\setup\check_lgpl_av.py" "%LGPL_FFMPEG_PREFIX%" || ( echo [formlingo] speech needs PyAV built against an LGPL FFmpeg, run formlingo.bat install-desktop & exit /b 1 )
+python -c "import av" >nul 2>nul && set EXTRA=%EXTRA% --collect-binaries av
 python -c "import faster_whisper" >nul 2>nul && set EXTRA=%EXTRA% --collect-data faster_whisper
 python -c "import llama_cpp" >nul 2>nul && set EXTRA=%EXTRA% --collect-all llama_cpp
-python -c "import ctranslate2" >nul 2>nul && set EXTRA=%EXTRA% --collect-binaries ctranslate2
+python "%ROOT%\setup\check_engine_libraries.py" || ( echo [formlingo] the models need the engine without Intel's libraries, run formlingo.bat install-desktop with Python 3.12 & exit /b 1 )
+python -c "import ctranslate2" >nul 2>nul && set EXTRA=%EXTRA% --collect-binaries ctranslate2 --copy-metadata ctranslate2
 python -c "import ctranslate2" >nul 2>nul || echo [formlingo] warning: the model runtimes are not installed, so this engine will not translate, hear or talk; run formlingo.bat install-models first
 if exist build\pyinstaller rmdir /s /q build\pyinstaller
 if exist dist-engine rmdir /s /q dist-engine

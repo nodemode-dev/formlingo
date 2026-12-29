@@ -5,6 +5,11 @@ app_venv
 cd "$FORMLINGO_ROOT/backend"
 if [ -f requirements_desktop.txt ]; then python -m pip install -r requirements_desktop.txt; else python -m pip install pyinstaller==6.22.3; fi
 "$FORMLINGO_ROOT/setup/install_models"
+if [ "$(app_os)" = windows ]; then
+  cmd //c "$(app_native_path "$FORMLINGO_ROOT/setup/build_lgpl_av.bat")"
+else
+  "$FORMLINGO_ROOT/setup/build_lgpl_av"
+fi
 app_rust_env
 if ! command -v cargo >/dev/null 2>&1; then
   app_say "Rust is not installed. Install it from https://rustup.rs then rerun ./formlingo install-desktop"

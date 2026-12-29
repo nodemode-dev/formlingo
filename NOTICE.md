@@ -56,14 +56,19 @@ Installed by `./formlingo install-models` from `backend/requirements_models.txt`
 
 | Work | Licence | Where |
 | --- | --- | --- |
-| ctranslate2 4.9.2 | MIT | translation and speech models on the CPU |
+| ctranslate2 4.9.2. The desktop release takes formai-binaries' build (https://github.com/nodemode-dev/formai-binaries, `ctranslate2-wheels/`) for 64-bit Intel and AMD computers, which holds none of Intel's libraries and carries its licence texts; Macs with Apple silicon take the project's own wheel | MIT; oneDNN inside it is Apache-2.0; beside it on Linux libgomp (GPL-3.0 with the GCC Runtime Library Exception), on Windows Microsoft's `vcomp140.dll` (its redistributable terms), both unmodified; inside it on Intel Macs LLVM's OpenMP (Apache-2.0 with LLVM exceptions) | translation and speech models on the CPU |
 | sentencepiece 0.2.3, tokenizers 0.23.3 | Apache-2.0 | the translation and meaning models' tokenizers |
 | faster-whisper 1.2.1 | MIT | speech to text |
-| av 19.0.2 (PyAV, pulled in by faster-whisper) | BSD-3-Clause; its wheels carry FFmpeg's LGPL-2.1 libraries as separate shared files, loaded at run time and replaceable, never linked into FormLingo's own code | audio decoding |
+| PyAV 18.1.1 (`av`), built from source by `setup/build_lgpl_av` | BSD-3-Clause | reads recordings that are not WAV. The desktop release does not use PyPI's wheel, which links GPL x264 and x265 |
+| FFmpeg 8.0.3 libraries (libavcodec, libavformat, libavutil, libavfilter, libavdevice, libswscale, libswresample), the unmodified release `https://ffmpeg.org/releases/ffmpeg-8.0.3.tar.xz` (SHA-256 `6136812ea6d4e68bdba27e33c2a94382711cdf4f8602ffef056ff792bd6f9818`), configured with `--disable-gpl --disable-nonfree --disable-version3 --disable-autodetect` and no external libraries, as shared libraries PyAV loads at run time | LGPL-2.1-or-later | see "FFmpeg source offer" below |
 | onnxruntime 1.32.0 (1.31.0 on Intel Macs) | MIT | the meaning matcher and the voices |
 | numpy 2.5.5, pypdf 7.3.1, soundfile 0.14.0 | BSD-3-Clause; soundfile's wheels carry libsndfile (LGPL-2.1) as a separate shared file | arrays, PDF text, WAV audio |
 | python-docx 1.2.0 | MIT | Word files |
 | llama-cpp-python 0.3.38 (with the llama.cpp and ggml sources it builds) | MIT | the Talk tutor's model on this computer |
+
+#### FFmpeg source offer
+
+The FFmpeg libraries in FormLingo's desktop release are the unmodified 8.0.3 release named above, built by `setup/build_lgpl_av` (Linux and macOS) or `setup/build_lgpl_av.bat` (Windows) with the configure line written there. Every GitHub release attaches that exact source archive beside the installers (`setup/ffmpeg_source`). The libraries stay separate shared files inside the engine, so a person can build the engine against their own FFmpeg: set `LGPL_FFMPEG_PREFIX` to it before `./formlingo install-desktop` and `./build_app`.
 
 ### Models (downloaded on request, never shipped)
 

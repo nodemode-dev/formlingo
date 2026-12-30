@@ -2,6 +2,14 @@
 
 Every release of FormLingo, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.17.2
+
+A small fix for building the app.
+
+For developers:
+
+- The desktop app builds on an Intel Mac that has a newer Python beside 3.12. On Intel and AMD processors the install scripts take Python 3.12 when it is there, the one the translation and speech engine is made for.
+
 ## 0.17.1
 
 A fix release: your words, lessons and phrases are kept safe in more cases, lessons stay quick as your word list grows, and answers are graded by what each language needs.

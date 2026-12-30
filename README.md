@@ -142,6 +142,21 @@ One command list feeds the menus, the shortcuts and the command palette. On macO
 
 Nothing, until you press Download in Models: then it fetches that model's files from Hugging Face at a pinned revision, and only those. If you join formai.quest, it also fetches signed sentence packs at most once an hour and sends the answers you give, with an anonymous key. When the Talk tutor uses a provider you chose in Preferences, Providers, what you say to it and the images you ask it to read go to that provider's address, with your key. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. The wiki's Privacy page lists exactly what. When an agent program is missing, the dock shows its maker's install line and runs it in a visible tab only when you press Install.
 
+<!-- formbench:start -->
+## FormBench
+
+<p>
+  <a href="https://formai.tools/benchmarks/formlingo/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://formai.tools/benchmarks/formlingo/score-dark.svg">
+      <img src="https://formai.tools/benchmarks/formlingo/score.svg" alt="FormLingo's current FormBench scores: Parity and Beyond" width="720">
+    </picture>
+  </a>
+</p>
+
+How FormLingo compares with what it replaces and with its open rivals, check by check: [formai.tools/benchmarks/formlingo](https://formai.tools/benchmarks/formlingo/). The picture always shows the newest scores.
+<!-- formbench:end -->
+
 ## Download
 
 | Platform | Download | Release |

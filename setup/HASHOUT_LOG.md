@@ -2,6 +2,12 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## Python 3.12 first on Intel and AMD processors · 0.17.2 (lib.sh app_python, check_engine_libraries.py; build_lgpl_av, build_lgpl_ffmpeg_msys2, ffmpeg_source)
+
+`app_python` took the newest Python it found. The Intel Mac runner has 3.14 beside the 3.12 the release asks for, so pip passes over the engine of the next entry, whose markers name 3.12, and the freeze refuses PyPI's, as it did in FormPDF 0.75.0's build. On x86_64 `python3.12` is now tried first. An Arm processor keeps the newest, since PyPI's wheel holds nothing of Intel's there. An existing `backend/venv` keeps its Python, which the check's message now says.
+
+FormAT's build met ffmpeg.org's name not resolving four times in seven seconds. curl doubles its wait at each try, so the eight tries here last about four minutes.
+
 ## The engine without Intel's libraries · 0.17.1 (../backend/requirements_desktop.txt, check_engine_libraries.py, freeze_backend, freeze_backend.bat)
 
 ctranslate2's own wheels for x86_64 hold Intel's Math Kernel Library, and on Windows and Intel Macs Intel's OpenMP library, under Intel's own licences. formai-binaries builds the same source with oneDNN. The last line of `requirements_desktop.txt` is that release's own list: one line per system with the wheel's address, its SHA-256 and a marker for Python 3.12. pip refuses a file that does not match. A published release there is never replaced; a new engine means a new tag in that address.
